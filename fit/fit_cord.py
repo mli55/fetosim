@@ -27,6 +27,9 @@ fitted contraction picked at random, so that a recording keeps its own mix of co
 contractions. That is a stand-in, not physiology: which contraction compresses the cord is not known beforehand, and
 in CTU-UHB the mix shifts as labour goes on (the falls of the first 20 minutes tell those of the last 30 only weakly).
 
+With other reflex values (reflex_fit) the same fit runs with their own pulse: fit(..., over=, a=, sigma=). solve() is
+the part that turns measured falls into weights; reflex_fit uses it with another reading of the fall.
+
     from fetosim.fit import fit_cord as FC
     res = FC.fit(fhr_bins, rows, peaks_s)                 # dict: a, rest, c, target, depth, capped, nb
     c = FC.draw(res['c'], np.random.default_rng(0))[0]    # a weight for every contraction
@@ -81,25 +84,28 @@ def merged_pulses(peaks_s, t_grid, height, tone=S.TONE, rel=None, sigma=SIGMA):
     return tone + p
 
 
-def pressures(peaks_s, nb, a, c):
+def pressures(peaks_s, nb, a, c, sigma=SIGMA):
     """Uterine and cord pressure on the input grid of an nb-bin run: contraction k raises the uterine pressure by
-    a x 70 mmHg and presses on the cord with c_k times that (B(2) with a weight per contraction)."""
+    a x 70 mmHg (a bell of sd sigma s) and presses on the cord with c_k times that (B(2) with a weight per
+    contraction)."""
     tg = time_grid(nb); pk = np.asarray(peaks_s, float)
-    return merged_pulses(pk, tg, a * S.P_CON), merged_pulses(pk, tg, a * S.P_CON, tone=0.0, rel=c)
+    return (merged_pulses(pk, tg, a * S.P_CON, sigma=sigma),
+            merged_pulses(pk, tg, a * S.P_CON, tone=0.0, rel=c, sigma=sigma))
 
 
-def run(peaks_s, a, c, nb, over=None):
-    """Core output (dict of traces every 0.1 s, see simulate.OUT) for contractions at peaks_s (s) with strength a and
-    cord weights c (one per contraction) over nb 2-s bins from rest; None if the run is non-finite."""
+def run(peaks_s, a, c, nb, over=None, sigma=SIGMA):
+    """Core output (dict of traces every 0.1 s, see simulate.OUT) for contractions at peaks_s (s) with strength a,
+    pulse width sigma and cord weights c (one per contraction) over nb 2-s bins from rest; None if the run is
+    non-finite."""
     P, S0 = resting_state(over)
-    put, pum = pressures(peaks_s, nb, a, c)
+    put, pum = pressures(peaks_s, nb, a, c, sigma)
     o, _, ok = S.run_core(P, S0, put, dt=S.DTS, du=S.DU, pum=pum, out_every=S.OE)
     return o if ok and np.isfinite(o['fhr']).all() else None
 
 
-def deviation(peaks_s, a, c, nb, over=None):
+def deviation(peaks_s, a, c, nb, over=None, sigma=SIGMA):
     """Model FHR minus its resting rate on nb 2-s bins (negative in a deceleration); None if the run is non-finite."""
-    o = run(peaks_s, a, c, nb, over)
+    o = run(peaks_s, a, c, nb, over, sigma)
     if o is None:
         return None
     per = int(round(DT / (S.DTS * S.OE)))
@@ -157,11 +163,47 @@ def _fill(c, read, pk):
     return out
 
 
-def fit(y, rows, peaks_s, baseline=None, over=None):
+def solve(depths, target, peaks_s):
+    """Cord weights at which the model's fall after each contraction equals `target` (bpm; NaN = not readable, under
+    MIN_FALL = no compression). depths(c) gives the model's fall after every contraction for the weights c (None if
+    the run failed); it is called once per C_GRID weight for the table, then CORRECT + 1 times on the full set.
+    Returns dict(c, ran, capped, depth): the weights (0 for an unreadable contraction), the weights the last run used
+    (unreadable contractions filled as _fill does), which falls are deeper than the model reaches, and the model's
+    falls in that last run; None if a run failed."""
+    target = np.asarray(target, float); pk = np.asarray(peaks_s, float)
+    n, read = len(pk), np.isfinite(target)
+    tab = []
+    for cw in C_GRID:
+        d = depths(np.full(n, cw))
+        if d is None:
+            return None
+        tab.append(np.nan_to_num(d, nan=0.0))
+    tab = np.array(tab)                                      # (weight, contraction)
+    want = read & (target >= MIN_FALL)
+    c = np.zeros(n); capped = np.zeros(n, bool)
+    for k in np.flatnonzero(want):
+        capped[k] = target[k] > tab[-1, k]
+        c[k] = C_MAX if capped[k] else _invert(target[k], tab[:, k])
+    for _ in range(CORRECT):
+        now = depths(_fill(c, read, pk))
+        if now is None:
+            return None
+        for k in np.flatnonzero(want & ~capped & np.isfinite(now)):
+            on_table = np.interp(c[k], C_GRID, np.maximum.accumulate(tab[:, k]))
+            c[k] = float(np.clip(_invert(on_table + target[k] - now[k], tab[:, k]), 0.0, C_MAX))
+    ran = _fill(c, read, pk)
+    final = depths(ran)
+    if final is None:
+        return None
+    return dict(c=c, ran=ran, capped=capped, depth=final)
+
+
+def fit(y, rows, peaks_s, baseline=None, over=None, a=None, sigma=SIGMA):
     """Fit rest, a and a cord weight for every contraction that can be read on the boolean fit `rows` of the FHR bins y
     (2-s bins from time 0, NaN = missing). peaks_s: contraction peaks, s, increasing. baseline: the FHR baseline on the
     same bins (array or one number); by default the centred 10-min rolling median of the fit rows. Only the bins up to
-    the last fit row are used and simulated. over: other model parameter values (resting_state).
+    the last fit row are used and simulated. over: other model parameter values (resting_state). a, sigma: a given
+    contraction strength (then it is not read from the recording) and pulse width, e.g. those of a reflex_fit set.
 
     Returns dict(a, rest, c, target, depth, capped, nb) with one entry per contraction in c (the weight; NaN = not
     fitted), target (measured fall, bpm; NaN = not readable), depth (the model's fall with the fitted weights; NaN
@@ -180,50 +222,34 @@ def fit(y, rows, peaks_s, baseline=None, over=None):
     rest = float(np.median(base[ok]))
     target_all = falls(np.where(ok, base - y, np.nan), pk_all)
 
-    sim = np.flatnonzero(pk_all < nb * DT + 4 * SIGMA)       # contractions whose pressure reaches the fit rows
+    sim = np.flatnonzero(pk_all < nb * DT + 4 * sigma)       # contractions whose pressure reaches the fit rows
     pk, tgt = pk_all[sim], target_all[sim]
     n = len(sim)
     read = np.isfinite(tgt)
-    out = dict(a=1.0, rest=rest, c=np.full(len(pk_all), np.nan), target=target_all, depth=np.full(len(pk_all), np.nan),
-               capped=np.zeros(len(pk_all), bool), nb=nb)
+    out = dict(a=1.0 if a is None else float(a), rest=rest, c=np.full(len(pk_all), np.nan), target=target_all,
+               depth=np.full(len(pk_all), np.nan), capped=np.zeros(len(pk_all), bool), nb=nb)
     if not read.any():
         return out
 
-    def depths(a, c):
-        d = deviation(pk, a, c, nb, over)
+    def depths(a_k, c):
+        d = deviation(pk, a_k, c, nb, over, sigma)
         return None if d is None else falls(-d, pk)
 
-    a = 1.0
     calm = read & (tgt < MIN_FALL)
-    if calm.sum() >= MIN_CALM:
+    if a is not None:
+        a = float(a)
+    elif calm.sum() >= MIN_CALM:
         gaps = []
         for a_try in A_GRID:
             d0 = depths(float(a_try), np.zeros(n))
             gaps.append(np.inf if d0 is None else abs(np.nanmedian(d0[calm]) - np.median(tgt[calm])))
         a = float(A_GRID[int(np.argmin(gaps))])
-
-    tab = []
-    for cw in C_GRID:
-        d = depths(a, np.full(n, cw))
-        if d is None:
-            return None
-        tab.append(np.nan_to_num(d, nan=0.0))
-    tab = np.array(tab)                                      # (weight, contraction)
-    want = read & (tgt >= MIN_FALL)
-    c = np.zeros(n); capped = np.zeros(n, bool)
-    for k in np.flatnonzero(want):
-        capped[k] = tgt[k] > tab[-1, k]
-        c[k] = C_MAX if capped[k] else _invert(tgt[k], tab[:, k])
-    for _ in range(CORRECT):
-        now = depths(a, _fill(c, read, pk))
-        if now is None:
-            return None
-        for k in np.flatnonzero(want & ~capped & np.isfinite(now)):
-            on_table = np.interp(c[k], C_GRID, np.maximum.accumulate(tab[:, k]))
-            c[k] = float(np.clip(_invert(on_table + tgt[k] - now[k], tab[:, k]), 0.0, C_MAX))
-    final = depths(a, _fill(c, read, pk))
-    if final is None:
+    else:
+        a = 1.0
+    got = solve(lambda c: depths(a, c), tgt, pk)
+    if got is None:
         return None
+    c, capped, final = got['c'], got['capped'], got['depth']
     out['a'] = a
     out['c'][sim[read]] = c[read]
     out['depth'][sim] = final

@@ -25,8 +25,12 @@ occlusion()  occlusions as in fetal-sheep experiments, no contraction. Complete 
     RC.standard()                       # dict: weight, depths, length, fall, recovery, rise_before, rise_after, memory
     RC.occlusion()                      # dict: nadir_pct, drop4, onset_t63, recovery_t63, interval, po2_cycle, gain
     RC.passed(RC.occlusion())           # how many of the TARGETS are met
+    print(RC.report_set('recordings'))  # both checks for one of reflex_fit's sets, with its own pressure pulse
 
-usage: python fit/reflex_check.py [NAME=value ...]      e.g. G_KTV=3.5 G_TAUTV=1.0 to try other reflex values
+usage: python fit/reflex_check.py [SET] [NAME=value ...]
+  SET          published (default), identical or recordings: a set of reflex_fit.SETS, run with its own
+               contraction strength and pulse width
+  NAME=value   other values by parameter name, e.g. G_KTV=3.5 G_TAUTV=1.0
 """
 import sys
 from pathlib import Path
@@ -78,15 +82,16 @@ def _shape(t, dev, lo, hi):
     return n, float((b - a + 1) * dt), float((n - a) * dt), float((b - n) * dt)
 
 
-def standard(over=None, a=STD_A):
-    """The standard test for the published reflex values, or for the parameter values `over`. Returns dict(weight,
+def standard(over=None, a=STD_A, sigma=FC.SIGMA):
+    """The standard test for the published reflex values, or for the parameter values `over`; a and sigma are the
+    strength and width of the contractions' pressure pulse. Returns dict(weight,
     depths (bpm, the four decelerations), length, fall, recovery (s, the first one), rise_before, rise_after (bpm above
     rest in the 45 s before and the 60 s after its lowest point; negative = still below rest), memory (bpm, the fourth
     minus the first), t and dev (time in s and rest - FHR in bpm, every 0.1 s))."""
     n, nb = len(STD_PEAKS), STD_S // 2
 
     def trace(c):
-        o = FC.run(STD_PEAKS, a, np.full(n, c), nb, over)
+        o = FC.run(STD_PEAKS, a, np.full(n, c), nb, over, sigma)
         assert o is not None, 'the model run became non-finite'
         return o['t'], o['fhr'][0] - o['fhr']
 
@@ -194,9 +199,9 @@ def passed(obs):
     return ok
 
 
-def report(over=None):
+def report(over=None, a=STD_A, sigma=FC.SIGMA):
     """Both checks as text."""
-    st, oc = standard(over), occlusion(over)
+    st, oc = standard(over, a, sigma), occlusion(over)
     met = passed(oc)
     L = ['Standard test: four identical contractions, cord weight %.2f, first deceleration %.0f bpm' % (st['weight'], st['depths'][0]),
          '  length %.0f s, fall %.0f s, recovery %.0f s (CTU-UHB decelerations of 20-30 bpm: 27, 10, 13 s)' % (st['length'], st['fall'], st['recovery']),
@@ -209,15 +214,29 @@ def report(over=None):
     return '\n'.join(L)
 
 
+def report_set(name, **more):
+    """report() for one of reflex_fit.SETS ('published', 'identical', 'recordings'), run with the set's own contraction
+    strength and pulse width ('published': STD_A and the default width, as report()); more: further parameter values."""
+    from fetosim.fit import reflex_fit as RF
+    if name == 'published':
+        return report(more or None)
+    v = RF.SETS[name]
+    return report(RF.parameters(v) | more, float(v['a']), float(v['sigma']))
+
+
 if __name__ == '__main__':
     if '--help' in sys.argv or '-h' in sys.argv:
         print(__doc__)
         sys.exit(0)
+    ARGV = sys.argv[1:]
+    NAME = ARGV.pop(0) if ARGV and '=' not in ARGV[0] else 'published'
+    if NAME not in ('published', 'identical', 'recordings'):
+        sys.exit(f'error: unknown set {NAME}; the sets are published, identical and recordings')
     try:
-        OVER = {k: float(v) for k, v in (arg.split('=', 1) for arg in sys.argv[1:])}
+        OVER = {k: float(v) for k, v in (arg.split('=', 1) for arg in ARGV)}
     except ValueError:
-        sys.exit('usage: python fit/reflex_check.py [NAME=value ...]   (python fit/reflex_check.py --help)')
+        sys.exit('usage: python fit/reflex_check.py [SET] [NAME=value ...]   (python fit/reflex_check.py --help)')
     unknown = [k for k in OVER if k not in S.IDX]
     if unknown:
         sys.exit(f'error: unknown parameter name(s) {", ".join(unknown)}; names are those of model/parameters/jongen2016.json')
-    print(report(OVER))
+    print(report_set(NAME, **OVER))
