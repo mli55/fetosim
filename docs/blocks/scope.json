@@ -2,6 +2,7 @@
   "sources": {
     "posture": ["maternal_posture_model_2026-12-15"],
     "oxygen": ["placental_o2_2026-12-15"],
+    "svc": ["StatPearls · Superior vena cava", "https://www.ncbi.nlm.nih.gov/books/NBK545255/"],
     "humphries": ["Humphries 2019 · Table 3 & discussion", "https://doi.org/10.1080/14767058.2018.1478958"],
     "couper": ["Couper 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7613407/"],
     "gu": ["Gu 1985 · fetal sheep, abstract", "https://pubmed.ncbi.nlm.nih.gov/4078738/"],
@@ -21,7 +22,7 @@
       "label": "Built & checked",
       "summary": "Two-site IVC compression, azygos bypass and reflexes. The azygos prediction agrees. Aortic flow falls too little.",
       "title": "Which flows did the model predict?",
-      "intro": "Two segments of the inferior vena cava (IVC) narrow. Blood reroutes through the azygos vein. The arterial baroreflex and cardiopulmonary reflex use published gains.",
+      "intro": "When the mother lies on her back, the inferior vena cava (IVC) narrows at two sites. More blood returns to the right atrium through the azygos vein and superior vena cava (SVC). The model calculates azygos flow into a single central venous compartment. The arterial baroreflex and cardiopulmonary reflex use published gains.",
       "blocks": {
         "mcirc": "IVC & reflexes",
         "uhv": "IVC & reflexes",
@@ -51,40 +52,31 @@
               "result": "misses",
               "label": "Held out · misses"
             }
+          ],
+          [
+            "Uterine flow",
+            "−23.7%",
+            "−8.4%",
+            {
+              "result": "misses",
+              "label": "MRI proxy · misses"
+            }
           ]
         ]
       },
-      "note": "The three fitted flows constrain the azygos rise to roughly +190% to +250% by mass balance. The model also underestimates uterine flow loss (−8.4% vs. −23.7% using internal iliac flow as a proxy).",
+      "note": "The three fitted flows constrain the azygos rise to roughly +190% to +250% by mass balance. The uterine comparison uses internal iliac flow as a proxy.",
       "next": ["assumed", "See the ×1.47 fit"],
       "refs": [
         "humphries",
         ["couper", "Table 2"],
         "sande",
-        ["posture", "run.py · outputs/fit.json"]
-      ],
-      "annotations": [
-        {
-          "at": [-303, 184],
-          "to": [-74, 235],
-          "title": "Azygos bypass",
-          "flow": "Azygos vein"
-        },
-        {
-          "at": [-303, 327],
-          "to": [44, 385],
-          "title": "IVC at renal veins",
-          "flow": "IVC at renal veins"
-        },
-        {
-          "at": [-303, 463],
-          "to": [44, 470],
-          "title": "IVC at origin",
-          "flow": "IVC at origin"
-        }
+        ["posture", "run.py · outputs/fit.json"],
+        "svc"
       ]
     },
     {
       "id": "assumed",
+      "extraAzygos": "+182%",
       "label": "Unconstrained",
       "summary": "Built on assumptions · slow chemoreceptor adaptation and ×1.47 arterial resistance",
       "title": "Two choices the measurements cannot pin down",
@@ -119,19 +111,6 @@
         ]
       },
       "note": "Both fits reproduce the aortic change. They differ almost sevenfold in predicted uterine flow loss. With ×1.47 the azygos rise changes to +182% and the fitted compression below the renal veins nearly disappears.",
-      "annotations": [
-        {
-          "at": [-303, 521],
-          "to": [88, 509],
-          "title": "Arterial resistance",
-          "detail": "Legs and uterus ×1.47"
-        },
-        {
-          "at": [574, 82],
-          "title": "Slow adaptation",
-          "detail": "150 s · fraction 0.9"
-        }
-      ],
       "refs": [
         ["posture", "README.md · limitations"]
       ]
@@ -174,14 +153,7 @@
         "gu",
         ["oxygen", "README §1 · CRITERIA.md · diagnosis.py · run.py · run2.py"]
       ],
-      "formula": "Outlet O₂ content = maternal arterial O₂ content − fetal O₂ use / flow",
-      "annotations": [
-        {
-          "at": [319, 82],
-          "title": "Exchange alone",
-          "detail": "Limit −5.5 · MRI −3.3"
-        }
-      ]
+      "formula": "Outlet O₂ content = maternal arterial O₂ content − fetal O₂ use / flow"
     },
     {
       "id": "planned",
@@ -200,14 +172,6 @@
       "note": "The posture prototype and the contraction simulation both lack an input for sleep-related maternal desaturation.",
       "refs": [
         ["couper", "Introduction"]
-      ],
-      "annotations": [
-        {
-          "at": [-303, 100],
-          "to": [24, 257],
-          "title": "Maternal O₂",
-          "detail": "Sleep-disordered breathing"
-        }
       ]
     },
     {
@@ -248,14 +212,6 @@
         "uhv": "Gravity and direct vessel compression",
         "oxygen": "Anatomical 3D exchange"
       },
-      "annotations": [
-        {
-          "at": [-303, 398],
-          "to": [41, 431],
-          "title": "Renal vein compression",
-          "detail": "Outside the time window"
-        }
-      ],
       "refs": ["kidney"]
     },
     {
@@ -268,15 +224,7 @@
       "refs": ["humphries", "couper", "ovarian"],
       "blocks": {
         "placenta": "Uterine and ovarian venous return"
-      },
-      "annotations": [
-        {
-          "at": [326, 491],
-          "to": [221, 481],
-          "title": "Venous return",
-          "detail": "Uterine vs ovarian"
-        }
-      ]
+      }
     },
     {
       "id": "data",
@@ -306,14 +254,6 @@
         "mheart": "Maternal heart rate",
         "uhp": "Maternal heart rate"
       },
-      "annotations": [
-        {
-          "at": [-303, 256],
-          "to": [55, 292],
-          "title": "Unscored checks",
-          "detail": "Heart rate · venous pressure"
-        }
-      ],
       "afterTable": [
         {
           "name": "Venous pressure below the renal veins",
@@ -347,5 +287,122 @@
       "part": "spiral",
       "role": "Uterine flow links the maternal circulation to placental O₂ transfer."
     }
-  ]
+  ],
+  "steps": [
+    {
+      "phase": "baseline",
+      "title": "Left lateral · baseline",
+      "description": "On the left side, most blood from the lower body returns through the inferior vena cava (IVC). A smaller stream takes the azygos vein.",
+      "highlights": [
+        ["ivc", "checked", "Main route"],
+        ["azygos", "checked", "Bypass"]
+      ],
+      "finding": "The azygos vein joins the superior vena cava, which drains into the mother’s right atrium.",
+      "more": ["checked", "Modeled routes"]
+    },
+    {
+      "phase": "compression",
+      "title": "Supine · IVC compression",
+      "description": "Lying on the back narrows the IVC near the kidneys and at its lower end. Less blood returns along this route.",
+      "highlights": [
+        ["renal", "checked", "Fit", "IVC at renal veins"],
+        ["origin", "checked", "Fit", "IVC at origin"]
+      ],
+      "finding": "Both flow changes were used to fit the model. The drawing shows the two sites of compression. Vessel widths are illustrative.",
+      "more": ["checked", "MRI calibration"]
+    },
+    {
+      "phase": "bypass",
+      "title": "Azygos bypass",
+      "description": "As the IVC narrows, more blood takes the curved azygos vein. The white dots follow it into the superior vena cava and back to the heart.",
+      "highlights": [
+        ["ivc", "checked", "Compressed"],
+        ["azygos", "checked", "Predicted", "Azygos vein"]
+      ],
+      "finding": "MRI showed +220%. The model’s estimate is partly determined by flow balance.",
+      "more": ["checked", "Held-out comparison"]
+    },
+    {
+      "phase": "supply",
+      "title": "Less flow to the uterus",
+      "description": "The bypass only partly compensates. Less blood returns to the heart, so its output falls and the uterine arteries carry less blood to the placenta.",
+      "highlights": [
+        ["heart", "checked", "Fit", "Cardiac output"],
+        ["uterus", "checked", "Model", "Uterine flow"]
+      ],
+      "finding": "Cardiac output was fitted. The uterine flow drop is smaller than the MRI proxy suggests (−23.7%).",
+      "more": ["checked", "Base model"]
+    },
+    {
+      "phase": "resistance",
+      "title": "Extra arterial resistance",
+      "description": "The optional fit multiplies resistance in both the leg and uterine arteries by 1.47. This reduces uterine flow further.",
+      "highlights": [
+        ["leg", "assumed", "Assumed ×1.47"],
+        ["uterineSupply", "assumed", "Optional fit", "extraUterus"]
+      ],
+      "finding": "The aortic fit improves. The data cannot distinguish compression from a loss of driving pressure.",
+      "more": ["assumed", "Why the fit is uncertain"]
+    },
+    {
+      "phase": "oxygen",
+      "title": "Sleep and oxygen",
+      "description": "Sleep-disordered breathing could lower maternal arterial oxygen and reduce oxygen transfer across the placenta even at unchanged blood flow.",
+      "highlights": [
+        ["oxy", "planned", "Not modeled"],
+        ["exch", "checked", "Modeled"]
+      ],
+      "finding": "The model holds maternal arterial oxygen fixed. The dashed outline marks the missing input. No oxygen drop is simulated.",
+      "more": ["planned", "Planned mechanism"]
+    }
+  ],
+  "labels": {
+    "ivc": {
+      "name": "Inferior vena cava",
+      "at": [-7, 377],
+      "short": "IVC"
+    },
+    "azygos": {
+      "name": "Azygos vein",
+      "at": [-29, 185],
+      "short": "Azygos"
+    },
+    "renal": {
+      "name": "IVC at renal veins",
+      "at": [34, 379]
+    },
+    "origin": {
+      "name": "IVC at origin",
+      "at": [34, 451]
+    },
+    "heart": {
+      "name": "Maternal heart",
+      "at": [10, 287]
+    },
+    "uterus": {
+      "name": "Uterine arteries",
+      "at": [69, 158],
+      "short": "Uterine arteries"
+    },
+    "oxy": {
+      "name": "Maternal O₂ drop",
+      "at": [-25, 248],
+      "short": "O₂"
+    },
+    "exch": {
+      "name": "Placenta",
+      "at": [342, 105],
+      "short": "Placenta"
+    },
+    "leg": {
+      "name": "Leg arteries",
+      "at": [14, 535],
+      "short": "Leg arteries"
+    },
+    "uterineSupply": {
+      "name": "Uterine flow",
+      "at": [69, 158],
+      "short": "Uterine arteries"
+    }
+  }
 }

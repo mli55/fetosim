@@ -2,7 +2,7 @@
    The menu, evidence, diagram marks and deceleration rows all use scope.json. */
 const postureScope = (function () {
   "use strict";
-  const {groups, sources, decelerations} = JSON.parse(document.getElementById('bk-scope').textContent);
+  const {groups, sources, decelerations, steps, labels} = JSON.parse(document.getElementById('bk-scope').textContent);
   const map = document.getElementById('scope-map');
   const byId = Object.fromEntries(groups.map(g => [g.id, g]));
   const text = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -19,37 +19,6 @@ const postureScope = (function () {
   const mark = id => `<svg class="ps-mark ps-${id}" viewBox="0 0 20 20" aria-hidden="true">${symbols[id]}</svg>`;
   const label = g => `<span class="ps-label ps-${g.id}">${mark(g.id)}${text(g.label)}</span>`;
   const link = (g, name) => `<a class="ps-link" href="#scope-${g.id}">${mark(g.id)}${text(name)}</a>`;
-
-  function drawing() {
-    const notes = groups.flatMap(g => (g.annotations || []).map(({at, to, title, flow, detail}) => {
-      const [x, y] = at;
-      const left = x < 0;
-      if (flow) {
-        const [, mri, , role] = g.table.rows.find(row => row[0] === flow);
-        detail = `MRI ${mri} · ${role.label ? 'held out' : 'fit'}`;
-      }
-      const name = `${title}. ${detail}. ${g.label}`;
-      // Placenta and chemoreceptor labels share the existing numbered leaders.
-      const start = left ? [x + 204, y + 6] : [x, y + 6];
-      const leader = to ? `<path class="ps-leader" d="M${start} L${to}"/>
-        <circle cx="${to[0]}" cy="${to[1]}" r="3"/>` : '';
-      return `<a class="ps-link ps-${g.id}" href="#scope-${g.id}" aria-label="${text(name)}">
-        <title>${text(name)}</title>
-        ${leader}
-        <g transform="translate(${x} ${y})">
-          <rect x="-5" y="-15" width="${left ? 211 : 183}" height="46" rx="6"/>
-          <g class="ps-mark" transform="translate(0 -10)">${symbols[g.id]}</g>
-          <text x="26" y="4">${text(title)}</text>
-          <text class="ps-sub" x="26" y="21">${text(detail)}</text>
-        </g>
-      </a>`;
-    }));
-    return `<g class="ps-overlay">
-      <text x="-303" y="39" class="ps-heading-text">Maternal posture</text>
-      <text x="-303" y="59" class="ps-sub">Supine vs. left side · separate study</text>
-      ${notes.join('')}
-    </g>`;
-  }
 
   function citations(refs) {
     if (!refs) return '';
@@ -169,5 +138,74 @@ const postureScope = (function () {
     const links = related(k).map(g => link(g, g.label + ' · ' + g.blocks[k]));
     return links.length ? `<div class="ps-links"><span>Posture study</span>${links.join('')}</div>` : '';
   }
-  return {annotate, cardLinks, drawing};
+  const modelValue = name => byId.checked.table.rows.find(([key]) => key === name)[2];
+  const optional = byId.assumed.table.rows[0];
+  function tour(onStep) {
+    const diagram = document.getElementById('diagram');
+    const panel = document.getElementById('ps-tour');
+    const toggle = document.getElementById('ps-toggle');
+    const next = document.getElementById('ps-next');
+    const back = document.getElementById('ps-back');
+    const rail = panel.querySelector('.ps-rail');
+    let index = 0;
+    rail.innerHTML = steps.map((s, i) =>
+      `<button type="button" aria-label="${i+1}. ${text(s.title)}">${i+1}</button>`).join('');
+
+    function readout([id, state, note, metric], i) {
+      const value = metric === 'extraUterus' ? optional[2] : metric ? modelValue(metric) : '';
+      return `<div class="ps-readout ps-${state}"><span class="ps-letter">${'AB'[i]}</span>
+        <span>${text(labels[id].name)}</span><b>${text(note)} ${text(value)}</b></div>`;
+    }
+    function show(n) {
+      index = n;
+      const step = steps[n];
+      panel.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      diagram.dataset.posture = step.phase;
+      Array.from(rail.children).forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
+      panel.querySelector('.ps-copy').innerHTML = `<h2 id="ps-step-title">${text(step.title)}</h2>
+        <p>${text(step.description)}</p><div class="ps-numbers">${step.highlights.map(readout).join('')}</div>
+        <p>${text(step.finding)}</p>${link(byId[step.more[0]], step.more[1])}`;
+      back.disabled = n === 0;
+      next.textContent = n === steps.length - 1 ? 'Done' : 'Next';
+      onStep(step.phase);
+    }
+    function drawLabels() {
+      if (panel.hidden) return;
+      document.getElementById('ps-labels').innerHTML = steps[index].highlights.map(([id, state], i) => {
+        const {at: [x, y], short, name} = labels[id];
+        return `<g transform="translate(${x} ${y})" class="ps-${state}"><title>${text(name)}</title>
+          <circle class="cue" r="10"/><circle r="10"/><text class="letter">${'AB'[i]}</text>${short ? `<text x="15">${text(short)}</text>` : ''}</g>`;
+      }).join('');
+    }
+    function close() {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      delete diagram.dataset.posture;
+      toggle.setAttribute('aria-expanded', 'false');
+      onStep(null);
+    }
+    function dismiss() {
+      close();
+      toggle.focus({preventScroll: true});
+    }
+    document.getElementById('ps-close').addEventListener('click', dismiss);
+    document.addEventListener('keydown', e => {
+      if (!panel.hidden && e.key === 'Escape' && !document.fullscreenElement) dismiss();
+    });
+    rail.addEventListener('click', e => {
+      const i = Array.from(rail.children).indexOf(e.target);
+      if (i >= 0) show(i);
+    });
+    back.addEventListener('click', () => show(index - 1));
+    next.addEventListener('click', () => index === steps.length - 1 ? dismiss() : show(index + 1));
+    document.getElementById('ps-replay').addEventListener('click', () => onStep(steps[index].phase, true));
+    return {open: () => show(0), close, drawLabels};
+  }
+
+  // Read model endpoints from the same tables shown with the evidence.
+  const change = value => parseFloat(value.replace('−', '-')) / 100;
+  const flowChange = name => change(modelValue(name));
+  const extra = {uterus: change(optional[2]), aorta: change(optional[1]), azygos: change(byId.assumed.extraAzygos)};
+  return {annotate, cardLinks, flowChange, tour, extra};
 })();

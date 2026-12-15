@@ -34,6 +34,7 @@ def script(name, data):
 
 html = PAGE.read_text()
 art = (HERE / 'maternal.svg').read_text().strip()
+html = put(html, 'tour', (HERE / 'tour.html').read_text().strip(), '    <div class="annlist" id="annlist"')
 html = put(html, 'scope', art + '\n' + (HERE / 'scope.html').read_text().strip(), '<section id="steps"')
 html = put(html, 'css', '<style>\n' + (HERE / 'blocks.css').read_text() + '</style>', '</head>')
 html = put(html, 'section', (HERE / 'section.html').read_text().strip(), '\n    </div>\n    <aside class="panel" id="panel"')

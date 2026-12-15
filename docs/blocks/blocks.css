@@ -14,23 +14,28 @@
 #diagram:fullscreen #full-view svg { transform: rotate(45deg); }
 #diagram:fullscreen { border: none; border-radius: 0; padding: 0; }
 #diagram:fullscreen .ps-skip, #diagram:fullscreen .key, #diagram:fullscreen .annlist { display: none; }
-.zoombar { padding-right: 42px; }
+.zoombar { padding-right: 80px; }
 .ps-bar { display: flex; gap: 6px 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .ps-bar .ps-links { gap: 6px 16px; font-size: 13px; }
 .ps-skip { font-size: 14px; text-underline-offset: 3px; text-decoration-color: var(--line); font-weight: 500; }
 .ps-skip:hover { text-decoration-color: currentColor; }
-#ps-toggle[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
-#dia:not(.posture) :is(.ps-anatomy, .ps-overlay), #dia.zoom .ps-overlay,
-#dia.posture .ps-simple { display: none; }
-.ps-overlay { fill: var(--ink); font: 600 14px var(--font-body); }
-.ps-overlay .ps-heading-text { font-size: 18px; }
-.ps-overlay .ps-sub { font-size: 12px; fill: var(--muted); font-weight: 500; }
-.ps-overlay .ps-link { display: inline; cursor: pointer; text-decoration: none; }
-.ps-overlay rect { fill: var(--stage2); }
-.ps-overlay .ps-leader { fill: none; stroke: var(--muted); stroke-width: 1.1; pointer-events: none; }
-.ps-overlay .ps-link > circle { fill: var(--mark); stroke: var(--stage2); }
-.ps-overlay .ps-link:is(:hover, :focus-visible) rect { fill: var(--surface); stroke: var(--mark); }
-.ps-overlay .ps-link:is(:hover, :focus-visible) .ps-leader { stroke: var(--mark); stroke-width: 2; }
+#dia.sensing .ps-anatomy, #dia:not(.sensing) .ps-simple { display: none; }
+.ps-anatomy .svc { stroke: url(#svc-entry); }
+.diagram.portrait .svc-name, .diagram.portrait .vein-wide, .diagram:not(.portrait) .vein-portrait { display: none; }
+.ps-anatomy .vein-portrait text { font-size: 18px; }
+.ps-anatomy text {
+  font: 600 12px var(--font-body); fill: var(--m-ven); paint-order: stroke;
+  stroke: var(--stage2); stroke-width: 3px; pointer-events: none;
+}
+.ivc-pressure { fill: color-mix(in srgb, var(--muscle) 75%, var(--m-art)); stroke: var(--muscle-edge); stroke-width: 1; }
+#dia.bare .ps-anatomy text { display: none; }
+#motion { position: absolute; right: 44px; top: 6px; z-index: 6; padding: 6px; color: var(--muted); }
+#motion svg { width: 17px; height: 17px; fill: currentColor; }
+#motion:hover { color: var(--accent); }
+#motion[aria-label="Pause animation"] .resume, #motion[aria-label="Resume animation"] .pause,
+body.fig #motion { display: none; }
+.ps-bed { fill: none; stroke: var(--m-ven); }
+.ps-bed, .fetal-bed { stroke-width: 2.6; stroke-dasharray: 3 5; stroke-linecap: round; }
 #steps .explorer { grid-template-columns: minmax(0, 1.9fr) minmax(350px, 1fr); }
 #steps .panel:empty { display: none; }
 #steps .explorer:has(.panel:empty) { grid-template-columns: minmax(0, 1fr); }
@@ -45,7 +50,6 @@
 }
 @media (max-width: 800px) {
   #explore .modelbar { display: flex; justify-content: start; }
-  #explore .modelbar .eyebrow { margin: 0; }
   .ps-bar .ps-links { justify-content: start; }
 }
 @media screen and (min-width: 801px) and (min-height: 540px) {
@@ -63,6 +67,108 @@ body.fig .diagram { padding: 0; border: 0; }
 body.fig .stagebox, #diagram:fullscreen .stagebox { min-height: 0; flex: 1; }
 body.fig #dia, #diagram:fullscreen #dia { height: 100%; }
 body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.fig .ps-bar, body.fig .key { display: none !important; }
+
+#ps-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 600; }
+#ps-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: var(--accent); }
+#ps-toggle svg { width: 14px; height: 14px; fill: currentColor; }
+#ps-tour {
+  min-width: 0; padding: 18px 22px; border-left: 1px solid var(--line); color: var(--ink);
+  display: flex; flex-direction: column; justify-content: safe center; gap: 20px; overflow: auto;
+}
+.ps-top, .ps-rail, .ps-actions { display: flex; align-items: center; gap: 8px; }
+.ps-top { gap: 18px; }
+.ps-rail { position: relative; justify-content: space-between; flex: 1; gap: 2px; }
+.ps-rail::before { content: ""; position: absolute; top: 50%; width: 100%; border-top: 1px solid var(--line); }
+.ps-rail button, #ps-close {
+  position: relative; cursor: pointer; background: var(--stage2); color: var(--muted);
+  border: 1px solid var(--line); width: 30px; height: 30px; padding: 0; font: 500 14px var(--font-mono);
+}
+.ps-rail button { border-radius: 50%; }
+#ps-close { font: 20px/1 var(--font-body); }
+.ps-rail button:hover, #ps-close:hover { color: var(--accent); border-color: var(--accent); }
+.ps-rail button[aria-current="step"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.ps-copy { font-size: 15px; line-height: 1.5; display: grid; gap: 12px; }
+.ps-copy h2 { margin: 0; font: 600 21px/1.25 var(--font-body); letter-spacing: -.015em; }
+.ps-copy p, .ps-fine { margin: 0; }
+.ps-copy .ps-link { font-size: 14px; color: var(--accent); justify-self: start; }
+.ps-numbers { border-block: 1px solid var(--line); }
+.ps-readout { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; font-size: 14px; padding: 9px 0; }
+.ps-readout + .ps-readout { border-top: 1px solid var(--line); }
+.ps-readout b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--mark); }
+.ps-letter {
+  display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; font: 600 13px var(--font-mono);
+  border: 1.5px solid var(--mark); color: var(--mark); background: var(--surface);
+}
+.ps-actions .btn { flex: 1; padding-inline: 6px; white-space: nowrap; }
+.ps-actions button:disabled { opacity: .42; cursor: default; }
+.ps-fine { font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+#ps-labels { pointer-events: none; }
+#ps-labels circle { fill: var(--stage2); stroke: var(--mark); stroke-width: 1.6; }
+#ps-labels text {
+  font: 600 14px var(--font-body); dominant-baseline: central; fill: var(--ink);
+  stroke: var(--stage2); paint-order: stroke; stroke-width: 3px; stroke-linejoin: round;
+}
+#ps-labels text.letter { font: 600 13px var(--font-mono); text-anchor: middle; fill: var(--mark); stroke: none; }
+#diagram:not([data-posture]) #ps-labels { display: none; }
+#ps-labels circle.cue { fill: none; opacity: 0; }
+@keyframes ps-cue {
+  from { r: 10px; opacity: .85; }
+  to { r: 18px; opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #ps-labels circle.cue { animation: ps-cue 1.1s ease-out .45s 2; }
+  #diagram:not([data-posture="compression"]) #ps-labels g + g circle.cue { animation-delay: 1.8s; }
+  #motion[aria-label="Resume animation"] ~ .stagebox #ps-labels circle.cue { animation-play-state: paused; }
+}
+@media screen {
+  #diagram[data-posture] :is(#callouts, .key, .zones, .mext, .vein-wide, .vein-portrait),
+  #diagram[data-posture] #art :is([data-part="heart"], [data-part="cord"], [data-part="baro"], [data-part="chemo"]) { display: none; }
+  #diagram[data-posture] #dia { pointer-events: none; }
+  #diagram[data-posture] .lung { display: block; }
+  #diagram[data-posture] :is([data-part="uterus"], [data-part="spiral"], [data-part="placenta"]) { opacity: .16; }
+  #diagram[data-posture] #art [data-part="mother"] > :not(.ps-anatomy),
+  #diagram[data-posture] .ps-anatomy > :is(path, .shadow) { opacity: .28; }
+  #diagram[data-posture] #art #maternal-heart { opacity: 1; }
+  #diagram[data-posture] .svc-name { display: none; }
+  #diagram:is([data-posture="baseline"], [data-posture="bypass"]) .ps-anatomy > :is([data-q="azygos"], .svc, .svc-tail, .svc-name) {
+    display: block; opacity: 1;
+  }
+  #diagram:is([data-posture="supply"], [data-posture="resistance"], [data-posture="oxygen"]) .ivc { opacity: .28; }
+  #diagram:is([data-posture="resistance"], [data-posture="oxygen"]) .ivc-pressure { display: none; }
+  #diagram[data-posture="compression"] .ps-anatomy > .shadow { opacity: 1; }
+  #diagram:is([data-posture="supply"], [data-posture="resistance"]) #art :is([data-part="spiral"], [data-q="q_uta"], #maternal-heart),
+  #diagram[data-posture="resistance"] .ps-anatomy > [data-q="aorta"],
+  #diagram[data-posture="oxygen"] #art [data-part="placenta"] { opacity: 1; }
+  #diagram:is([data-posture="supply"], [data-posture="resistance"]) #art [data-part="placenta"] { opacity: .72; }
+  #diagram[data-posture="oxygen"] #art [data-part="mother"] > :first-child { opacity: 1; }
+  #diagram[data-posture="oxygen"] .lung { stroke: var(--c4); stroke-dasharray: 4 4; stroke-width: 1.7; }
+  #diagram[data-posture="bypass"] .ps-anatomy [data-q="azygos"].mven,
+  #diagram[data-posture="compression"] .ivc-pressure { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--m-ven) 42%, transparent)); }
+}
+@media screen and (min-width: 960px) {
+  #explore #diagram[data-posture] {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(338px, 28vw, 415px); grid-template-rows: minmax(0, 1fr);
+  }
+  #diagram[data-posture] #motion { left: 6px; right: auto; }
+  #diagram[data-posture] #full-view { left: 44px; right: auto; }
+}
+@media screen and (min-width: 960px) and (min-height: 740px) {
+  .ps-copy { min-height: 325px; align-content: start; }
+}
+@media screen and (max-width: 959px) {
+  #explore #diagram[data-posture] { display: flex; flex-direction: column; }
+  #diagram[data-posture] .stagebox { flex: 1 1 auto; min-height: 0; }
+  #diagram[data-posture] #dia { height: min(40dvh, 65vw); }
+  #ps-tour { flex: none; border-left: 0; border-top: 1px solid var(--line); padding: 10px; max-height: 52dvh; }
+}
+@media screen and (max-height: 696px), screen and (max-width: 959px) {
+  #ps-tour { gap: 10px; }
+  .ps-copy { font-size: 13px; gap: 7px; }
+  .ps-copy h2 { font-size: 18px; }
+  .ps-readout { padding: 5px 0; font-size: 13px; }
+  .ps-fine { font-size: 11px; }
+}
 
 .bk { --bk-in: var(--io-in); --bk-in-bg: var(--io-in-bg); --bk-out: var(--io-out); --bk-out-bg: var(--io-out-bg);
   --bk-par: var(--c1); --bk-par-bg: var(--c1-bg); --bk-st: var(--c3); --bk-st-bg: var(--c3-bg); --bk-hl: #f5c400;
@@ -259,12 +365,12 @@ body.fig .bkflowbox { display: none !important; }
   .ps-layout { border: 0; }
   .ps-detail { border: none; padding: 6px 0 14px; }
   .ps-detail > * { margin-bottom: 5px; }
-  .ps-overlay .ps-mark, .ps-layout *, #bk-posture *, .ps-links *, .bk .ps-marker { color: black !important; }
+  .ps-layout *, #bk-posture *, .ps-links *, .bk .ps-marker { color: black !important; }
   .ps-choice { width: 100%; box-shadow: none !important; border-top: 1px solid; padding: 8px 0; break-after: avoid; }
   .ps-detail h3, .ps-heading, .ps-detail thead { break-after: avoid; }
   .ps-detail tr, .ps-item, .ps-route, .ps-plot, .ps-refs, .ps-detail p { break-inside: avoid; }
   #scope, #steps { break-before: page; }
-  #full-view, #explore .modelbar, .ps-skip { display: none; }
+  #ps-tour, #ps-labels, #motion, #full-view, #explore .modelbar, .ps-skip { display: none; }
   .ps-bar .ps-links { justify-content: center; width: 100%; }
   #diagram #dia { height: auto; }
   #steps .explorer, #steps .left { display: block; }
