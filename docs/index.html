@@ -2401,6 +2401,37 @@ function coil(x0, x1, y, amp, n) {
 // Flow keys use a reference trace or a unit speed for schematic vessels.
 const V = (cls, d, w, q, dir = 1) => `<path class="${cls}" d="${d}" stroke-width="${w}" data-w="${w}"${q ? ` data-q="${q}" data-dir="${dir}"` : ''}/>`;
 const CORD = 'M466 290 C540 214 610 440 767 368';
+/* One modeled arterial flow winds around the vein. Keep both paths continuous
+   so that the moving dots keep their phase across the over-and-under crossings. */
+function cordVessels() {
+  const axis = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  axis.setAttribute('d', CORD);
+  const length = axis.getTotalLength(), turns = 5, samples = 48;
+  const vein = [], artery = [], front = [];
+  for (let i = 0; i <= turns * samples; i++) {
+    const s = length * i / (turns * samples);
+    const {x, y} = axis.getPointAtLength(s);
+    const a = axis.getPointAtLength(Math.max(0, s - 1));
+    const b = axis.getPointAtLength(Math.min(length, s + 1));
+    const dx = b.x - a.x, dy = b.y - a.y, norm = Math.hypot(dx, dy);
+    const wave = Math.cos(2 * Math.PI * i / samples);
+    // Ease from the fixed endpoints into the normal plane of the cord.
+    const t = Math.min(1, s / 16, (length - s) / 16);
+    const blend = t * t * (3 - 2 * t);
+    function strand(radius, endOffset) {
+      const offset = radius * wave * blend / norm;
+      return f1(x - dy * offset) + ' ' + f1(y + dx * offset + endOffset * (1 - blend));
+    }
+    vein.push(strand(-2.6, -6));
+    artery.push(strand(8.5, 6));
+    if (i % samples === samples / 4) front.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="15"/>`);
+  }
+  // Reveal the same animated artery above the vein once per turn.
+  return `<clipPath id="cord-front">${front.join('')}</clipPath>
+    <g id="cord-artery">${V('fven', 'M' + artery.join(' L'), 5, 'q_uma', -1)}</g>
+    ${V('fart', 'M' + vein.join(' L'), 7, 'q_umv')}
+    <use href="#cord-artery" clip-path="url(#cord-front)" aria-hidden="true"/>`;
+}
 const MUSCLE = 'M246 70 C 224 200, 224 400, 246 530 L 318 530 C 300 400, 300 200, 318 70 Z';
 const IVS = 'M334 134 L 452 140 C 474 210, 474 370, 452 440 L 334 446 Z';
 /* villous trees: deterministic branching from the chorionic plate into the IVS */
@@ -2533,14 +2564,13 @@ const ART = `
   ${V('fart', 'M877 268 C 876 240, 866 216, 856 194', 4, 'fetal')}
   ${V('fven', 'M826 194 C 818 240, 826 290, 842 312', 5, 'fetal')}
   ${V('fven', 'M824 482 C 806 470, 806 420, 818 380 C 826 356, 836 340, 846 332', 5, 'fetal')}
-  ${V('fven', 'M917 440 C880 430 820 400 767 374', 5, 'q_uma')}
+  ${V('fven', 'M917 440 C880 430 820 400 785 381 C776 376 772 371.7 767 374', 5, 'q_uma')}
   <g id="fheart"><path class="fheart" d="${HEART(852, 318, 0.75)}"/><ellipse class="sheen" cx="841" cy="306" rx="7" ry="4" transform="rotate(-35 841 306)"/></g>
 </g>
 <g class="part" data-part="cord" transform="${FETAL}">
   <path id="sheath" class="sheath shadow" d="${CORD}" pathLength="100" stroke-dasharray="91 100" stroke-dashoffset="-4" stroke-width="30"/>
   <path id="sheathHi" class="sheath-hi" d="${CORD}" pathLength="100" stroke-dasharray="91 100" stroke-dashoffset="-4" stroke-width="12" transform="translate(-2 -5)"/>
-  ${V('fart', 'M466 284 C540 208 610 434 767 362', 7, 'q_umv')}
-  ${V('fven', 'M466 296 C540 220 610 446 767 374', 5, 'q_uma', -1)}
+  ${cordVessels()}
   <path class="clamp" d="M560 286 C 554 274, 546 262, 546 254 L 574 254 C 574 262, 566 274, 560 286 Z"/>
   <path class="clamp" d="M560 326 C 554 338, 546 350, 546 358 L 574 358 C 574 350, 566 338, 560 326 Z"/>
 </g>
