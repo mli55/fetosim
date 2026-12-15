@@ -11,9 +11,13 @@
 }
 #full-view svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 #full-view:hover, #full-view:focus-visible { color: var(--accent); opacity: 1; }
-#diagram:fullscreen #full-view svg { transform: rotate(45deg); }
-#diagram:fullscreen { border: none; border-radius: 0; padding: 0; }
-#diagram:fullscreen .ps-skip, #diagram:fullscreen .key, #diagram:fullscreen .annlist { display: none; }
+#diagram:is(:fullscreen, .ps-expanded) #full-view svg { transform: rotate(45deg); }
+#diagram:is(:fullscreen, .ps-expanded) { border: none; border-radius: 0; padding: 0; }
+#diagram:is(:fullscreen, .ps-expanded) .ps-skip, #diagram:is(:fullscreen, .ps-expanded) .key, #diagram:is(:fullscreen, .ps-expanded) .annlist { display: none; }
+@media screen {
+  #explore #diagram.ps-expanded { position: fixed; inset: 0; z-index: 100; }
+  body:has(#diagram.ps-expanded) { overflow: hidden; }
+}
 .zoombar { padding-right: 80px; }
 .ps-bar { display: flex; gap: 6px 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .ps-bar .ps-links { gap: 6px 16px; font-size: 13px; }
@@ -62,10 +66,10 @@ body.fig #motion { display: none; }
 }
 body.fig { padding: 0; }
 body.fig #explore { padding: 0; height: 100dvh; }
-body.fig .diagram, #diagram:fullscreen { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+body.fig .diagram, #diagram:is(:fullscreen, .ps-expanded) { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 body.fig .diagram { padding: 0; border: 0; }
-body.fig .stagebox, #diagram:fullscreen .stagebox { min-height: 0; flex: 1; }
-body.fig #dia, #diagram:fullscreen #dia { height: 100%; }
+body.fig .stagebox, #diagram:is(:fullscreen, .ps-expanded) .stagebox { min-height: 0; flex: 1; }
+body.fig #dia, #diagram:is(:fullscreen, .ps-expanded) #dia { height: 100%; }
 body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.fig .ps-bar, body.fig .key { display: none !important; }
 
 #ps-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 600; }
@@ -76,8 +80,8 @@ body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.
   display: flex; flex-direction: column; justify-content: safe center; gap: 20px; overflow: auto;
 }
 .ps-top, .ps-rail, .ps-actions { display: flex; align-items: center; gap: 8px; }
-.ps-top { gap: 18px; }
-.ps-rail { position: relative; justify-content: space-between; flex: 1; gap: 2px; }
+.ps-top { justify-content: space-between; }
+.ps-rail { position: relative; justify-content: space-between; gap: 2px; }
 .ps-rail::before { content: ""; position: absolute; top: 50%; width: 100%; border-top: 1px solid var(--line); }
 .ps-rail button, #ps-close {
   position: relative; cursor: pointer; background: var(--stage2); color: var(--muted);
@@ -87,12 +91,12 @@ body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.
 #ps-close { font: 20px/1 var(--font-body); }
 .ps-rail button:hover, #ps-close:hover { color: var(--accent); border-color: var(--accent); }
 .ps-rail button[aria-current="step"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.ps-copy { font-size: 15px; line-height: 1.5; display: grid; gap: 12px; }
-.ps-copy h2 { margin: 0; font: 600 21px/1.25 var(--font-body); letter-spacing: -.015em; }
-.ps-copy p, .ps-fine { margin: 0; }
-.ps-copy .ps-link { font-size: 14px; color: var(--accent); justify-self: start; }
+.ps-copy { font-size: 17px; line-height: 1.48; display: grid; gap: 12px; align-content: start; }
+.ps-copy p .ps-paper { font-size: inherit; }
+.ps-copy p { margin: 0; }
+.ps-copy .ps-link { font-size: 15px; color: var(--accent); justify-self: start; }
 .ps-numbers { border-block: 1px solid var(--line); }
-.ps-readout { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; font-size: 14px; padding: 9px 0; }
+.ps-readout { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; font-size: 15px; padding: 9px 0; }
 .ps-readout + .ps-readout { border-top: 1px solid var(--line); }
 .ps-readout b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--mark); }
 .ps-letter {
@@ -117,7 +121,6 @@ body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.
 }
 .ps-actions .btn { flex: 1; padding-inline: 6px; white-space: nowrap; }
 .ps-actions button:disabled { opacity: .42; cursor: default; }
-.ps-fine { font-size: 12px; line-height: 1.5; color: var(--muted); }
 
 #ps-labels { pointer-events: none; }
 #ps-labels circle { fill: var(--stage2); stroke: var(--mark); stroke-width: 1.6; }
@@ -162,33 +165,83 @@ body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.
   #diagram[data-posture="bypass"] .ps-anatomy [data-q="azygos"].mven,
   #diagram[data-posture="compression"] .ivc-pressure { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--m-ven) 42%, transparent)); }
 }
+#diagram:not([data-posture]) #ps-rates { display: none; }
+#ps-direction {
+  display: flex; align-items: center; gap: 10px; color: var(--muted);
+  font: 500 21px/1.35 var(--font-body); letter-spacing: -.015em;
+}
+#diagram[data-posture="baseline"] #ps-direction span:first-child,
+#diagram:not([data-posture="baseline"]) #ps-direction span:last-child {
+  color: var(--accent); font-weight: 650; box-shadow: 0 2px var(--accent);
+}
+#ps-rates { grid-area: 2 / 1; min-width: 0; flex: none; border-top: 1px solid var(--line); }
+#ps-rates table { font-variant-numeric: tabular-nums; table-layout: fixed; line-height: 1.35; }
+#ps-rates :is(td, th) {
+  position: static; vertical-align: middle; white-space: normal; background: none; padding: 5px 8px;
+}
+#ps-rates th:first-child { width: 21%; }
+#ps-rates th:nth-child(2) { width: 23%; }
+#ps-rates th:nth-child(3) { width: 27%; }
+#ps-rates tr:last-child :is(td, th[scope="row"]) { border: none; }
+#ps-rates tbody th { font-size: inherit; color: var(--ink); font-weight: 500; }
+#ps-rates tbody th > span { display: flex; align-items: center; gap: 4px; }
+#ps-rates svg { width: 30px; height: 30px; flex: none; }
+#ps-rates b { color: var(--accent); font-size: 1.12em; font-weight: 650; }
+#ps-rates td:last-child span { color: var(--muted); display: block; font-size: .92em; }
+#ps-rates .ps-paper { font-size: inherit; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+#ps-rates .ps-link { color: var(--muted); font-size: .92em; gap: 3px; margin-left: 4px; vertical-align: middle; }
+#ps-rates .ps-link svg { width: 15px; height: 15px; }
+#ps-rates a:hover { color: var(--accent); }
 @media screen and (min-width: 960px) {
   #explore #diagram[data-posture] {
-    display: grid; grid-template-columns: minmax(0, 1fr) clamp(338px, 28vw, 415px); grid-template-rows: minmax(0, 1fr);
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(338px, 28vw, 415px);
+    grid-template-rows: minmax(0, 1fr) auto;
   }
+  #diagram[data-posture] .stagebox { grid-area: 1 / 1; min-width: 0; }
+  #ps-tour { grid-area: 1 / 2 / -1 / 3; }
   #diagram[data-posture] #motion { left: 6px; right: auto; }
   #diagram[data-posture] #full-view { left: 44px; right: auto; }
 }
-@media screen and (max-width: 800px) {
-  #diagram[data-posture="compression"]:not(:fullscreen) #ps-tour { max-height: none; }
+/* Keep the controls in place as the step text changes. */
+@media screen and (min-width: 960px) and (min-height: 697px) {
+  .ps-copy { min-height: 21.5em; }
 }
-@media screen and (min-width: 960px) and (min-height: 740px) {
-  .ps-copy { min-height: 325px; align-content: start; }
-  #diagram[data-posture="compression"] .ps-copy { min-height: 383px; }
+@media screen and (min-width: 1450px) and (min-height: 697px) {
+  .ps-copy { min-height: 18.5em; }
 }
 @media screen and (max-width: 959px) {
   #explore #diagram[data-posture] { display: flex; flex-direction: column; }
   #diagram[data-posture] .stagebox { flex: 1 1 auto; min-height: 0; }
-  #diagram[data-posture] #dia { height: min(40dvh, 65vw); }
-  #diagram[data-posture="compression"] #dia { height: min(36dvh, 60vw); }
-  #ps-tour { flex: none; border-left: 0; border-top: 1px solid var(--line); padding: 10px; max-height: 52dvh; }
+  #diagram[data-posture] #dia { height: min(32dvh, 60vw); }
+  #ps-tour { flex: none; border-left: 0; border-top: 1px solid var(--line); padding: 10px; max-height: 50dvh; }
+  #diagram:not(:fullscreen, .ps-expanded) #ps-tour { max-height: none; }
+  #explore:has(#diagram[data-posture]) { height: auto; }
+}
+@media screen and (max-width: 1100px), screen and (max-height: 700px) {
+  #ps-rates :is(td, th) { padding: 3px 4px; font-size: 12px; }
+  #ps-rates svg { height: 24px; width: 24px; }
+  #ps-rates tbody th > span > span { display: none; }
+}
+@media screen and (max-width: 580px) {
+  #ps-direction { font-size: 19px; gap: 7px; }
+  #ps-rates :is(th, td) { padding: 3px 2px; font-size: 11.5px; }
+  #ps-rates th:first-child { width: 19%; }
+  #ps-rates th:nth-child(2) { width: 21%; }
+  #ps-rates th:nth-child(3) { width: 30%; }
+  #ps-rates tbody th > span { gap: 1px; }
+  #ps-rates svg { height: 19px; width: 19px; }
+  #ps-rates td b { display: block; }
+  #ps-rates .ps-link { display: flex; margin-left: 0; gap: 2px; }
+  #ps-rates th span { display: block; }
+  #ps-rates .ps-link svg { width: 12px; height: 12px; }
+}
+@media screen and (max-height: 740px), screen and (max-width: 959px) {
+  #ps-tour { gap: 10px; }
+  .ps-copy { gap: 8px; }
+  .ps-readout { padding: 5px 0; font-size: 14px; }
 }
 @media screen and (max-height: 696px), screen and (max-width: 959px) {
-  #ps-tour { gap: 10px; }
-  .ps-copy { font-size: 13px; gap: 7px; }
-  .ps-copy h2 { font-size: 18px; }
-  .ps-readout { padding: 5px 0; font-size: 13px; }
-  .ps-fine { font-size: 11px; }
+  .ps-copy { font-size: 15px; }
 }
 
 .bk { --bk-in: var(--io-in); --bk-in-bg: var(--io-in-bg); --bk-out: var(--io-out); --bk-out-bg: var(--io-out-bg);
@@ -391,7 +444,7 @@ body.fig .bkflowbox { display: none !important; }
   .ps-detail h3, .ps-heading, .ps-detail thead { break-after: avoid; }
   .ps-detail tr, .ps-item, .ps-route, .ps-plot, .ps-refs, .ps-detail p { break-inside: avoid; }
   #scope, #steps { break-before: page; }
-  #ps-tour, #ps-labels, #motion, #full-view, #explore .modelbar, .ps-skip { display: none; }
+  #ps-tour, #ps-direction, #ps-rates, #ps-labels, #motion, #full-view, #explore .modelbar, .ps-skip { display: none; }
   .ps-bar .ps-links { justify-content: center; width: 100%; }
   #diagram #dia { height: auto; }
   #steps .explorer, #steps .left { display: block; }

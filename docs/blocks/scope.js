@@ -2,7 +2,7 @@
    The menu, evidence, diagram marks and deceleration rows all use scope.json. */
 const postureScope = (function () {
   "use strict";
-  const {groups, sources, decelerations, steps, labels} = JSON.parse(document.getElementById('bk-scope').textContent);
+  const {groups, sources, decelerations, steps, labels, heartRates} = JSON.parse(document.getElementById('bk-scope').textContent);
   const map = document.getElementById('scope-map');
   const byId = Object.fromEntries(groups.map(g => [g.id, g]));
   const text = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -142,6 +142,37 @@ const postureScope = (function () {
   const mriValue = name => flowRow(name)[1];
   const modelValue = name => flowRow(name)[2];
   const optional = byId.assumed.table.rows[0];
+  // The numbers and the beat animation use the same posture run for both hearts.
+  const {lateral, base, measured} = heartRates;
+  const heartViews = [['maternal-heart', '16 236 128 128'], ['fheart', '820 286 64 64']];
+  function paper(key, full = false) {
+    const [title, url, short = title] = sources[key];
+    return `<a class="ps-paper" href="${url}" target="_blank" rel="noopener">${text(full ? title : short)}</a>`;
+  }
+  function cite(sentence) {
+    return text(sentence).replace(/\[(\w+)\]/g, (_, key) => paper(key));
+  }
+  function showRates(run) {
+    const predicted = heartRates[run];
+    const heading = {lateral: 'Baseline', base: '30 min', extra: 'Optional fit · 30 min'}[run];
+    const rows = measured.map(({name, abbr, delta, source, method, limits}, i) => {
+      const [id, view] = heartViews[i];
+      const icon = `<svg aria-hidden="true" viewBox="${view}"><use href="#${id}"/></svg>`;
+      const label = `<th scope="row" aria-label="${name} heart rate (${abbr})"><span>${icon}<span>${name} </span>${abbr}</span></th>`;
+      if (!predicted) return `<tr>${label}<td>Not modeled</td><td>—</td><td>—</td></tr>`;
+      const d = predicted[i] - lateral[i];
+      const change = (d > 0 ? '+' : '') + d.toFixed(1).replace('-', '−');
+      const model = `<b>${predicted[i].toFixed(1)}</b> (${change})`;
+      const caveat = limits ? ' ' + link(byId.data, limits) : '';
+      const observation = run === 'lateral' ? 'Reference' : text(delta) + caveat;
+      return `<tr>${label}<td>${model}</td><td>${observation}</td>
+        <td>${paper(source)} <span>${text(method)}</span></td></tr>`;
+    });
+    document.getElementById('ps-rates').innerHTML = `<table aria-label="Heart rates and changes from left lateral in beats per minute">
+      <thead><tr><th scope="col">Heart rate · bpm</th><th scope="col">Model (Δ)${heading ? ` <span>· ${heading}</span>` : ''}</th>
+      <th scope="col">Measured Δ</th>
+      <th scope="col">Study &amp; method</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  }
   function tour(onStep) {
     const diagram = document.getElementById('diagram');
     const panel = document.getElementById('ps-tour');
@@ -167,14 +198,13 @@ const postureScope = (function () {
         const rows = Object.values(parameters).map(([symbol, name, value]) =>
           `<div class="ps-readout"><strong>${text(symbol)}</strong><span>${text(name)}</span><b>${text(value)}</b></div>`).join('');
         const [upper, lower] = step.highlights.map(h => mriValue(h[3]));
-        return `<p>We used least squares to match both IVC flow changes (${text(upper)}, ${text(lower)}) and cardiac output (${text(mriValue('Cardiac output'))}).</p>
+        return `<p>We used least squares to fit both IVC flows (${text(upper)}, ${text(lower)}) and cardiac output (${text(mriValue('Cardiac output'))}) from ${paper(step.source)}.</p>
           <div class="ps-numbers ps-parameters">${rows}</div><p>${text(note)}</p>${link(byId[refs[0]], refs[1])}`;
       }
-      const source = step.source ? sources[step.source] : null;
-      const cite = source ? `<a class="ps-paper" href="${source[1]}" target="_blank" rel="noopener">${text(source[0])} ↗</a>` : '';
-      return `<p>${text(step.description)}</p>${cite}
+      const source = step.source ? paper(step.source, true) : '';
+      return `${source}<p>${cite(step.description)}</p>
         <div class="ps-numbers">${step.highlights.map(readout).join('')}</div>
-        <p>${text(step.finding)}</p>${step.more ? link(byId[step.more[0]], step.more[1]) : ''}`;
+        ${step.finding ? `<p>${cite(step.finding)}</p>` : ''}${step.more ? link(byId[step.more[0]], step.more[1]) : ''}`;
     }
     // Switch the annotations without restarting the step or moving keyboard focus.
     copy.addEventListener('click', e => {
@@ -192,12 +222,13 @@ const postureScope = (function () {
       panel.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');
       diagram.dataset.posture = step.phase;
+      showRates(step.rates);
       Array.from(rail.children).forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
       const views = step.fit ? `<div class="seg ps-ivc-views" role="group" aria-label="IVC measurements and model calibration">
         <button type="button" data-ivc-view="mri" aria-pressed="true">MRI measurements</button>
         <button type="button" data-ivc-view="fit" aria-pressed="false">How we fit</button>
       </div>` : '';
-      copy.innerHTML = `<h2 id="ps-step-title">${text(step.title)}</h2>${views}
+      copy.innerHTML = `${views}
         <div class="ps-step-body">${content(step)}</div>`;
       back.disabled = n === 0;
       next.textContent = n === steps.length - 1 ? 'Done' : 'Next';
@@ -252,7 +283,12 @@ const postureScope = (function () {
     back.addEventListener('click', () => show(index - 1));
     next.addEventListener('click', () => index === steps.length - 1 ? dismiss() : show(index + 1));
     document.getElementById('ps-replay').addEventListener('click', () => onStep(steps[index].phase, true));
-    return {open: () => show(0), close, drawLabels};
+    function pulseRates(squeeze) {
+      if (!panel.hidden) return heartRates[steps[index].rates] ?? null;
+      // Between the two poses in the looping overview, ease the beat with the narrowing.
+      return lateral.map((rate, i) => rate + squeeze * (base[i] - rate));
+    }
+    return {open: () => show(0), close, drawLabels, pulseRates};
   }
 
   // Read model endpoints from the same tables shown with the evidence.
