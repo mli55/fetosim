@@ -527,8 +527,7 @@ body.fig .decel { display: none !important; }
 /* The numbered cross-section gets a viewport of its own. Its SVG keeps its aspect ratio.
    Only the step diagram and signal panel share a row. */
 .wrap { max-width: none; }
-#steps, #scope { width: 100%; max-width: 1240px; margin: 0 auto; }
-#steps { max-width: 1500px; }
+#steps { width: 100%; margin: 0 auto; max-width: 1500px; }
 #explore { display: flex; flex-direction: column; gap: 8px; padding-block: 10px; min-width: 0; }
 #explore .modelbar { margin: 0; justify-content: center; }
 #explore .diagram { position: relative; }
@@ -545,8 +544,6 @@ body.fig .decel { display: none !important; }
   body:has(#diagram.ps-expanded) { overflow: hidden; }
 }
 .zoombar { padding-right: 80px; }
-.ps-bar { display: flex; gap: 6px 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.ps-bar .ps-links { gap: 6px 16px; font-size: 13px; }
 .ps-skip { font-size: 14px; text-underline-offset: 3px; text-decoration-color: var(--line); font-weight: 500; }
 .ps-skip:hover { text-decoration-color: currentColor; }
 #dia.sensing .ps-anatomy, #dia:not(.sensing) .ps-simple { display: none; }
@@ -575,12 +572,8 @@ body.fig #motion { display: none; }
 @media (max-width: 900px) {
   #steps .explorer { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 1130px) {
-  .ps-bar .ps-links { order: 1; width: 100%; justify-content: center; }
-}
 @media (max-width: 800px) {
   #explore .modelbar { display: flex; justify-content: start; }
-  .ps-bar .ps-links { justify-content: start; }
 }
 @media screen and (min-width: 801px) and (min-height: 540px) {
   #explore { height: 100vh; height: 100dvh; }
@@ -596,7 +589,7 @@ body.fig .diagram, #diagram:is(:fullscreen, .ps-expanded) { display: flex; flex-
 body.fig .diagram { padding: 0; border: 0; }
 body.fig .stagebox, #diagram:is(:fullscreen, .ps-expanded) .stagebox { min-height: 0; flex: 1; }
 body.fig #dia, #diagram:is(:fullscreen, .ps-expanded) #dia { height: 100%; }
-body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.fig .ps-bar, body.fig .key { display: none !important; }
+body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { display: none !important; }
 
 #ps-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 600; }
 #ps-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: var(--accent); }
@@ -654,6 +647,7 @@ body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.
   font: 600 14px var(--font-body); dominant-baseline: central; fill: var(--ink);
   stroke: var(--stage2); paint-order: stroke; stroke-width: 3px; stroke-linejoin: round;
 }
+#ps-labels text.ps-site { font-size: 10.5px; fill: var(--ink); }
 #ps-labels text.letter { font: 600 13px var(--font-mono); text-anchor: middle; fill: var(--mark); stroke: none; }
 #diagram:not([data-posture]) #ps-labels { display: none; }
 #ps-labels circle.cue { fill: none; opacity: 0; }
@@ -683,7 +677,7 @@ body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.
   #diagram:is([data-posture="resistance"], [data-posture="oxygen"]) .ivc-pressure { display: none; }
   #diagram[data-posture="compression"] .ps-anatomy > .shadow { opacity: 1; }
   #diagram:is([data-posture="supply"], [data-posture="resistance"]) #art :is([data-part="spiral"], [data-q="q_uta"], #maternal-heart),
-  #diagram[data-posture="resistance"] .ps-anatomy > [data-q="aorta"],
+  #diagram:is([data-posture="supply"], [data-posture="resistance"]) .ps-anatomy > [data-q="aorta"],
   #diagram[data-posture="oxygen"] #art [data-part="placenta"] { opacity: 1; }
   #diagram:is([data-posture="supply"], [data-posture="resistance"]) #art [data-part="placenta"] { opacity: .72; }
   #diagram[data-posture="oxygen"] #art [data-part="mother"] > :first-child { opacity: 1; }
@@ -700,30 +694,96 @@ body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.
 #diagram:not([data-posture="baseline"]) #ps-direction span:last-child {
   color: var(--accent); font-weight: 650; box-shadow: 0 2px var(--accent);
 }
-#ps-rates { grid-area: 2 / 1; min-width: 0; flex: none; border-top: 1px solid var(--line); }
-#ps-rates table { font-variant-numeric: tabular-nums; table-layout: fixed; line-height: 1.35; }
-#ps-rates :is(td, th) {
-  position: static; vertical-align: middle; white-space: normal; background: none; padding: 5px 8px;
+#ps-rates {
+  grid-area: 2 / 1; min-width: 0; flex: none; container-type: inline-size;
+  border-top: 1px solid var(--line);
 }
-#ps-rates th:first-child { width: 21%; }
-#ps-rates th:nth-child(2) { width: 23%; }
-#ps-rates th:nth-child(3) { width: 27%; }
-#ps-rates tr:last-child :is(td, th[scope="row"]) { border: none; }
+#ps-rates table { table-layout: fixed; font-size: 14px; font-variant-numeric: tabular-nums; line-height: 1.3; }
+#ps-rates :is(td, th) {
+  position: static; vertical-align: middle; white-space: normal; background: none; padding: 6px 8px;
+}
+#ps-rates thead th { font-size: 13px; }
+#ps-rates thead th:first-child { width: 23%; }
+#ps-rates thead th:nth-child(2) { width: 16%; }
+#ps-rates thead th:nth-child(3) { width: 21%; }
+#ps-rates thead th:nth-child(4) { width: 16%; }
 #ps-rates tbody th { font-size: inherit; color: var(--ink); font-weight: 500; }
-#ps-rates tbody th > span { display: flex; align-items: center; gap: 4px; }
-#ps-rates svg { width: 30px; height: 30px; flex: none; }
-#ps-rates b { color: var(--accent); font-size: 1.12em; font-weight: 650; }
-#ps-rates td:last-child span { color: var(--muted); display: block; font-size: .92em; }
-#ps-rates .ps-paper { font-size: inherit; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-#ps-rates .ps-link { color: var(--muted); font-size: .92em; gap: 3px; margin-left: 4px; vertical-align: middle; }
-#ps-rates .ps-link svg { width: 15px; height: 15px; }
+#ps-rates small { color: var(--muted); font-size: .9em; font-weight: 400; }
+#ps-rates .ps-model { color: var(--accent); font-weight: 650; }
+#ps-rates .ps-use { font-size: .92em; font-weight: 600; color: var(--muted); }
+#ps-rates [data-use="fit"] { color: var(--accent); }
+#ps-rates [data-use="validation"] { color: var(--c4); }
+#ps-rates [data-use="external"] { color: var(--c2); }
+#ps-rates .ps-use small, #ps-rates .ps-source small { display: block; }
+#ps-rates .ps-source { font-size: .94em; }
+#ps-rates .ps-paper { font-size: inherit; color: inherit; font-weight: 500; text-underline-offset: 3px; }
+#ps-rates .ps-hearts { border-top: 2px solid var(--line); }
+#ps-rates .ps-hearts tr:last-child > * { border-bottom: 0; }
+#ps-rates .ps-hearts th > span { display: flex; align-items: center; gap: 4px; }
+#ps-rates .ps-hearts th svg { width: 27px; height: 27px; flex: none; }
+#ps-rates .ps-hearts td > span { display: block; }
+#ps-rates .ps-hearts .ps-model small { white-space: nowrap; margin-left: .2em; }
+.ps-studies { position: relative; display: inline-block; max-width: 100%; }
+.ps-studies button { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: center; cursor: pointer; text-align: left; border: 0; padding: 0; background: none; }
+.ps-studies button span {
+  display: inline-flex; align-items: center; vertical-align: middle; gap: 3px; color: var(--muted);
+  font-size: .92em; font-weight: 500; text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.ps-studies button[aria-expanded="true"] span { color: var(--accent); }
+.ps-studies .ps-mark { width: 1.15em; height: 1.15em; }
+#ps-evidence {
+  position: absolute; z-index: 10; bottom: 100%; width: min(390px, 100vw - 24px); overflow: auto;
+  background: var(--surface); color: var(--ink); font-size: 13px; line-height: 1.4;
+  border: 1px solid var(--line); border-radius: 8px; padding: 2px 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .15);
+}
+#ps-evidence.below { bottom: auto; top: 100%; }
+#ps-evidence > div { display: grid; grid-template-columns: 1fr auto; gap: 3px; padding: 10px 0; }
+#ps-evidence > div + div { border-top: 1px solid var(--line); }
+#ps-evidence p { grid-column: 1 / -1; color: var(--muted); }
+#ps-evidence b { font-weight: 600; }
+#ps-rates #ps-evidence .ps-paper { color: var(--accent); }
 #ps-rates a:hover { color: var(--accent); }
+#ps-rates .ps-inline-source { display: none; }
+@container (min-width: 1100px) {
+  #ps-rates .ps-use small, #ps-rates .ps-source small { display: inline; margin-left: .45em; }
+  #ps-rates .ps-hearts td > span { display: inline-block; }
+  #ps-rates td > span + span::before { content: "· "; }
+}
+@container (max-width: 880px) {
+  #ps-rates table { font-size: 13px; }
+  #ps-rates :is(td, th) { padding: 4px 5px; }
+  #ps-rates thead th { font-size: 12px; }
+  #ps-rates .ps-hearts th > span > span { display: none; }
+  #ps-rates .ps-hearts .ps-model small, #ps-rates thead small { display: block; margin-left: 0; }
+  #ps-rates .ps-hearts th svg { width: 23px; height: 23px; }
+}
+@container (max-width: 555px) {
+  #ps-rates table { font-size: 12px; }
+  #ps-rates :is(td, th) { padding: 4px 2px; }
+  #ps-rates thead th { font-size: 11.5px; }
+  #ps-rates thead th:first-child { width: 32%; }
+  #ps-rates thead th:nth-child(2) { width: 20%; }
+  #ps-rates thead th:nth-child(3) { width: 25%; }
+  #ps-rates thead th:nth-child(4) { width: 23%; }
+  #ps-rates .ps-source, #ps-rates thead th:last-child { display: none; }
+  #ps-rates .ps-inline-source { display: block; font-size: 11px; margin-top: 2px; }
+  .ps-studies button span { display: flex; gap: 1px; }
+  #ps-rates .ps-inline-source span { display: block; }
+  #ps-rates .ps-hearts .ps-model small { white-space: normal; }
+  #ps-rates .ps-hearts th svg { width: 20px; height: 20px; }
+}
+@media screen and (max-height: 740px) and (min-width: 960px) {
+  #ps-rates :is(td, th) { padding-block: 3px; }
+  #explore:has(#diagram[data-posture]) { min-height: 680px; }
+  #ps-rates table { font-size: 12.5px; }
+}
 @media screen and (min-width: 960px) {
   #explore #diagram[data-posture] {
     display: grid; grid-template-columns: minmax(0, 1fr) clamp(338px, 28vw, 415px);
     grid-template-rows: minmax(0, 1fr) auto;
   }
   #diagram[data-posture] .stagebox { grid-area: 1 / 1; min-width: 0; }
+  #diagram[data-posture]:is(:fullscreen, .ps-expanded) { overflow: auto; grid-template-rows: minmax(225px, 1fr) auto; }
   #ps-tour { grid-area: 1 / 2 / -1 / 3; }
   #diagram[data-posture] #motion { left: 6px; right: auto; }
   #diagram[data-posture] #full-view { left: 44px; right: auto; }
@@ -739,27 +799,14 @@ body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.
   #explore #diagram[data-posture] { display: flex; flex-direction: column; }
   #diagram[data-posture] .stagebox { flex: 1 1 auto; min-height: 0; }
   #diagram[data-posture] #dia { height: min(32dvh, 60vw); }
-  #ps-tour { flex: none; border-left: 0; border-top: 1px solid var(--line); padding: 10px; max-height: 50dvh; }
-  #diagram:not(:fullscreen, .ps-expanded) #ps-tour { max-height: none; }
+  #ps-tour { flex: none; border-left: 0; border-top: 1px solid var(--line); padding: 10px; }
+  /* Keep the drawing visible when a narrow screen stacks the step, results and illustration. */
+  #diagram[data-posture]:is(:fullscreen, .ps-expanded) { overflow: auto; }
+  #diagram[data-posture]:is(:fullscreen, .ps-expanded) .stagebox { flex: none; height: min(32dvh, 60vw); }
   #explore:has(#diagram[data-posture]) { height: auto; }
-}
-@media screen and (max-width: 1100px), screen and (max-height: 700px) {
-  #ps-rates :is(td, th) { padding: 3px 4px; font-size: 12px; }
-  #ps-rates svg { height: 24px; width: 24px; }
-  #ps-rates tbody th > span > span { display: none; }
 }
 @media screen and (max-width: 580px) {
   #ps-direction { font-size: 19px; gap: 7px; }
-  #ps-rates :is(th, td) { padding: 3px 2px; font-size: 11.5px; }
-  #ps-rates th:first-child { width: 19%; }
-  #ps-rates th:nth-child(2) { width: 21%; }
-  #ps-rates th:nth-child(3) { width: 30%; }
-  #ps-rates tbody th > span { gap: 1px; }
-  #ps-rates svg { height: 19px; width: 19px; }
-  #ps-rates td b { display: block; }
-  #ps-rates .ps-link { display: flex; margin-left: 0; gap: 2px; }
-  #ps-rates th span { display: block; }
-  #ps-rates .ps-link svg { width: 12px; height: 12px; }
 }
 @media screen and (max-height: 740px), screen and (max-width: 959px) {
   #ps-tour { gap: 10px; }
@@ -852,18 +899,19 @@ body.fig .bkflowbox { display: none !important; }
 .bk .bk-mchart .xh { stroke: var(--muted); stroke-width: 1; }
 .bk .bk-cchart .bk-readout { font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; min-height: 1.4em; }
 .bk .bk-cchart .bknote { font-size: 11.5px; }
-#scope { padding: 18px 0 12px; gap: 8px; }
-.ps-heading, .ps-explorer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
-#scope h1, .ps-explorer h2 { font-size: 23px; letter-spacing: -.015em; line-height: 1.25; }
-#scope h1 span, #active-model { font: 500 15px var(--font-body); color: var(--muted); letter-spacing: 0; margin-left: 10px; }
-.ps-intro { font-size: 14px; color: var(--muted); }
+.ps-explorer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.ps-explorer h2 { font-size: 23px; letter-spacing: -.015em; line-height: 1.25; }
+#active-model { font: 500 15px var(--font-body); color: var(--muted); letter-spacing: 0; margin-left: 10px; }
 .ps-explorer { margin: 4px 0 12px; }
 .ps-explorer a { color: var(--muted); font-size: 13px; text-underline-offset: 3px; }
-.ps-layout {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-  border-radius: 10px; border: 1px solid var(--line); background: var(--surface); margin-top: 6px;
-  font-size: 14px; line-height: 1.45;
+#ps-detail-dialog {
+  width: min(670px, 100vw - 24px); max-height: 85dvh; padding: 0; color: var(--ink);
+  font-size: 14px; line-height: 1.45; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: 0 8px 30px rgb(0 0 0 / .15); overscroll-behavior: contain;
 }
+#ps-detail-dialog::backdrop { background: rgb(0 0 0 / .24); }
+#ps-detail-dialog form { position: sticky; top: 10px; height: 0; text-align: right; margin-right: 10px; z-index: 1; }
+#ps-detail-dialog form button { padding: 3px 9px; font-size: 20px; }
 .ps-checked { --mark: var(--c3); }
 .ps-assumed { --mark: var(--c2); }
 .ps-ruled { --mark: var(--accent); }
@@ -875,25 +923,14 @@ body.fig .bkflowbox { display: none !important; }
 }
 .ps-mark { width: 1.35em; height: 1.35em; flex: none; }
 .bk .ps-marker > circle:first-child { fill: var(--surface); stroke: none; }
-.ps-choice {
-  display: grid; grid-column: 1; grid-template-columns: 145px 1fr 12px;
-  align-items: center; gap: 10px; cursor: pointer; text-align: left; line-height: 1.4; min-width: 0;
-  background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 15px; font-size: 13.5px;
-}
-.ps-choice:first-child { border-top: 0; border-top-left-radius: 9px; }
-.ps-choice:last-of-type { border-bottom-left-radius: 9px; border-top: 3px double var(--line); }
-.ps-choice:hover { background: var(--bg); }
-.ps-choice[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); box-shadow: inset 3px 0 var(--accent); }
 .ps-label, .ps-link, .ps-links { display: inline-flex; align-items: center; gap: 7px; }
 .ps-label { font-weight: 650; font-size: 14px; color: color-mix(in srgb, var(--mark) 84%, var(--ink)); }
-.ps-chevron { width: 7px; height: 7px; border: solid var(--muted); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-.ps-choice[aria-expanded="true"] .ps-chevron { border-color: var(--accent); }
 .ps-detail {
-  grid-column: 2; grid-row: 1 / span var(--rows); border-left: 1px solid var(--line); min-width: 0;
-  padding: 18px 22px; display: grid; align-content: start; justify-items: start; gap: 10px; overflow-wrap: anywhere;
+  padding: 18px 22px; display: grid; grid-template-columns: minmax(0, 1fr);
+  justify-items: start; gap: 10px; overflow-wrap: anywhere;
 }
-.ps-choice[aria-expanded="false"] + .ps-detail { display: none; }
 .ps-detail h4 { font-size: inherit; margin: 0 0 2px; }
+.ps-item table { margin-block: 8px; }
 .ps-item + .ps-item { padding-top: 10px; border-top: 1px solid var(--line); width: 100%; }
 .ps-refs { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 3px; }
 .ps-refs a { color: inherit; text-underline-offset: 2px; }
@@ -927,7 +964,7 @@ body.fig .bkflowbox { display: none !important; }
 .ps-point:last-child, .ps-range { color: var(--c4); }
 .ps-range { text-align: center; }
 .ps-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
-.ps-link { gap: 4px; text-decoration: none; font-weight: 500; color: var(--ink); }
+.ps-link { gap: 4px; cursor: pointer; background: none; padding: 0; border: 0; text-align: left; font-weight: 500; color: var(--ink); }
 .ps-link:hover, .ps-link:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .ps-link .ps-mark { width: 16px; height: 16px; }
 .ps-detail .ps-link { color: var(--accent); }
@@ -935,19 +972,8 @@ body.fig .bkflowbox { display: none !important; }
 #bk-posture .ps-link { font-size: 12px; }
 #bk-posture { padding: 0 2px 8px; border-bottom: 1px solid var(--line); }
 #explore .modelbar .seg { flex-wrap: wrap; }
-@media (max-width: 1020px) {
-  .ps-choice { grid-template-columns: 1fr 12px; gap: 2px 8px; }
-  .ps-chevron { grid-row: 1 / 3; grid-column: 2; }
-  .ps-detail { padding: 14px; }
-}
 @media (max-width: 800px) {
-  .ps-layout { display: block; }
-  .ps-choice { width: 100%; scroll-margin-top: 8px; }
-  .ps-detail { border: none; font-size: 13.5px; }
-  .ps-choice .ps-chevron { transform: rotate(135deg); }
-  .ps-choice[aria-expanded="true"] .ps-chevron { transform: rotate(-45deg); }
-  #scope h1 span, #active-model { display: block; margin: 4px 0; }
-  .ps-heading { align-items: center; }
+  #active-model { display: block; margin: 4px 0; }
 }
 @media (max-width: 560px) {
   .ps-detail { padding: 14px 10px; }
@@ -960,18 +986,10 @@ body.fig .bkflowbox { display: none !important; }
 }
 @media print {
   html, body, .wrap, #explore { height: auto !important; overflow: visible !important; display: block !important; }
-  #scope, .ps-layout, #scope .ps-detail { display: block; color: black; }
-  #scope .ps-heading nav, .ps-explorer a, .ps-chevron, .ps-detail .ps-link { display: none; }
-  .ps-layout { border: 0; }
-  .ps-detail { border: none; padding: 6px 0 14px; }
-  .ps-detail > * { margin-bottom: 5px; }
-  .ps-layout *, #bk-posture *, .ps-links *, .bk .ps-marker { color: black !important; }
-  .ps-choice { width: 100%; box-shadow: none !important; border-top: 1px solid; padding: 8px 0; break-after: avoid; }
-  .ps-detail h3, .ps-heading, .ps-detail thead { break-after: avoid; }
-  .ps-detail tr, .ps-item, .ps-route, .ps-plot, .ps-refs, .ps-detail p { break-inside: avoid; }
-  #scope, #steps { break-before: page; }
+  .ps-explorer a, #ps-detail-dialog { display: none; }
+  #bk-posture *, .ps-links *, .bk .ps-marker { color: black !important; }
+  #steps { break-before: page; }
   #ps-tour, #ps-direction, #ps-rates, #ps-labels, #motion, #full-view, #explore .modelbar, .ps-skip { display: none; }
-  .ps-bar .ps-links { justify-content: center; width: 100%; }
   #diagram #dia { height: auto; }
   #steps .explorer, #steps .left { display: block; }
   #steps .panel { position: static; max-height: none; overflow: visible; }
@@ -1013,7 +1031,7 @@ body.fig .bkflowbox { display: none !important; }
       <div class="annlayer" id="annlayer"></div>
     </div>
 <!-- blocks:tour -->
-<div id="ps-rates"></div>
+<div id="ps-rates" aria-live="polite"></div>
 <aside id="ps-tour" aria-labelledby="ps-direction" hidden>
   <div class="ps-top">
     <h2 id="ps-direction"><span>Left lateral</span> → <span>Supine</span></h2>
@@ -1031,11 +1049,6 @@ body.fig .bkflowbox { display: none !important; }
     <div class="annlist" id="annlist" hidden></div>
     <div class="key" id="key"></div>
   </div>
-  <nav class="ps-bar" aria-label="Explore the model">
-    <a class="ps-skip" href="#scope">Posture evidence ↓</a>
-    <span class="ps-links" id="ps-shortcuts"></span>
-    <a class="ps-skip" href="#steps">Blocks &amp; signals ↓</a>
-  </nav>
 </section>
 
 <!-- blocks:scope -->
@@ -1110,17 +1123,10 @@ body.fig .bkflowbox { display: none !important; }
     </g>
   </defs>
 </svg>
-<section id="scope" aria-labelledby="scope-title">
-  <div class="ps-heading">
-    <h1 id="scope-title">Maternal posture <span>Left lateral → Supine</span></h1>
-    <nav class="nav" aria-label="Model views">
-      <a href="#explore">Cross-section ↑</a>
-      <a href="model_landscape.html">Model landscape ↗</a>
-    </nav>
-  </div>
-  <p class="ps-intro">The posture model compares lying on the left side with 20–30 minutes on the back. The contraction simulation below is separate.</p>
-  <div class="ps-layout" id="scope-map"></div>
-</section>
+<dialog id="ps-detail-dialog" aria-labelledby="ps-detail-title">
+  <form method="dialog"><button class="btn" aria-label="Close study details" autofocus>×</button></form>
+  <div id="ps-detail-body"></div>
+</dialog>
 <!-- /blocks:scope -->
 <section id="steps" aria-labelledby="steps-title">
   <div class="ps-explorer">
@@ -1160,7 +1166,9 @@ body.fig .bkflowbox { display: none !important; }
     "oxygen": ["placental_o2_2026-12-15"],
     "svc": ["StatPearls · Superior vena cava", "https://www.ncbi.nlm.nih.gov/books/NBK545255/"],
     "humphries": ["Humphries et al. (2019) · Table 3", "https://doi.org/10.1080/14767058.2018.1478958", "Humphries 2019"],
-    "humphriesBaseline": ["Humphries 2020", "https://doi.org/10.1002/ca.23614"],
+    "humphriesHR": ["Humphries 2020 · AOGS, Table 3", "https://doi.org/10.1111/aogs.13789", "Humphries 2020 · AOGS"],
+    "humphriesBaseline": ["Humphries 2020 · Clin Anat", "https://doi.org/10.1002/ca.23614"],
+    "jeffreys": ["Jeffreys 2006", "https://doi.org/10.1111/j.1471-0528.2006.01056.x"],
     "couper": ["Couper 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7613407/"],
     "gu": ["Gu 1985 · fetal sheep, abstract", "https://pubmed.ncbi.nlm.nih.gov/4078738/"],
     "stone": ["Stone 2017", "https://doi.org/10.1113/JP273201"],
@@ -1179,7 +1187,7 @@ body.fig .bkflowbox { display: none !important; }
       "label": "Built & checked",
       "summary": "Two-site IVC compression, azygos bypass and reflexes. The azygos prediction agrees. Aortic flow falls too little.",
       "title": "Which flows did the model predict?",
-      "intro": "In the posture model, the inferior vena cava (IVC) narrows at two sites when the mother lies on her back. More blood returns through the azygos vein. We used left-lateral flows from Humphries 2020 as the baseline and fitted three changes from Humphries 2019, a separate cohort.",
+      "intro": "In the posture model, the inferior vena cava (IVC) narrows at two sites when the mother lies on her back. More blood returns through the azygos vein. We set the baseline flow split using each vessel’s share of cardiac output in Humphries 2020. The absolute flows can differ. We fitted three changes from Humphries 2019, a separate cohort.",
       "blocks": {
         "mcirc": "IVC & reflexes",
         "uhv": "IVC & reflexes",
@@ -1187,42 +1195,15 @@ body.fig .bkflowbox { display: none !important; }
         "mbaro": "Maternal reflexes"
       },
       "table": {
-        "heading": ["Supine − left lateral", "MRI", "Model", "Role"],
-        "rows": [
-          ["Cardiac output", "−16.4%", "−16.4%", "Fit"],
-          ["IVC at origin", "−85.3%", "−85.3%", "Fit"],
-          ["IVC at renal veins", "−44.4%", "−44.4%", "Fit"],
-          [
-            "Azygos vein",
-            "+220%",
-            "+231%",
-            {
-              "result": "agrees",
-              "label": "Held out · agrees"
-            }
-          ],
-          [
-            "Aortic bifurcation",
-            "−32.3%",
-            "−15.1%",
-            {
-              "result": "misses",
-              "label": "Held out · misses"
-            }
-          ],
-          [
-            "Uterine flow",
-            "−23.7%",
-            "−8.4%",
-            {
-              "result": "misses",
-              "label": "MRI proxy · misses"
-            }
-          ]
-        ]
+        "heading": ["Supine − left lateral", "MRI", "Base model", "Use"],
+        "metrics": ["output", "origin", "renal", "azygos", "aorta", "uterus"]
       },
       "note": "Humphries 2019 measured the first five changes by phase-contrast magnetic resonance imaging (MRI), using flow at the aortic root for cardiac output. Couper 2021 used the same technique to measure combined internal iliac flow as a proxy for uterine supply. Flow balance constrains the azygos rise to roughly +190% to +250%.",
       "afterTable": [
+        {
+          "name": "Fit and validation",
+          "text": "Fit means we adjusted parameters to match the measurement. Validation means we held the measurement out of that fit and compared the prediction afterward. A validation row can miss. A proxy measures a related quantity at a different site."
+        },
         {
           "name": "One model for both heart rates",
           "text": "Our posture model couples maternal circulation to the Jongen 2016 fetal model. The venous layout follows Carson 2019. The azygos vein drains into a single central venous compartment. The arterial and cardiopulmonary reflexes use published gains, and we added slow fetal chemoreceptor adaptation."
@@ -1241,7 +1222,6 @@ body.fig .bkflowbox { display: none !important; }
     },
     {
       "id": "assumed",
-      "extraAzygos": "+182%",
       "label": "Unconstrained",
       "summary": "Built on assumptions · slow chemoreceptor adaptation and ×1.47 arterial resistance",
       "title": "Two choices the measurements cannot pin down",
@@ -1271,11 +1251,31 @@ body.fig .bkflowbox { display: none !important; }
       ],
       "table": {
         "heading": ["Supine resistance", "Bifurcation Δ", "Uterine flow Δ"],
+        "optionalFit": ["aorta", "uterus"],
         "rows": [
-          ["Legs and uterus ×1.47", "−32.3%", "−22.1%"],
           ["Legs only ×1.89", "−32.3%", "−3.3%"]
         ]
       },
+      "afterTable": [
+        {
+          "name": "Jeffreys 2006 · independent comparison",
+          "text": "In 14 pregnancies, the team measured the right ascending uterine artery branch at rest on the left side and after five minutes on the back. Doppler ultrasound provided flow velocity and vessel diameter. The authors estimated flow from velocity and area, then calculated resistance from pressure and flow.",
+          "table": {
+            "heading": ["Right uterine branch", "Left lateral", "Supine"],
+            "rows": [
+              ["Diameter (mm)", "4.9", "4.2"],
+              ["Velocity (cm/s)", "38", "32"],
+              ["Flow (mL/min)", "410", "267"],
+              ["Estimated resistance (mmHg·s/mL)", "12.4", "19.5"]
+            ]
+          },
+          "refs": [["jeffreys", "Tables 1–3 · resting measurements"]]
+        },
+        {
+          "name": "What the Doppler study can tell us",
+          "text": "The authors report a mean 34% flow reduction and a 56% rise in estimated resistance. We did not fit to these results. The pressure across this branch was not measured directly. The study cannot establish the cause of the narrowing or validate a common multiplier for the legs and uterus."
+        }
+      ],
       "note": "Both fits reproduce the aortic change. They differ almost sevenfold in predicted uterine flow loss. With ×1.47 the azygos rise changes to +182% and the fitted compression below the renal veins nearly disappears.",
       "refs": [
         ["posture", "README.md · limitations"]
@@ -1294,11 +1294,7 @@ body.fig .bkflowbox { display: none !important; }
       "intro": "At 22.1% lower uterine flow, with fetal O₂ use and maternal arterial O₂ content fixed, mass balance sets the outlet O₂ content. The two blood dissociation curves imply at least a 5.5-point drop, even at complete equilibration.",
       "plot": {
         "label": "Change in fetal O₂ saturation (percentage points)",
-        "values": [
-          ["Model", -8.1],
-          ["Limit", -5.5],
-          ["MRI", -3.3]
-        ],
+        "limit": -5.5,
         "interval": [-6.8, 0.2]
       },
       "note": "The bound misses the MRI point estimate but falls inside the 95% interval. Couper 2021 estimated fetal blood saturation in placental voxels using the DECIDE MRI model. The model uses villous outflow as a proxy.",
@@ -1397,20 +1393,18 @@ body.fig .bkflowbox { display: none !important; }
       "label": "Data limits",
       "summary": "Two unscored checks · maternal heart rate and venous pressure",
       "title": "Two uncertain checks · no verdict",
-      "intro": "Maternal heart rate depends on which comparison we use. The three figures come from different measurements.",
+      "intro": "The studies report different maternal heart rate responses to lying on the back. We do not score the model against any single study.",
       "table": {
         "heading": ["Source", "Change", "What it measures"],
-        "rows": [
-          ["Stone 2017", "≈0 bpm", "The abdominal ECG study reported no significant pulse difference across postures and gave no numerical estimate."],
-          ["Humphries 2019", "≈+8 bpm", "Inferred at 80 bpm from MRI estimates of cardiac output (−16.4%) and stroke volume (−23.9%)."],
-          ["Clark 2023", "+5 bpm", "The pooled comparison includes standing. Three-electrode ECG gives about 0 bpm for supine minus left lateral alone (rounded 95% CI 0 to +1, p = 0.47)."]
+        "studies": [
+          ["clark", "≈0 bpm", "Three-electrode ECG, all trimesters (95% CI 0 to +1, p = 0.47). The separate +5 bpm comparison includes standing."],
+          ["humphriesHR", "+11.3 bpm", "Heart rate monitored during MRI (95% CI +3.7 to +18.8). Table 3 combines 10 women with symptoms of supine hypotension and 12 without."],
+          ["stone", "No clear change", "Abdominal ECG showed no significant difference across four positions. The authors gave no numerical change."]
         ]
       },
-      "note": "The percentages average individual changes. Dividing 0.836 by 0.761 gives only an approximate heart-rate ratio.",
+      "note": "The 2019 Humphries flow study used heart rate to calculate cardiac output but did not report the change in heart rate. The 2020 AOGS study reports it directly.",
       "refs": [
-        "stone",
         "humphries",
-        "clark",
         "summers",
         ["posture", "README.md"]
       ],
@@ -1430,6 +1424,11 @@ body.fig .bkflowbox { display: none !important; }
           "name": "How we calculated the heart rates",
           "text": "Both heart rates come from the same posture model. We compared the left-lateral baseline with the final minute of a 30-minute run using slow adaptation (150 s, fraction 0.9). Steps 2–4 show one supine result. Step 5 refits the same model with higher arterial resistance. The ECG studies compare postures and cannot isolate the effect of each mechanism.",
           "refs": [["posture", "posture_lpm · fit.json and explore.json inputs"]]
+        },
+        {
+          "name": "Downstream checks in the optional fit",
+          "text": "Couper’s 95% intervals were −18.1% to +1.3% for umbilical vein flow and −6.8 to +0.2 percentage points for fetal O₂ saturation. The 30-minute model with slow adaptation falls inside the flow interval and outside the O₂ interval. The MRI estimates fetal blood saturation in the placenta. We compare it with umbilical venous saturation. The separate placental experiments used the O₂ estimate to tune candidate mechanisms.",
+          "refs": [["couper", "Table 2"], ["posture", "explore.json inputs · slow adaptation on"], ["oxygen", "CRITERIA.md"]]
         },
         {
           "name": "Venous pressure below the renal veins",
@@ -1464,18 +1463,90 @@ body.fig .bkflowbox { display: none !important; }
       "role": "Uterine flow links the maternal circulation to placental O₂ transfer."
     }
   ],
+  "uses": {
+    "baseline": "Baseline",
+    "fit": "Fit",
+    "validation": "Validation",
+    "external": "External only",
+    "unscored": "Unscored",
+    "planned": "Planned"
+  },
+  "metrics": {
+    "leftOutput": {
+      "name": "Cardiac output", "measured": "5.69", "model": "6.77", "use": "baseline",
+      "source": "humphriesBaseline", "method": "Phase-contrast MRI"
+    },
+    "leftRenal": {
+      "name": "IVC at renal veins", "measured": "2.89", "model": "3.41", "use": "baseline",
+      "source": "humphriesBaseline", "method": "Phase-contrast MRI"
+    },
+    "leftOrigin": {
+      "name": "IVC at origin", "measured": "0.97", "model": "1.14", "use": "baseline",
+      "source": "humphriesBaseline", "method": "Phase-contrast MRI"
+    },
+    "leftAzygos": {
+      "name": "Azygos vein", "measured": "0.31", "model": "0.36", "use": "baseline",
+      "source": "humphriesBaseline", "method": "Phase-contrast MRI"
+    },
+    "renal": {
+      "name": "IVC at renal veins", "measured": "−44.4%", "model": "−44.4%", "use": "fit",
+      "source": "humphries", "method": "Phase-contrast MRI"
+    },
+    "origin": {
+      "name": "IVC at origin", "measured": "−85.3%", "model": "−85.3%", "use": "fit",
+      "source": "humphries", "method": "Phase-contrast MRI"
+    },
+    "azygos": {
+      "name": "Azygos vein", "measured": "+220%", "model": "+231%", "use": "validation",
+      "outcome": "agrees", "source": "humphries", "method": "Phase-contrast MRI",
+      "extra": {"model": "+182%"}
+    },
+    "output": {
+      "name": "Cardiac output", "measured": "−16.4%", "model": "−16.4%", "use": "fit",
+      "source": "humphries", "method": "Phase-contrast MRI"
+    },
+    "aorta": {
+      "name": "Aortic bifurcation", "measured": "−32.3%", "model": "−15.1%", "use": "validation",
+      "outcome": "misses", "source": "humphries", "method": "Phase-contrast MRI",
+      "extra": {"model": "−32.3%", "use": "fit", "outcome": null}
+    },
+    "uterus": {
+      "name": "Uterine flow", "measured": "−23.7%", "model": "−8.4%", "use": "validation",
+      "outcome": "misses", "source": "couper", "method": "Iliac MRI proxy",
+      "extra": {"model": "−22.1%", "outcome": "within 95% CI"}
+    },
+    "resistance": {
+      "name": "Uterine resistance", "measured": "+56% est.", "model": "×1.47", "input": true, "use": "external",
+      "source": "jeffreys", "method": "Doppler · right branch"
+    },
+    "umbilical": {
+      "name": "Umbilical vein flow", "measured": "−8.4%", "model": "−0.1%", "use": "validation",
+      "source": "couper", "method": "Phase-contrast MRI",
+      "extra": {"model": "−0.3%", "outcome": "within 95% CI"}
+    },
+    "saturation": {
+      "name": "Fetal O₂ saturation", "unit": "pts", "measured": -3.3, "model": -2.5, "use": "validation",
+      "source": "couper", "method": "Placental MRI proxy",
+      "extra": {"model": -8.1, "outcome": "outside 95% CI"}
+    },
+    "sleep": {
+      "name": "Sleep-related O₂ drop", "measured": "Not isolated", "model": "Not modeled", "use": "planned",
+      "source": "couper", "method": "Proposed pathway"
+    }
+  },
   "heartRates": {
     "lateral": [80.0, 135.7],
     "base": [81.7, 135.9],
     "extra": [80.2, 136.3],
     "measured": [
-      {"name": "Maternal", "abbr": "MHR", "delta": "≈0", "limits": "Sources differ", "source": "clark", "method": "Three-electrode ECG"},
-      {"name": "Fetal", "abbr": "FHR", "delta": "+0.5 active sleep · +5.6 quiet sleep", "source": "stone", "method": "Abdominal fetal ECG"}
+      {"name": "Maternal", "abbr": "MHR", "use": "unscored", "limits": "Sources differ", "studies": "data", "method": "ECG and heart rate monitoring"},
+      {"name": "Fetal", "abbr": "FHR", "use": "validation", "outcome": "state unknown", "delta": "+0.5 active sleep · +5.6 quiet sleep", "source": "stone", "method": "Abdominal fetal ECG"}
     ]
   },
   "steps": [
     {
       "phase": "baseline",
+      "metrics": ["leftOutput", "leftRenal", "leftOrigin", "leftAzygos"],
       "rates": "lateral",
       "title": "Venous return on the left side",
       "description": "On the left side, most blood from the lower body returns through the inferior vena cava (IVC). A smaller stream takes the azygos vein.",
@@ -1483,18 +1554,18 @@ body.fig .bkflowbox { display: none !important; }
         ["ivc", "checked", "Main route"],
         ["azygos", "checked", "Bypass"]
       ],
-      "finding": "The azygos vein joins the superior vena cava, which drains into the right atrium. We based the flow split on MRI data from [humphriesBaseline].",
-      "more": ["checked", "Modeled routes"]
+      "finding": "The azygos vein joins the superior vena cava, which drains into the right atrium. We used [humphriesBaseline] to set the share of cardiac output in each vessel."
     },
     {
       "phase": "compression",
+      "metrics": ["renal", "origin"],
       "rates": "base",
       "title": "IVC compression on the back",
-      "description": "When the mother rolls onto her back, the IVC narrows. Researchers measured the drop in flow at both sites using phase-contrast magnetic resonance imaging (MRI).",
+      "description": "When the mother rolls onto her back, the inferior vena cava (IVC) narrows. Researchers measured the drop in flow at both sites using phase-contrast magnetic resonance imaging (MRI).",
       "source": "humphries",
       "highlights": [
-        ["renal", "checked", "MRI", "IVC at renal veins"],
-        ["origin", "checked", "MRI", "IVC at origin"]
+        ["renal", "checked", "MRI", "renal"],
+        ["origin", "checked", "MRI", "origin"]
       ],
       "fit": {
         "parameters": {
@@ -1502,56 +1573,58 @@ body.fig .bkflowbox { display: none !important; }
           "K1": ["K₁", "Lower IVC resistance", "×3.76"],
           "g_vl": ["gᵥₗ", "Baseline pressure drop", "1.90 mmHg"]
         },
-        "note": "K₂ and K₁ apply when supine. The pressure drop runs from lower to central veins in the left lateral position.",
-        "refs": ["checked", "Calibration and held-out checks"]
+        "note": "K₂ and K₁ apply when supine. The pressure drop runs from lower to central veins in the left lateral position."
       }
     },
     {
       "phase": "bypass",
+      "metrics": ["azygos"],
       "rates": "base",
       "title": "Azygos bypass",
       "description": "As the IVC narrows, more blood returns through the azygos vein. It joins the superior vena cava just above the heart.",
       "highlights": [
         ["ivc", "checked", "Compressed"],
-        ["azygos", "checked", "Predicted", "Azygos vein"]
+        ["azygos", "checked", "Model", "azygos"]
       ],
-      "finding": "[humphries] measured a 220% rise in azygos flow with phase-contrast MRI. We held this value out of the fit.",
-      "more": ["checked", "Held-out comparison"]
+      "finding": "We left azygos flow out of the fit. The three fitted flows already limit how much blood can take this route."
     },
     {
       "phase": "supply",
+      "metrics": ["output", "aorta", "uterus"],
       "rates": "base",
       "title": "Less flow to the uterus",
-      "description": "Less blood returns to the heart, so cardiac output falls and less blood reaches the uterus. [humphries] measured cardiac output by MRI at the aortic root.",
+      "description": "Less blood returns to the heart. Cardiac output falls and less blood reaches the uterus.",
       "highlights": [
-        ["heart", "checked", "MRI", "Cardiac output"],
-        ["uterus", "checked", "Model", "Uterine flow"]
+        ["heart", "checked", "MRI", "output"],
+        ["bifurcation", "checked", "Model", "aorta"],
+        ["uterus", "checked", "Model", "uterus"]
       ],
-      "finding": "[couper] measured a 23.7% fall in combined internal iliac flow by MRI. This is a proxy for uterine blood supply.",
-      "more": ["checked", "Base model"]
+      "finding": "The model underestimates the drops in aortic and uterine flow. [couper] measured internal iliac flow as a proxy for uterine supply."
     },
     {
       "phase": "resistance",
+      "metrics": ["aorta", "uterus", "resistance", "umbilical", "saturation"],
       "rates": "extra",
       "title": "Extra arterial resistance",
-      "description": "[humphries] measured a 32.3% fall in flow at the aortic bifurcation by MRI. To match it, we increased resistance in the leg and uterine arteries.",
+      "description": "We now fit the aortic flow drop by increasing resistance in the legs and uterus. This brings uterine flow closer to the MRI estimate.",
       "highlights": [
-        ["leg", "assumed", "Assumed ×1.47"],
-        ["uterineSupply", "assumed", "Optional fit", "extraUterus"]
+        ["leg", "assumed", "Input", "resistance"],
+        ["uterineSupply", "assumed", "Input", "resistance"]
       ],
-      "finding": "The MRI data cannot separate uterine artery compression from a fall in driving pressure.",
-      "more": ["assumed", "Why the fit is uncertain"]
+      "finding": "[jeffreys] found 34% less flow in one uterine artery branch after five minutes. This cannot verify the multiplier for both legs and uterus.",
+      "more": ["assumed", "Jeffreys data and fit limits"]
     },
     {
       "phase": "oxygen",
-      "rates": null,
+      "metrics": ["sleep"],
+      "rates": "base",
       "title": "Sleep and oxygen",
       "description": "[couper] proposed that sleep-disordered breathing could lower maternal blood oxygen. Fetal oxygen could then fall even if blood flow stays the same.",
       "highlights": [
         ["oxy", "planned", "Not modeled"],
         ["exch", "checked", "Modeled"]
       ],
-      "finding": "The model holds maternal arterial oxygen fixed, so it cannot predict responses to this pathway.",
+      "finding": "The model holds maternal arterial oxygen fixed. Both heart rates show the effect of posture alone.",
       "more": ["planned", "Planned mechanism"]
     }
   ],
@@ -1564,19 +1637,24 @@ body.fig .bkflowbox { display: none !important; }
     "azygos": {
       "name": "Azygos vein",
       "at": [-29, 185],
-      "short": "Azygos"
+      "short": "Azygos vein"
     },
     "renal": {
       "name": "IVC at renal veins",
-      "at": [34, 379]
+      "at": [34, 377], "left": true
     },
     "origin": {
       "name": "IVC at origin",
-      "at": [34, 451]
+      "at": [34, 457], "left": true
     },
     "heart": {
       "name": "Cardiac output",
-      "at": [10, 287]
+      "at": [40, 230], "short": "Maternal heart"
+    },
+    "bifurcation": {
+      "name": "Aortic bifurcation",
+      "at": [97, 449],
+      "short": "Aortic bifurcation"
     },
     "uterus": {
       "name": "Uterine flow",
@@ -1599,7 +1677,7 @@ body.fig .bkflowbox { display: none !important; }
       "short": "Leg arteries"
     },
     "uterineSupply": {
-      "name": "Uterine flow",
+      "name": "Uterine arteries",
       "at": [69, 158],
       "short": "Uterine arteries"
     }
@@ -1608,11 +1686,11 @@ body.fig .bkflowbox { display: none !important; }
 </script>
 <script>
 /* Posture is a separate study. Only the links depend on the contraction blocks in view.
-   The menu, evidence, diagram marks and deceleration rows all use scope.json. */
+   The evidence, diagram marks and deceleration rows all use scope.json. */
 const postureScope = (function () {
   "use strict";
-  const {groups, sources, decelerations, steps, labels, heartRates} = JSON.parse(document.getElementById('bk-scope').textContent);
-  const map = document.getElementById('scope-map');
+  const {groups, sources, decelerations, steps, labels, heartRates, metrics, uses} = JSON.parse(document.getElementById('bk-scope').textContent);
+  const dialog = document.getElementById('ps-detail-dialog');
   const byId = Object.fromEntries(groups.map(g => [g.id, g]));
   const text = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   // Stroke shapes survive monochrome printing even with backgrounds disabled.
@@ -1627,7 +1705,7 @@ const postureScope = (function () {
   };
   const mark = id => `<svg class="ps-mark ps-${id}" viewBox="0 0 20 20" aria-hidden="true">${symbols[id]}</svg>`;
   const label = g => `<span class="ps-label ps-${g.id}">${mark(g.id)}${text(g.label)}</span>`;
-  const link = (g, name) => `<a class="ps-link" href="#scope-${g.id}">${mark(g.id)}${text(name)}</a>`;
+  const link = (g, name) => `<button type="button" class="ps-link" data-study="${g.id}" aria-haspopup="dialog">${mark(g.id)}${text(name)}</button>`;
 
   function citations(refs) {
     if (!refs) return '';
@@ -1639,15 +1717,33 @@ const postureScope = (function () {
     }).join('')}</div>`;
   }
 
-  function table({heading, rows}) {
+  // Fit and validation are specific to a run. In the optional fit, aortic flow changes roles.
+  const metricFor = (id, run) => {
+    const m = metrics[id];
+    return run === 'extra' ? {...m, ...m.extra} : m;
+  };
+  function table({heading, rows, metrics: ids, optionalFit, studies}) {
+    if (ids) {
+      rows = ids.map(id => {
+        const {name, measured, model, use, outcome} = metrics[id];
+        const verdict = outcome ? {result: outcome, label: uses[use] + ' · ' + outcome} : uses[use];
+        return [name, measured, model, verdict];
+      });
+    }
+    if (optionalFit) {
+      rows = [[`Legs and uterus ${metrics.resistance.model}`,
+        ...optionalFit.map(id => metricFor(id, 'extra').model)], ...rows];
+    }
     const cell = v => typeof v === 'string' ? '<td>' + text(v) + '</td>'
       : '<td class="ps-' + v.result + '">' + text(v.label) + '</td>';
-    const row = ([key, ...values]) => `<tr><th scope="row">${text(key)}</th>${values.map(cell).join('')}</tr>`;
+    const row = ([key, ...values]) => `<tr><th scope="row">${studies ? paper(key) : text(key)}</th>${values.map(cell).join('')}</tr>`;
     return `<table><thead><tr>${heading.map(h => `<th scope="col">${text(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map(row).join('')}</tbody></table>`;
+      <tbody>${(studies || rows).map(row).join('')}</tbody></table>`;
   }
 
-  function oxygenPlot({label, values, interval}) {
+  function oxygenPlot({label, limit, interval}) {
+    const oxygen = metrics.saturation;
+    const values = [['Model', oxygen.extra.model], ['Limit', limit], ['MRI', oxygen.measured]];
     const [lo, hi] = interval;
     const position = x => (x + 10) / 11 * 100;
     const signed = x => (x < 0 ? '−' : '+') + Math.abs(x);
@@ -1660,10 +1756,10 @@ const postureScope = (function () {
 
   function evidence(g) {
     const para = str => str ? `<p>${text(str)}</p>` : '';
-    const item = x => `<div class="ps-item"><h4>${text(x.name)}</h4>${para(x.text)}${citations(x.refs)}</div>`;
+    const item = x => `<div class="ps-item"><h4>${text(x.name)}</h4>${para(x.text)}${x.table ? table(x.table) : ''}${citations(x.refs)}</div>`;
     const route = ([name, ...steps]) => `<div class="ps-route"><b>${text(name)}</b>${steps.map(s => `<span>${text(s)}</span>`).join('')}</div>`;
-    return `<div id="scope-${g.id}" class="ps-detail ps-${g.id}" role="region" aria-labelledby="ps-btn-${g.id}">
-      <h3>${text(g.title)}</h3>${para(g.intro)}
+    return `<div class="ps-detail ps-${g.id}">
+      ${label(g)}<h3 id="ps-detail-title">${text(g.title)}</h3>${para(g.intro)}
       ${g.formula ? `<div class="ps-formula">${text(g.formula)}</div>` : ''}
       ${g.plot ? oxygenPlot(g.plot) + para(g.note) : ''}
       ${(g.routes || []).map(route).join('')}
@@ -1675,51 +1771,15 @@ const postureScope = (function () {
     </div>`;
   }
 
-  map.style.setProperty('--rows', groups.length);
-  map.innerHTML = groups.map(g => `<button type="button" class="ps-choice" id="ps-btn-${g.id}"
-      aria-controls="scope-${g.id}" aria-expanded="false">
-      ${label(g)}<span>${text(g.summary)}</span><span class="ps-chevron" aria-hidden="true"></span>
-    </button>${evidence(g)}`).join('');
-
-  const narrow = matchMedia('(max-width: 800px)');
-  function show(id, jump) {
-    for (const g of groups) {
-      const button = document.getElementById('ps-btn-' + g.id);
-      button.setAttribute('aria-expanded', String(g.id === id));
-      if (jump && g.id === id) {
-        button.focus({preventScroll: true});
-        const target = narrow.matches ? button : document.getElementById('scope');
-        target.scrollIntoView({block: 'start'});
-      }
-    }
-  }
-  map.querySelectorAll('.ps-choice').forEach(btn => btn.addEventListener('click', () => {
-    const id = btn.getAttribute('aria-controls').slice(6);
-    const collapse = narrow.matches && btn.getAttribute('aria-expanded') === 'true';
-    show(collapse ? '' : id, narrow.matches);
-  }));
-  const fromHash = () => {
-    const id = location.hash.slice(7);
-    if (location.hash.startsWith('#scope-') && byId[id]) show(id, true);
-  };
-  // Handle a second click on the same fragment as well as browser history.
-  document.addEventListener('click', async e => {
-    const a = e.target.closest('.ps-link');
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    const hash = a.getAttribute('href');
-    if (document.fullscreenElement) {
-      e.preventDefault();
-      await document.exitFullscreen();
-      if (hash !== location.hash) { location.hash = hash; return; }
-    }
-    if (hash === location.hash) { e.preventDefault(); fromHash(); }
+  // Keep supporting evidence local to the selected block or measurement.
+  document.addEventListener('click', e => {
+    const button = e.target.closest('[data-study]');
+    if (!button) return;
+    document.getElementById('ps-detail-body').innerHTML = evidence(byId[button.dataset.study]);
+    if (!dialog.open) dialog.showModal();
+    else dialog.querySelector('button').focus({preventScroll: true});
+    dialog.scrollTop = 0;
   });
-  window.addEventListener('hashchange', fromHash);
-  narrow.addEventListener('change', () => {
-    if (!narrow.matches && !map.querySelector('[aria-expanded="true"]')) show(groups[0].id);
-  });
-  show(narrow.matches ? '' : groups[0].id);
-  fromHash();
 
   document.getElementById('decel').innerHTML =
     '<div class="dc-h"><span>Cause</span><span>Deceleration</span><span>Timing</span><span>Contraction pathway</span></div>' +
@@ -1730,7 +1790,6 @@ const postureScope = (function () {
     }).join('');
 
   const related = k => groups.filter(g => g.blocks?.[k]);
-  document.getElementById('ps-shortcuts').innerHTML = groups.map(g => link(g, g.label)).join('');
   document.getElementById('bk-posture').innerHTML = '<span>Related posture evidence</span>' +
     groups.filter(g => g.blocks).map(g => link(g, g.label)).join('');
   function annotate(node) {
@@ -1747,12 +1806,7 @@ const postureScope = (function () {
     const links = related(k).map(g => link(g, g.label + ' · ' + g.blocks[k]));
     return links.length ? `<div class="ps-links"><span>Posture study</span>${links.join('')}</div>` : '';
   }
-  const flowRow = name => byId.checked.table.rows.find(([key]) => key === name);
-  const mriValue = name => flowRow(name)[1];
-  const modelValue = name => flowRow(name)[2];
-  const optional = byId.assumed.table.rows[0];
-  // The numbers and the beat animation use the same posture run for both hearts.
-  const {lateral, base, measured} = heartRates;
+  const {lateral, base, measured: heartStudies} = heartRates;
   const heartViews = [['maternal-heart', '16 236 128 128'], ['fheart', '820 286 64 64']];
   function paper(key, full = false) {
     const [title, url, short = title] = sources[key];
@@ -1761,26 +1815,118 @@ const postureScope = (function () {
   function cite(sentence) {
     return text(sentence).replace(/\[(\w+)\]/g, (_, key) => paper(key));
   }
-  function showRates(run) {
-    const predicted = heartRates[run];
-    const heading = {lateral: 'Baseline', base: '30 min', extra: 'Optional fit · 30 min'}[run];
-    const rows = measured.map(({name, abbr, delta, source, method, limits}, i) => {
-      const [id, view] = heartViews[i];
-      const icon = `<svg aria-hidden="true" viewBox="${view}"><use href="#${id}"/></svg>`;
-      const label = `<th scope="row" aria-label="${name} heart rate (${abbr})"><span>${icon}<span>${name} </span>${abbr}</span></th>`;
-      if (!predicted) return `<tr>${label}<td>Not modeled</td><td>—</td><td>—</td></tr>`;
-      const d = predicted[i] - lateral[i];
-      const change = (d > 0 ? '+' : '') + d.toFixed(1).replace('-', '−');
-      const model = `<b>${predicted[i].toFixed(1)}</b> (${change})`;
-      const caveat = limits ? ' ' + link(byId.data, limits) : '';
-      const observation = run === 'lateral' ? 'Reference' : text(delta) + caveat;
-      return `<tr>${label}<td>${model}</td><td>${observation}</td>
-        <td>${paper(source)} <span>${text(method)}</span></td></tr>`;
+
+  function role({use, outcome}) {
+    const detail = outcome ? `<small>${text(outcome)}</small>` : '';
+    return `<td class="ps-use" data-use="${use}">${text(uses[use])} ${detail}</td>`;
+  }
+  function studyName(study) {
+    return study.studies ? 'Multiple studies' : paper(study.source);
+  }
+  function inlineSource(study) {
+    return `<small class="ps-inline-source">${studyName(study)} <span>${text(study.method)}</span></small>`;
+  }
+  function sourceCell(study, span = 1) {
+    if (!span) return '';
+    return `<td class="ps-source" rowspan="${span}">${studyName(study)} <small>${text(study.method)}</small></td>`;
+  }
+  function sourceDetails(study) {
+    // Use the same study records as the printable Data limits table.
+    const studies = byId[study.studies].table.studies;
+    const changes = studies.map(([, value]) => value).filter(v => v.endsWith(' bpm')).map(v => v.slice(0, -4));
+    const rows = studies.map(([key, value, method]) =>
+      `<div>${paper(key)}<b>${text(value)}</b><p>${text(method)}</p></div>`).join('');
+    return `<div class="ps-studies">
+      <button type="button" aria-controls="ps-evidence" aria-expanded="false">${text(changes.join(' / '))}
+        <span>${mark('data')}${text(study.limits)}</span></button>
+      <div id="ps-evidence" role="region" aria-label="Maternal heart rate studies" hidden>${rows}</div>
+    </div>`;
+  }
+  function bindStudies(box) {
+    const button = box.querySelector('button');
+    const panel = box.querySelector('#ps-evidence');
+    let pinned = false;
+    function open() {
+      panel.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      // Anchor to the result without moving the table, even on a narrow screen.
+      const rect = button.getBoundingClientRect();
+      const left = Math.min(innerWidth - panel.offsetWidth - 12, rect.left + (rect.width - panel.offsetWidth) / 2);
+      panel.style.left = Math.max(12, left) - rect.left + 'px';
+      const below = innerHeight - rect.bottom;
+      const above = rect.top >= panel.scrollHeight + 12 || rect.top > below;
+      panel.style.maxHeight = (above ? rect.top : below) - 12 + 'px';
+      panel.classList.toggle('below', !above);
+    }
+    function hide() {
+      pinned = false;
+      panel.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+    }
+    box.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') open(); });
+    box.addEventListener('pointerleave', e => {
+      if (e.pointerType !== 'touch' && !pinned && !box.matches(':focus-within')) hide();
     });
-    document.getElementById('ps-rates').innerHTML = `<table aria-label="Heart rates and changes from left lateral in beats per minute">
-      <thead><tr><th scope="col">Heart rate · bpm</th><th scope="col">Model (Δ)${heading ? ` <span>· ${heading}</span>` : ''}</th>
-      <th scope="col">Measured Δ</th>
-      <th scope="col">Study &amp; method</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) hide(); });
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) open(); });
+    button.addEventListener('click', () => {
+      if (pinned) return hide();
+      pinned = true;
+      open();
+    });
+    return () => {
+      if (panel.hidden) return false;
+      if (panel.contains(document.activeElement)) button.focus({preventScroll: true});
+      hide();
+      return true;
+    };
+  }
+  function reading(value, unit) {
+    if (unit) return (value < 0 ? '−' : '+') + Math.abs(value).toFixed(1) + ' ' + unit;
+    return text(value);
+  }
+  function measureRows(step) {
+    const rows = step.metrics.map(id => metricFor(id, step.rates));
+    return rows.map((m, i) => {
+      // Neighboring measurements with the same protocol share one citation.
+      const sameStudy = row => row?.source === m.source && row.method === m.method;
+      let span = 0;
+      if (!sameStudy(rows[i-1])) {
+        while (sameStudy(rows[i+span])) span++;
+      }
+      return `<tr><th scope="row">${text(m.name)}${inlineSource(m)}</th><td class="ps-model">${reading(m.model, m.unit)}${m.input ? ' input' : ''}</td>
+        <td>${reading(m.measured, m.unit)}</td>${role(m)}${sourceCell(m, span)}</tr>`;
+    }).join('');
+  }
+  function heartRows(run) {
+    return heartStudies.map((study, i) => {
+      const {name, abbr, delta} = study;
+      const [id, view] = heartViews[i];
+      const value = heartRates[run][i], d = value - lateral[i];
+      const change = (d > 0 ? '+' : '') + d.toFixed(1).replace('-', '−');
+      const icon = `<svg aria-hidden="true" viewBox="${view}"><use href="#${id}"/></svg>`;
+      const label = `<th scope="row" aria-label="${name} heart rate (${abbr}) in bpm">
+        <span>${icon}<span>${name} </span>${abbr} <small>bpm</small></span>
+        ${run === 'lateral' ? '' : inlineSource(study)}</th>`;
+      if (run === 'lateral') {
+        return `<tr>${label}<td class="ps-model">${value.toFixed(1)}</td><td>Reference</td>
+          ${role({use:'baseline'})}<td class="ps-source">—</td></tr>`;
+      }
+      const observation = study.studies ? sourceDetails(study) : delta.split(' · ').map(s => `<span>${text(s)}</span>`).join(' ');
+      return `<tr>${label}<td class="ps-model">${change} <small>(${value.toFixed(1)} bpm)</small></td>
+        <td>${observation}</td>${role(study)}${sourceCell(study)}</tr>`;
+    }).join('');
+  }
+  function showResults(step) {
+    const run = step.rates;
+    const measure = run === 'lateral' ? 'Flow · L/min' : 'Δ from left lateral';
+    const heading = {lateral:'Model', base:'Base model', extra:'Refit model'}[run];
+    const time = run === 'lateral' ? '' : ' <small>· 30 min</small>';
+    document.getElementById('ps-rates').innerHTML = `<table aria-label="${text(step.title)}. Model and study comparison">
+      <thead><tr><th scope="col">${measure}</th><th scope="col">${heading}${time}</th>
+      <th scope="col">Measured</th><th scope="col">Use</th><th scope="col">Study &amp; method</th></tr></thead>
+      <tbody class="ps-measures">${measureRows(step)}</tbody>
+      <tbody class="ps-hearts" aria-label="Heart rates in beats per minute">${heartRows(run)}</tbody></table>`;
   }
   function tour(onStep) {
     const diagram = document.getElementById('diagram');
@@ -1790,29 +1936,34 @@ const postureScope = (function () {
     const back = document.getElementById('ps-back');
     const rail = panel.querySelector('.ps-rail');
     let index = 0;
+    let hideStudies;
+    document.addEventListener('pointerdown', e => {
+      if (!e.target.closest('.ps-studies')) hideStudies?.();
+    });
+    window.addEventListener('resize', () => hideStudies?.());
     rail.innerHTML = steps.map((s, i) =>
       `<button type="button" aria-label="${i+1}. ${text(s.title)}">${i+1}</button>`).join('');
 
     let fitting = false;
     const copy = panel.querySelector('.ps-copy');
     function readout([id, state, note, metric], i) {
-      const value = note === 'MRI' ? mriValue(metric)
-        : metric === 'extraUterus' ? optional[2] : metric ? modelValue(metric) : '';
-      return `<div class="ps-readout ps-${state}"><span class="ps-letter">${'AB'[i]}</span>
+      const row = metric && metricFor(metric, steps[index].rates);
+      const value = row ? (note === 'MRI' ? row.measured : row.model) : '';
+      return `<div class="ps-readout ps-${state}"><span class="ps-letter">${'ABC'[i]}</span>
         <span>${text(labels[id].name)}</span><b>${text(note)} ${text(value)}</b></div>`;
     }
     function content(step) {
+      const source = step.source ? paper(step.source, true) : '';
       if (fitting) {
-        const {parameters, note, refs} = step.fit;
+        const {parameters, note} = step.fit;
         const rows = Object.values(parameters).map(([symbol, name, value]) =>
           `<div class="ps-readout"><strong>${text(symbol)}</strong><span>${text(name)}</span><b>${text(value)}</b></div>`).join('');
-        const [upper, lower] = step.highlights.map(h => mriValue(h[3]));
-        return `<p>We used least squares to fit both IVC flows (${text(upper)}, ${text(lower)}) and cardiac output (${text(mriValue('Cardiac output'))}) from ${paper(step.source)}.</p>
-          <div class="ps-numbers ps-parameters">${rows}</div><p>${text(note)}</p>${link(byId[refs[0]], refs[1])}`;
+        const [upper, lower] = step.metrics.map(id => metrics[id].measured);
+        return `<p>We used least squares to fit both IVC flows (${text(upper)}, ${text(lower)}) and cardiac output (${text(metrics.output.measured)}).</p>
+          <div class="ps-numbers ps-parameters">${rows}</div>${source}<p>${text(note)}</p>`;
       }
-      const source = step.source ? paper(step.source, true) : '';
-      return `${source}<p>${cite(step.description)}</p>
-        <div class="ps-numbers">${step.highlights.map(readout).join('')}</div>
+      return `<p>${cite(step.description)}</p>
+        <div class="ps-numbers">${step.highlights.map(readout).join('')}</div>${source}
         ${step.finding ? `<p>${cite(step.finding)}</p>` : ''}${step.more ? link(byId[step.more[0]], step.more[1]) : ''}`;
     }
     // Switch the annotations without restarting the step or moving keyboard focus.
@@ -1831,29 +1982,32 @@ const postureScope = (function () {
       panel.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');
       diagram.dataset.posture = step.phase;
-      showRates(step.rates);
+      showResults(step);
+      const box = diagram.querySelector('.ps-studies');
+      hideStudies = box && bindStudies(box);
       Array.from(rail.children).forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
       const views = step.fit ? `<div class="seg ps-ivc-views" role="group" aria-label="IVC measurements and model calibration">
         <button type="button" data-ivc-view="mri" aria-pressed="true">MRI measurements</button>
         <button type="button" data-ivc-view="fit" aria-pressed="false">How we fit</button>
       </div>` : '';
-      copy.innerHTML = `${views}
-        <div class="ps-step-body">${content(step)}</div>`;
+      copy.innerHTML = `<div class="ps-step-body">${content(step)}</div>${views}`;
       back.disabled = n === 0;
       next.textContent = n === steps.length - 1 ? 'Done' : 'Next';
       onStep(step.phase);
     }
     function fitLabels({K2, K1, g_vl}) {
-      const resistance = ([symbol, name, value], y) =>
+      const resistance = ([symbol, name, value], site, y) =>
         `<g transform="translate(41 ${y})"><title>${text(name)}</title>
+          <text class="ps-site" text-anchor="end" y="-13">${text(labels[site].name)}</text>
           <text text-anchor="end">${text(symbol)} <tspan>${text(value)}</tspan></text></g>`;
       // g_vl is a pressure difference across the venous return path, not a third stenosis.
       return `<g class="ps-ivc-fit">
-        ${resistance(K2, 379)}${resistance(K1, 460)}
+        ${resistance(K2, 'renal', 381)}${resistance(K1, 'origin', 464)}
         <g transform="translate(148 411)"><title>${text(g_vl[1])}</title>
           <path d="M-76 -53 H-9 M-77 56 H-9" stroke-dasharray="2 3" opacity=".65"/>
           <path d="M-9 -53 H0 V56 H-9"/>
-          <text x="6" y="-7">${text(g_vl[0])}</text>
+          <text class="ps-site" x="6" y="-19">Pressure drop</text>
+          <text x="6" y="-6">${text(g_vl[0])}</text>
           <text x="6" y="8"><tspan>${text(g_vl[2])}</tspan></text>
         </g></g>`;
     }
@@ -1865,13 +2019,16 @@ const postureScope = (function () {
         return;
       }
       layer.innerHTML = steps[index].highlights.map(([id, state], i) => {
-        const {at: [x, y], short, name} = labels[id];
+        const {at: [x, y], short, name, left} = labels[id];
+        const title = left ? `<text x="-15" text-anchor="end" class="ps-site">${text(name)}</text>`
+          : `<text x="15">${text(short || name)}</text>`;
         return `<g transform="translate(${x} ${y})" class="ps-${state}"><title>${text(name)}</title>
-          <circle class="cue" r="10"/><circle r="10"/><text class="letter">${'AB'[i]}</text>${short ? `<text x="15">${text(short)}</text>` : ''}</g>`;
+          <circle class="cue" r="10"/><circle r="10"/><text class="letter">${'ABC'[i]}</text>${title}</g>`;
       }).join('');
     }
     function close() {
       if (panel.hidden) return;
+      hideStudies?.();
       panel.hidden = true;
       delete diagram.dataset.posture;
       toggle.setAttribute('aria-expanded', 'false');
@@ -1883,7 +2040,11 @@ const postureScope = (function () {
     }
     document.getElementById('ps-close').addEventListener('click', dismiss);
     document.addEventListener('keydown', e => {
-      if (!panel.hidden && e.key === 'Escape' && !document.fullscreenElement) dismiss();
+      if (panel.hidden || dialog.open || e.key !== 'Escape') return;
+      if (hideStudies?.()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      } else if (!document.fullscreenElement) dismiss();
     });
     rail.addEventListener('click', e => {
       const i = Array.from(rail.children).indexOf(e.target);
@@ -1893,7 +2054,7 @@ const postureScope = (function () {
     next.addEventListener('click', () => index === steps.length - 1 ? dismiss() : show(index + 1));
     document.getElementById('ps-replay').addEventListener('click', () => onStep(steps[index].phase, true));
     function pulseRates(squeeze) {
-      if (!panel.hidden) return heartRates[steps[index].rates] ?? null;
+      if (!panel.hidden) return heartRates[steps[index].rates];
       // Between the two poses in the looping overview, ease the beat with the narrowing.
       return lateral.map((rate, i) => rate + squeeze * (base[i] - rate));
     }
@@ -1902,8 +2063,8 @@ const postureScope = (function () {
 
   // Read model endpoints from the same tables shown with the evidence.
   const change = value => parseFloat(value.replace('−', '-')) / 100;
-  const flowChange = name => change(modelValue(name));
-  const extra = {uterus: change(optional[2]), aorta: change(optional[1]), azygos: change(byId.assumed.extraAzygos)};
+  const flowChange = id => change(metrics[id].model);
+  const extra = Object.fromEntries(['uterus', 'aorta', 'azygos'].map(id => [id, change(metrics[id].extra.model)]));
   return {annotate, cardLinks, flowChange, tour, extra};
 })();
 </script>
@@ -2854,11 +3015,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && zoomKey) s
 /* per-frame state from the replication traces */
 let beat = 0, maternalBeat = 0, elapsed = reduceMotion ? 5 : 0, paused = reduceMotion;
 const changes = {
-  origin: postureScope.flowChange('IVC at origin'),
-  renal: postureScope.flowChange('IVC at renal veins'),
-  azygos: postureScope.flowChange('Azygos vein'),
-  uterus: postureScope.flowChange('Uterine flow'),
-  aorta: postureScope.flowChange('Aortic bifurcation')
+  origin: postureScope.flowChange('origin'),
+  renal: postureScope.flowChange('renal'),
+  azygos: postureScope.flowChange('azygos'),
+  uterus: postureScope.flowChange('uterus'),
+  aorta: postureScope.flowChange('aorta')
 };
 const motionButton = $('#motion');
 function setPaused(value) {
@@ -2878,7 +3039,8 @@ function animateReturn(dt, ratio) {
   // Isolate one effect per step. Only the base fit supplies the IVC narrowing illustration.
   let squeeze = 0, bypass = 0, supply = 0, extra = 0;
   switch (phase) {
-    case 'baseline': case 'oxygen': break;
+    case 'baseline': break;
+    case 'oxygen': squeeze = bypass = supply = 1; break; // Flow-only supine reference
     case 'compression': squeeze = t; break;
     case 'bypass': squeeze = 1; bypass = t; break;
     case 'supply': squeeze = bypass = 1; supply = t; break;
@@ -2935,13 +3097,12 @@ function applyDiagram(dt) {
   els.baro.style.opacity = Math.min(0.85, Math.abs(g('r_b')) * 2.4).toFixed(3);
   els.chemo.style.opacity = Math.min(0.85, Math.max(0, g('r_c')) * 1.8).toFixed(3);
   const moving = !paused;
-  if (moving && ratio.rates) {
+  if (moving) {
     const [mhr, fhr] = ratio.rates;
     maternalBeat = (maternalBeat + dt * mhr / 60) % 1;
     beat = (beat + dt * fhr / 60) % 1;
   }
-  // The missing sleep pathway has no predicted rate for either heart.
-  const pulse = phase => ratio.rates ? Math.max(0, Math.sin(2 * Math.PI * phase)) ** 3 : 0;
+  const pulse = phase => Math.max(0, Math.sin(2 * Math.PI * phase)) ** 3;
   const m = 1 + .075 * pulse(maternalBeat), f = 1 + .1 * pulse(beat);
   els.maternal.setAttribute('transform', `translate(80 300) scale(${m.toFixed(3)}) translate(-80 -300)`);
   els.heart.setAttribute('transform', `translate(852 318) scale(${f.toFixed(3)}) translate(-852 -318)`);
@@ -2954,7 +3115,7 @@ const annlayer = $('#annlayer'), annlines = $('#annlines'), stagebox = $('#stage
 const tip = makeTip(stagebox);
 const VB0 = () => {
   switch (diagramEl.dataset.posture) {
-    case 'compression': return [-65, 302, 275, 228];
+    case 'compression': return [-91, 302, 330, 228];
     case 'baseline': case 'bypass': return [-76, 104, 350, 430];
     case 'supply': case 'resistance': case 'oxygen': return [-65, 50, 556, 518];
     default: return portrait ? [0, X0, 600, 1000] : [X0, 0, 1000, 600];
@@ -3277,11 +3438,12 @@ fullView.addEventListener('click', async () => {
 document.addEventListener('fullscreenchange', syncFullView);
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !diagramEl.classList.contains('ps-expanded')) return;
+  if (document.querySelector('#ps-evidence:not([hidden]), #ps-detail-dialog[open]')) return;
   e.stopPropagation();
   exitWindowView();
 }, true);
 document.addEventListener('focusin', e => {
-  if (!diagramEl.contains(e.target)) exitWindowView();
+  if (!diagramEl.contains(e.target) && !e.target.closest('#ps-detail-dialog')) exitWindowView();
 });
 diagramEl.addEventListener('click', e => {
   if (e.target.closest('a[href^="#"]')) exitWindowView();

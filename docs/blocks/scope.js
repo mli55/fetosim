@@ -1,9 +1,9 @@
 /* Posture is a separate study. Only the links depend on the contraction blocks in view.
-   The menu, evidence, diagram marks and deceleration rows all use scope.json. */
+   The evidence, diagram marks and deceleration rows all use scope.json. */
 const postureScope = (function () {
   "use strict";
-  const {groups, sources, decelerations, steps, labels, heartRates} = JSON.parse(document.getElementById('bk-scope').textContent);
-  const map = document.getElementById('scope-map');
+  const {groups, sources, decelerations, steps, labels, heartRates, metrics, uses} = JSON.parse(document.getElementById('bk-scope').textContent);
+  const dialog = document.getElementById('ps-detail-dialog');
   const byId = Object.fromEntries(groups.map(g => [g.id, g]));
   const text = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   // Stroke shapes survive monochrome printing even with backgrounds disabled.
@@ -18,7 +18,7 @@ const postureScope = (function () {
   };
   const mark = id => `<svg class="ps-mark ps-${id}" viewBox="0 0 20 20" aria-hidden="true">${symbols[id]}</svg>`;
   const label = g => `<span class="ps-label ps-${g.id}">${mark(g.id)}${text(g.label)}</span>`;
-  const link = (g, name) => `<a class="ps-link" href="#scope-${g.id}">${mark(g.id)}${text(name)}</a>`;
+  const link = (g, name) => `<button type="button" class="ps-link" data-study="${g.id}" aria-haspopup="dialog">${mark(g.id)}${text(name)}</button>`;
 
   function citations(refs) {
     if (!refs) return '';
@@ -30,15 +30,33 @@ const postureScope = (function () {
     }).join('')}</div>`;
   }
 
-  function table({heading, rows}) {
+  // Fit and validation are specific to a run. In the optional fit, aortic flow changes roles.
+  const metricFor = (id, run) => {
+    const m = metrics[id];
+    return run === 'extra' ? {...m, ...m.extra} : m;
+  };
+  function table({heading, rows, metrics: ids, optionalFit, studies}) {
+    if (ids) {
+      rows = ids.map(id => {
+        const {name, measured, model, use, outcome} = metrics[id];
+        const verdict = outcome ? {result: outcome, label: uses[use] + ' · ' + outcome} : uses[use];
+        return [name, measured, model, verdict];
+      });
+    }
+    if (optionalFit) {
+      rows = [[`Legs and uterus ${metrics.resistance.model}`,
+        ...optionalFit.map(id => metricFor(id, 'extra').model)], ...rows];
+    }
     const cell = v => typeof v === 'string' ? '<td>' + text(v) + '</td>'
       : '<td class="ps-' + v.result + '">' + text(v.label) + '</td>';
-    const row = ([key, ...values]) => `<tr><th scope="row">${text(key)}</th>${values.map(cell).join('')}</tr>`;
+    const row = ([key, ...values]) => `<tr><th scope="row">${studies ? paper(key) : text(key)}</th>${values.map(cell).join('')}</tr>`;
     return `<table><thead><tr>${heading.map(h => `<th scope="col">${text(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map(row).join('')}</tbody></table>`;
+      <tbody>${(studies || rows).map(row).join('')}</tbody></table>`;
   }
 
-  function oxygenPlot({label, values, interval}) {
+  function oxygenPlot({label, limit, interval}) {
+    const oxygen = metrics.saturation;
+    const values = [['Model', oxygen.extra.model], ['Limit', limit], ['MRI', oxygen.measured]];
     const [lo, hi] = interval;
     const position = x => (x + 10) / 11 * 100;
     const signed = x => (x < 0 ? '−' : '+') + Math.abs(x);
@@ -51,10 +69,10 @@ const postureScope = (function () {
 
   function evidence(g) {
     const para = str => str ? `<p>${text(str)}</p>` : '';
-    const item = x => `<div class="ps-item"><h4>${text(x.name)}</h4>${para(x.text)}${citations(x.refs)}</div>`;
+    const item = x => `<div class="ps-item"><h4>${text(x.name)}</h4>${para(x.text)}${x.table ? table(x.table) : ''}${citations(x.refs)}</div>`;
     const route = ([name, ...steps]) => `<div class="ps-route"><b>${text(name)}</b>${steps.map(s => `<span>${text(s)}</span>`).join('')}</div>`;
-    return `<div id="scope-${g.id}" class="ps-detail ps-${g.id}" role="region" aria-labelledby="ps-btn-${g.id}">
-      <h3>${text(g.title)}</h3>${para(g.intro)}
+    return `<div class="ps-detail ps-${g.id}">
+      ${label(g)}<h3 id="ps-detail-title">${text(g.title)}</h3>${para(g.intro)}
       ${g.formula ? `<div class="ps-formula">${text(g.formula)}</div>` : ''}
       ${g.plot ? oxygenPlot(g.plot) + para(g.note) : ''}
       ${(g.routes || []).map(route).join('')}
@@ -66,51 +84,15 @@ const postureScope = (function () {
     </div>`;
   }
 
-  map.style.setProperty('--rows', groups.length);
-  map.innerHTML = groups.map(g => `<button type="button" class="ps-choice" id="ps-btn-${g.id}"
-      aria-controls="scope-${g.id}" aria-expanded="false">
-      ${label(g)}<span>${text(g.summary)}</span><span class="ps-chevron" aria-hidden="true"></span>
-    </button>${evidence(g)}`).join('');
-
-  const narrow = matchMedia('(max-width: 800px)');
-  function show(id, jump) {
-    for (const g of groups) {
-      const button = document.getElementById('ps-btn-' + g.id);
-      button.setAttribute('aria-expanded', String(g.id === id));
-      if (jump && g.id === id) {
-        button.focus({preventScroll: true});
-        const target = narrow.matches ? button : document.getElementById('scope');
-        target.scrollIntoView({block: 'start'});
-      }
-    }
-  }
-  map.querySelectorAll('.ps-choice').forEach(btn => btn.addEventListener('click', () => {
-    const id = btn.getAttribute('aria-controls').slice(6);
-    const collapse = narrow.matches && btn.getAttribute('aria-expanded') === 'true';
-    show(collapse ? '' : id, narrow.matches);
-  }));
-  const fromHash = () => {
-    const id = location.hash.slice(7);
-    if (location.hash.startsWith('#scope-') && byId[id]) show(id, true);
-  };
-  // Handle a second click on the same fragment as well as browser history.
-  document.addEventListener('click', async e => {
-    const a = e.target.closest('.ps-link');
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    const hash = a.getAttribute('href');
-    if (document.fullscreenElement) {
-      e.preventDefault();
-      await document.exitFullscreen();
-      if (hash !== location.hash) { location.hash = hash; return; }
-    }
-    if (hash === location.hash) { e.preventDefault(); fromHash(); }
+  // Keep supporting evidence local to the selected block or measurement.
+  document.addEventListener('click', e => {
+    const button = e.target.closest('[data-study]');
+    if (!button) return;
+    document.getElementById('ps-detail-body').innerHTML = evidence(byId[button.dataset.study]);
+    if (!dialog.open) dialog.showModal();
+    else dialog.querySelector('button').focus({preventScroll: true});
+    dialog.scrollTop = 0;
   });
-  window.addEventListener('hashchange', fromHash);
-  narrow.addEventListener('change', () => {
-    if (!narrow.matches && !map.querySelector('[aria-expanded="true"]')) show(groups[0].id);
-  });
-  show(narrow.matches ? '' : groups[0].id);
-  fromHash();
 
   document.getElementById('decel').innerHTML =
     '<div class="dc-h"><span>Cause</span><span>Deceleration</span><span>Timing</span><span>Contraction pathway</span></div>' +
@@ -121,7 +103,6 @@ const postureScope = (function () {
     }).join('');
 
   const related = k => groups.filter(g => g.blocks?.[k]);
-  document.getElementById('ps-shortcuts').innerHTML = groups.map(g => link(g, g.label)).join('');
   document.getElementById('bk-posture').innerHTML = '<span>Related posture evidence</span>' +
     groups.filter(g => g.blocks).map(g => link(g, g.label)).join('');
   function annotate(node) {
@@ -138,12 +119,7 @@ const postureScope = (function () {
     const links = related(k).map(g => link(g, g.label + ' · ' + g.blocks[k]));
     return links.length ? `<div class="ps-links"><span>Posture study</span>${links.join('')}</div>` : '';
   }
-  const flowRow = name => byId.checked.table.rows.find(([key]) => key === name);
-  const mriValue = name => flowRow(name)[1];
-  const modelValue = name => flowRow(name)[2];
-  const optional = byId.assumed.table.rows[0];
-  // The numbers and the beat animation use the same posture run for both hearts.
-  const {lateral, base, measured} = heartRates;
+  const {lateral, base, measured: heartStudies} = heartRates;
   const heartViews = [['maternal-heart', '16 236 128 128'], ['fheart', '820 286 64 64']];
   function paper(key, full = false) {
     const [title, url, short = title] = sources[key];
@@ -152,26 +128,118 @@ const postureScope = (function () {
   function cite(sentence) {
     return text(sentence).replace(/\[(\w+)\]/g, (_, key) => paper(key));
   }
-  function showRates(run) {
-    const predicted = heartRates[run];
-    const heading = {lateral: 'Baseline', base: '30 min', extra: 'Optional fit · 30 min'}[run];
-    const rows = measured.map(({name, abbr, delta, source, method, limits}, i) => {
-      const [id, view] = heartViews[i];
-      const icon = `<svg aria-hidden="true" viewBox="${view}"><use href="#${id}"/></svg>`;
-      const label = `<th scope="row" aria-label="${name} heart rate (${abbr})"><span>${icon}<span>${name} </span>${abbr}</span></th>`;
-      if (!predicted) return `<tr>${label}<td>Not modeled</td><td>—</td><td>—</td></tr>`;
-      const d = predicted[i] - lateral[i];
-      const change = (d > 0 ? '+' : '') + d.toFixed(1).replace('-', '−');
-      const model = `<b>${predicted[i].toFixed(1)}</b> (${change})`;
-      const caveat = limits ? ' ' + link(byId.data, limits) : '';
-      const observation = run === 'lateral' ? 'Reference' : text(delta) + caveat;
-      return `<tr>${label}<td>${model}</td><td>${observation}</td>
-        <td>${paper(source)} <span>${text(method)}</span></td></tr>`;
+
+  function role({use, outcome}) {
+    const detail = outcome ? `<small>${text(outcome)}</small>` : '';
+    return `<td class="ps-use" data-use="${use}">${text(uses[use])} ${detail}</td>`;
+  }
+  function studyName(study) {
+    return study.studies ? 'Multiple studies' : paper(study.source);
+  }
+  function inlineSource(study) {
+    return `<small class="ps-inline-source">${studyName(study)} <span>${text(study.method)}</span></small>`;
+  }
+  function sourceCell(study, span = 1) {
+    if (!span) return '';
+    return `<td class="ps-source" rowspan="${span}">${studyName(study)} <small>${text(study.method)}</small></td>`;
+  }
+  function sourceDetails(study) {
+    // Use the same study records as the printable Data limits table.
+    const studies = byId[study.studies].table.studies;
+    const changes = studies.map(([, value]) => value).filter(v => v.endsWith(' bpm')).map(v => v.slice(0, -4));
+    const rows = studies.map(([key, value, method]) =>
+      `<div>${paper(key)}<b>${text(value)}</b><p>${text(method)}</p></div>`).join('');
+    return `<div class="ps-studies">
+      <button type="button" aria-controls="ps-evidence" aria-expanded="false">${text(changes.join(' / '))}
+        <span>${mark('data')}${text(study.limits)}</span></button>
+      <div id="ps-evidence" role="region" aria-label="Maternal heart rate studies" hidden>${rows}</div>
+    </div>`;
+  }
+  function bindStudies(box) {
+    const button = box.querySelector('button');
+    const panel = box.querySelector('#ps-evidence');
+    let pinned = false;
+    function open() {
+      panel.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      // Anchor to the result without moving the table, even on a narrow screen.
+      const rect = button.getBoundingClientRect();
+      const left = Math.min(innerWidth - panel.offsetWidth - 12, rect.left + (rect.width - panel.offsetWidth) / 2);
+      panel.style.left = Math.max(12, left) - rect.left + 'px';
+      const below = innerHeight - rect.bottom;
+      const above = rect.top >= panel.scrollHeight + 12 || rect.top > below;
+      panel.style.maxHeight = (above ? rect.top : below) - 12 + 'px';
+      panel.classList.toggle('below', !above);
+    }
+    function hide() {
+      pinned = false;
+      panel.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+    }
+    box.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') open(); });
+    box.addEventListener('pointerleave', e => {
+      if (e.pointerType !== 'touch' && !pinned && !box.matches(':focus-within')) hide();
     });
-    document.getElementById('ps-rates').innerHTML = `<table aria-label="Heart rates and changes from left lateral in beats per minute">
-      <thead><tr><th scope="col">Heart rate · bpm</th><th scope="col">Model (Δ)${heading ? ` <span>· ${heading}</span>` : ''}</th>
-      <th scope="col">Measured Δ</th>
-      <th scope="col">Study &amp; method</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) hide(); });
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) open(); });
+    button.addEventListener('click', () => {
+      if (pinned) return hide();
+      pinned = true;
+      open();
+    });
+    return () => {
+      if (panel.hidden) return false;
+      if (panel.contains(document.activeElement)) button.focus({preventScroll: true});
+      hide();
+      return true;
+    };
+  }
+  function reading(value, unit) {
+    if (unit) return (value < 0 ? '−' : '+') + Math.abs(value).toFixed(1) + ' ' + unit;
+    return text(value);
+  }
+  function measureRows(step) {
+    const rows = step.metrics.map(id => metricFor(id, step.rates));
+    return rows.map((m, i) => {
+      // Neighboring measurements with the same protocol share one citation.
+      const sameStudy = row => row?.source === m.source && row.method === m.method;
+      let span = 0;
+      if (!sameStudy(rows[i-1])) {
+        while (sameStudy(rows[i+span])) span++;
+      }
+      return `<tr><th scope="row">${text(m.name)}${inlineSource(m)}</th><td class="ps-model">${reading(m.model, m.unit)}${m.input ? ' input' : ''}</td>
+        <td>${reading(m.measured, m.unit)}</td>${role(m)}${sourceCell(m, span)}</tr>`;
+    }).join('');
+  }
+  function heartRows(run) {
+    return heartStudies.map((study, i) => {
+      const {name, abbr, delta} = study;
+      const [id, view] = heartViews[i];
+      const value = heartRates[run][i], d = value - lateral[i];
+      const change = (d > 0 ? '+' : '') + d.toFixed(1).replace('-', '−');
+      const icon = `<svg aria-hidden="true" viewBox="${view}"><use href="#${id}"/></svg>`;
+      const label = `<th scope="row" aria-label="${name} heart rate (${abbr}) in bpm">
+        <span>${icon}<span>${name} </span>${abbr} <small>bpm</small></span>
+        ${run === 'lateral' ? '' : inlineSource(study)}</th>`;
+      if (run === 'lateral') {
+        return `<tr>${label}<td class="ps-model">${value.toFixed(1)}</td><td>Reference</td>
+          ${role({use:'baseline'})}<td class="ps-source">—</td></tr>`;
+      }
+      const observation = study.studies ? sourceDetails(study) : delta.split(' · ').map(s => `<span>${text(s)}</span>`).join(' ');
+      return `<tr>${label}<td class="ps-model">${change} <small>(${value.toFixed(1)} bpm)</small></td>
+        <td>${observation}</td>${role(study)}${sourceCell(study)}</tr>`;
+    }).join('');
+  }
+  function showResults(step) {
+    const run = step.rates;
+    const measure = run === 'lateral' ? 'Flow · L/min' : 'Δ from left lateral';
+    const heading = {lateral:'Model', base:'Base model', extra:'Refit model'}[run];
+    const time = run === 'lateral' ? '' : ' <small>· 30 min</small>';
+    document.getElementById('ps-rates').innerHTML = `<table aria-label="${text(step.title)}. Model and study comparison">
+      <thead><tr><th scope="col">${measure}</th><th scope="col">${heading}${time}</th>
+      <th scope="col">Measured</th><th scope="col">Use</th><th scope="col">Study &amp; method</th></tr></thead>
+      <tbody class="ps-measures">${measureRows(step)}</tbody>
+      <tbody class="ps-hearts" aria-label="Heart rates in beats per minute">${heartRows(run)}</tbody></table>`;
   }
   function tour(onStep) {
     const diagram = document.getElementById('diagram');
@@ -181,29 +249,34 @@ const postureScope = (function () {
     const back = document.getElementById('ps-back');
     const rail = panel.querySelector('.ps-rail');
     let index = 0;
+    let hideStudies;
+    document.addEventListener('pointerdown', e => {
+      if (!e.target.closest('.ps-studies')) hideStudies?.();
+    });
+    window.addEventListener('resize', () => hideStudies?.());
     rail.innerHTML = steps.map((s, i) =>
       `<button type="button" aria-label="${i+1}. ${text(s.title)}">${i+1}</button>`).join('');
 
     let fitting = false;
     const copy = panel.querySelector('.ps-copy');
     function readout([id, state, note, metric], i) {
-      const value = note === 'MRI' ? mriValue(metric)
-        : metric === 'extraUterus' ? optional[2] : metric ? modelValue(metric) : '';
-      return `<div class="ps-readout ps-${state}"><span class="ps-letter">${'AB'[i]}</span>
+      const row = metric && metricFor(metric, steps[index].rates);
+      const value = row ? (note === 'MRI' ? row.measured : row.model) : '';
+      return `<div class="ps-readout ps-${state}"><span class="ps-letter">${'ABC'[i]}</span>
         <span>${text(labels[id].name)}</span><b>${text(note)} ${text(value)}</b></div>`;
     }
     function content(step) {
+      const source = step.source ? paper(step.source, true) : '';
       if (fitting) {
-        const {parameters, note, refs} = step.fit;
+        const {parameters, note} = step.fit;
         const rows = Object.values(parameters).map(([symbol, name, value]) =>
           `<div class="ps-readout"><strong>${text(symbol)}</strong><span>${text(name)}</span><b>${text(value)}</b></div>`).join('');
-        const [upper, lower] = step.highlights.map(h => mriValue(h[3]));
-        return `<p>We used least squares to fit both IVC flows (${text(upper)}, ${text(lower)}) and cardiac output (${text(mriValue('Cardiac output'))}) from ${paper(step.source)}.</p>
-          <div class="ps-numbers ps-parameters">${rows}</div><p>${text(note)}</p>${link(byId[refs[0]], refs[1])}`;
+        const [upper, lower] = step.metrics.map(id => metrics[id].measured);
+        return `<p>We used least squares to fit both IVC flows (${text(upper)}, ${text(lower)}) and cardiac output (${text(metrics.output.measured)}).</p>
+          <div class="ps-numbers ps-parameters">${rows}</div>${source}<p>${text(note)}</p>`;
       }
-      const source = step.source ? paper(step.source, true) : '';
-      return `${source}<p>${cite(step.description)}</p>
-        <div class="ps-numbers">${step.highlights.map(readout).join('')}</div>
+      return `<p>${cite(step.description)}</p>
+        <div class="ps-numbers">${step.highlights.map(readout).join('')}</div>${source}
         ${step.finding ? `<p>${cite(step.finding)}</p>` : ''}${step.more ? link(byId[step.more[0]], step.more[1]) : ''}`;
     }
     // Switch the annotations without restarting the step or moving keyboard focus.
@@ -222,29 +295,32 @@ const postureScope = (function () {
       panel.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');
       diagram.dataset.posture = step.phase;
-      showRates(step.rates);
+      showResults(step);
+      const box = diagram.querySelector('.ps-studies');
+      hideStudies = box && bindStudies(box);
       Array.from(rail.children).forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
       const views = step.fit ? `<div class="seg ps-ivc-views" role="group" aria-label="IVC measurements and model calibration">
         <button type="button" data-ivc-view="mri" aria-pressed="true">MRI measurements</button>
         <button type="button" data-ivc-view="fit" aria-pressed="false">How we fit</button>
       </div>` : '';
-      copy.innerHTML = `${views}
-        <div class="ps-step-body">${content(step)}</div>`;
+      copy.innerHTML = `<div class="ps-step-body">${content(step)}</div>${views}`;
       back.disabled = n === 0;
       next.textContent = n === steps.length - 1 ? 'Done' : 'Next';
       onStep(step.phase);
     }
     function fitLabels({K2, K1, g_vl}) {
-      const resistance = ([symbol, name, value], y) =>
+      const resistance = ([symbol, name, value], site, y) =>
         `<g transform="translate(41 ${y})"><title>${text(name)}</title>
+          <text class="ps-site" text-anchor="end" y="-13">${text(labels[site].name)}</text>
           <text text-anchor="end">${text(symbol)} <tspan>${text(value)}</tspan></text></g>`;
       // g_vl is a pressure difference across the venous return path, not a third stenosis.
       return `<g class="ps-ivc-fit">
-        ${resistance(K2, 379)}${resistance(K1, 460)}
+        ${resistance(K2, 'renal', 381)}${resistance(K1, 'origin', 464)}
         <g transform="translate(148 411)"><title>${text(g_vl[1])}</title>
           <path d="M-76 -53 H-9 M-77 56 H-9" stroke-dasharray="2 3" opacity=".65"/>
           <path d="M-9 -53 H0 V56 H-9"/>
-          <text x="6" y="-7">${text(g_vl[0])}</text>
+          <text class="ps-site" x="6" y="-19">Pressure drop</text>
+          <text x="6" y="-6">${text(g_vl[0])}</text>
           <text x="6" y="8"><tspan>${text(g_vl[2])}</tspan></text>
         </g></g>`;
     }
@@ -256,13 +332,16 @@ const postureScope = (function () {
         return;
       }
       layer.innerHTML = steps[index].highlights.map(([id, state], i) => {
-        const {at: [x, y], short, name} = labels[id];
+        const {at: [x, y], short, name, left} = labels[id];
+        const title = left ? `<text x="-15" text-anchor="end" class="ps-site">${text(name)}</text>`
+          : `<text x="15">${text(short || name)}</text>`;
         return `<g transform="translate(${x} ${y})" class="ps-${state}"><title>${text(name)}</title>
-          <circle class="cue" r="10"/><circle r="10"/><text class="letter">${'AB'[i]}</text>${short ? `<text x="15">${text(short)}</text>` : ''}</g>`;
+          <circle class="cue" r="10"/><circle r="10"/><text class="letter">${'ABC'[i]}</text>${title}</g>`;
       }).join('');
     }
     function close() {
       if (panel.hidden) return;
+      hideStudies?.();
       panel.hidden = true;
       delete diagram.dataset.posture;
       toggle.setAttribute('aria-expanded', 'false');
@@ -274,7 +353,11 @@ const postureScope = (function () {
     }
     document.getElementById('ps-close').addEventListener('click', dismiss);
     document.addEventListener('keydown', e => {
-      if (!panel.hidden && e.key === 'Escape' && !document.fullscreenElement) dismiss();
+      if (panel.hidden || dialog.open || e.key !== 'Escape') return;
+      if (hideStudies?.()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      } else if (!document.fullscreenElement) dismiss();
     });
     rail.addEventListener('click', e => {
       const i = Array.from(rail.children).indexOf(e.target);
@@ -284,7 +367,7 @@ const postureScope = (function () {
     next.addEventListener('click', () => index === steps.length - 1 ? dismiss() : show(index + 1));
     document.getElementById('ps-replay').addEventListener('click', () => onStep(steps[index].phase, true));
     function pulseRates(squeeze) {
-      if (!panel.hidden) return heartRates[steps[index].rates] ?? null;
+      if (!panel.hidden) return heartRates[steps[index].rates];
       // Between the two poses in the looping overview, ease the beat with the narrowing.
       return lateral.map((rate, i) => rate + squeeze * (base[i] - rate));
     }
@@ -293,7 +376,7 @@ const postureScope = (function () {
 
   // Read model endpoints from the same tables shown with the evidence.
   const change = value => parseFloat(value.replace('−', '-')) / 100;
-  const flowChange = name => change(modelValue(name));
-  const extra = {uterus: change(optional[2]), aorta: change(optional[1]), azygos: change(byId.assumed.extraAzygos)};
+  const flowChange = id => change(metrics[id].model);
+  const extra = Object.fromEntries(['uterus', 'aorta', 'azygos'].map(id => [id, change(metrics[id].extra.model)]));
   return {annotate, cardLinks, flowChange, tour, extra};
 })();
