@@ -1,0 +1,173 @@
+/* Posture is a separate study. Only the links depend on the contraction blocks in view.
+   The menu, evidence, diagram marks and deceleration rows all use scope.json. */
+const postureScope = (function () {
+  "use strict";
+  const {groups, sources, decelerations} = JSON.parse(document.getElementById('bk-scope').textContent);
+  const map = document.getElementById('scope-map');
+  const byId = Object.fromEntries(groups.map(g => [g.id, g]));
+  const text = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  // Stroke shapes survive monochrome printing even with backgrounds disabled.
+  const symbols = {
+    checked: '<circle cx="10" cy="10" r="8"/><path d="m6 10 3 3 5-6"/>',
+    assumed: '<path d="m10 1 9 9-9 9-9-9z M6 9q2-2 4 0t4 0 M6 12q2-2 4 0t4 0"/>',
+    ruled: '<circle cx="10" cy="10" r="8"/><path d="M4.4 15.6 15.6 4.4"/>',
+    planned: '<path d="M2 2H18V18H2Z" stroke-dasharray="4 4"/><path d="M10 6v8 M6 10h8"/>',
+    outside: '<path d="M2.5 2.5H17.5V17.5H2.5Z"/><path d="M6 10h8"/>',
+    deferred: '<circle cx="10" cy="10" r="8"/><path d="M8 7v6 M12 7v6"/>',
+    data: '<path d="M10 2 19 18H1z M10 8v4 M10 15v.1"/>'
+  };
+  const mark = id => `<svg class="ps-mark ps-${id}" viewBox="0 0 20 20" aria-hidden="true">${symbols[id]}</svg>`;
+  const label = g => `<span class="ps-label ps-${g.id}">${mark(g.id)}${text(g.label)}</span>`;
+  const link = (g, name) => `<a class="ps-link" href="#scope-${g.id}">${mark(g.id)}${text(name)}</a>`;
+
+  function drawing() {
+    const notes = groups.flatMap(g => (g.annotations || []).map(({at, to, title, flow, detail}) => {
+      const [x, y] = at;
+      const left = x < 0;
+      if (flow) {
+        const [, mri, , role] = g.table.rows.find(row => row[0] === flow);
+        detail = `MRI ${mri} · ${role.label ? 'held out' : 'fit'}`;
+      }
+      const name = `${title}. ${detail}. ${g.label}`;
+      // Placenta and chemoreceptor labels share the existing numbered leaders.
+      const start = left ? [x + 204, y + 6] : [x, y + 6];
+      const leader = to ? `<path class="ps-leader" d="M${start} L${to}"/>
+        <circle cx="${to[0]}" cy="${to[1]}" r="3"/>` : '';
+      return `<a class="ps-link ps-${g.id}" href="#scope-${g.id}" aria-label="${text(name)}">
+        <title>${text(name)}</title>
+        ${leader}
+        <g transform="translate(${x} ${y})">
+          <rect x="-5" y="-15" width="${left ? 211 : 183}" height="46" rx="6"/>
+          <g class="ps-mark" transform="translate(0 -10)">${symbols[g.id]}</g>
+          <text x="26" y="4">${text(title)}</text>
+          <text class="ps-sub" x="26" y="21">${text(detail)}</text>
+        </g>
+      </a>`;
+    }));
+    return `<g class="ps-overlay">
+      <text x="-303" y="39" class="ps-heading-text">Maternal posture</text>
+      <text x="-303" y="59" class="ps-sub">Supine vs. left side · separate study</text>
+      ${notes.join('')}
+    </g>`;
+  }
+
+  function citations(refs) {
+    if (!refs) return '';
+    return `<div class="ps-refs">${refs.map(ref => {
+      const [key, detail] = Array.isArray(ref) ? ref : [ref];
+      const [name, url] = sources[key];
+      const title = text(name + (detail ? ' · ' + detail : ''));
+      return url ? `<a href="${url}">${title}</a>` : `<span>${title}</span>`;
+    }).join('')}</div>`;
+  }
+
+  function table({heading, rows}) {
+    const cell = v => typeof v === 'string' ? '<td>' + text(v) + '</td>'
+      : '<td class="ps-' + v.result + '">' + text(v.label) + '</td>';
+    const row = ([key, ...values]) => `<tr><th scope="row">${text(key)}</th>${values.map(cell).join('')}</tr>`;
+    return `<table><thead><tr>${heading.map(h => `<th scope="col">${text(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(row).join('')}</tbody></table>`;
+  }
+
+  function oxygenPlot({label, values, interval}) {
+    const [lo, hi] = interval;
+    const position = x => (x + 10) / 11 * 100;
+    const signed = x => (x < 0 ? '−' : '+') + Math.abs(x);
+    return `<figure class="ps-plot"><figcaption>${text(label)}</figcaption>
+      <div class="ps-scale">
+        <span class="ps-interval" style="left:${position(lo)}%;width:${position(hi)-position(lo)}%"></span>
+        ${values.map(([name, value]) => `<span class="ps-point" style="left:${position(value)}%">${text(name)}<b>${signed(value)}</b></span>`).join('')}
+      </div><div class="ps-range">MRI 95% CI &nbsp; ${signed(lo)} to ${signed(hi)}</div></figure>`;
+  }
+
+  function evidence(g) {
+    const para = str => str ? `<p>${text(str)}</p>` : '';
+    const item = x => `<div class="ps-item"><h4>${text(x.name)}</h4>${para(x.text)}${citations(x.refs)}</div>`;
+    const route = ([name, ...steps]) => `<div class="ps-route"><b>${text(name)}</b>${steps.map(s => `<span>${text(s)}</span>`).join('')}</div>`;
+    return `<div id="scope-${g.id}" class="ps-detail ps-${g.id}" role="region" aria-labelledby="ps-btn-${g.id}">
+      <h3>${text(g.title)}</h3>${para(g.intro)}
+      ${g.formula ? `<div class="ps-formula">${text(g.formula)}</div>` : ''}
+      ${g.plot ? oxygenPlot(g.plot) + para(g.note) : ''}
+      ${(g.routes || []).map(route).join('')}
+      ${(g.items || []).map(item).join('')}
+      ${g.table ? table(g.table) : ''}
+      ${!g.plot ? para(g.note) : ''}${(g.afterTable || []).map(item).join('')}${para(g.foot)}
+      ${g.next ? link(byId[g.next[0]], g.next[1]) : ''}
+      ${citations(g.refs)}
+    </div>`;
+  }
+
+  map.style.setProperty('--rows', groups.length);
+  map.innerHTML = groups.map(g => `<button type="button" class="ps-choice" id="ps-btn-${g.id}"
+      aria-controls="scope-${g.id}" aria-expanded="false">
+      ${label(g)}<span>${text(g.summary)}</span><span class="ps-chevron" aria-hidden="true"></span>
+    </button>${evidence(g)}`).join('');
+
+  const narrow = matchMedia('(max-width: 800px)');
+  function show(id, jump) {
+    for (const g of groups) {
+      const button = document.getElementById('ps-btn-' + g.id);
+      button.setAttribute('aria-expanded', String(g.id === id));
+      if (jump && g.id === id) {
+        button.focus({preventScroll: true});
+        const target = narrow.matches ? button : document.getElementById('scope');
+        target.scrollIntoView({block: 'start'});
+      }
+    }
+  }
+  map.querySelectorAll('.ps-choice').forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.getAttribute('aria-controls').slice(6);
+    const collapse = narrow.matches && btn.getAttribute('aria-expanded') === 'true';
+    show(collapse ? '' : id, narrow.matches);
+  }));
+  const fromHash = () => {
+    const id = location.hash.slice(7);
+    if (location.hash.startsWith('#scope-') && byId[id]) show(id, true);
+  };
+  // Handle a second click on the same fragment as well as browser history.
+  document.addEventListener('click', async e => {
+    const a = e.target.closest('.ps-link');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const hash = a.getAttribute('href');
+    if (document.fullscreenElement) {
+      e.preventDefault();
+      await document.exitFullscreen();
+      if (hash !== location.hash) { location.hash = hash; return; }
+    }
+    if (hash === location.hash) { e.preventDefault(); fromHash(); }
+  });
+  window.addEventListener('hashchange', fromHash);
+  narrow.addEventListener('change', () => {
+    if (!narrow.matches && !map.querySelector('[aria-expanded="true"]')) show(groups[0].id);
+  });
+  show(narrow.matches ? '' : groups[0].id);
+  fromHash();
+
+  document.getElementById('decel').innerHTML =
+    '<div class="dc-h"><span>Cause</span><span>Deceleration</span><span>Timing</span><span>Contraction pathway</span></div>' +
+    decelerations.map(({cause, type, timing, role, part}) => {
+      const tag = part ? 'button' : 'div';
+      const attrs = part ? `type="button" data-part="${part}"` : '';
+      return `<${tag} class="dc" ${attrs}>${[cause, type, timing, role].map(v => `<span>${text(v)}</span>`).join('')}</${tag}>`;
+    }).join('');
+
+  const related = k => groups.filter(g => g.blocks?.[k]);
+  document.getElementById('ps-shortcuts').innerHTML = groups.map(g => link(g, g.label)).join('');
+  document.getElementById('bk-posture').innerHTML = '<span>Related posture evidence</span>' +
+    groups.filter(g => g.blocks).map(g => link(g, g.label)).join('');
+  function annotate(node) {
+    const k = node.dataset.k, matches = related(k);
+    if (!matches.length || !node.querySelector('.nt')) return;
+    const {x, y, width} = node.querySelector('rect').getBBox();
+    const title = matches.map(g => `${g.label} · ${g.blocks[k]}`).join(', ');
+    node.setAttribute('aria-label', node.querySelector('.nt').textContent + '. Related posture study. ' + title);
+    node.insertAdjacentHTML('beforeend', `<title>Posture study · ${text(title)}</title>` +
+      matches.map((g, i) => `<g class="ps-marker ps-${g.id}" transform="translate(${x+width-18-25*i} ${y-10})">
+        <circle cx="10" cy="10" r="12"/>${symbols[g.id]}</g>`).join(''));
+  }
+  function cardLinks(k) {
+    const links = related(k).map(g => link(g, g.label + ' · ' + g.blocks[k]));
+    return links.length ? `<div class="ps-links"><span>Posture study</span>${links.join('')}</div>` : '';
+  }
+  return {annotate, cardLinks, drawing};
+})();

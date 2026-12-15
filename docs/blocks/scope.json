@@ -1,0 +1,351 @@
+{
+  "sources": {
+    "posture": ["maternal_posture_model_2026-12-15"],
+    "oxygen": ["placental_o2_2026-12-15"],
+    "humphries": ["Humphries 2019 · Table 3 & discussion", "https://doi.org/10.1080/14767058.2018.1478958"],
+    "couper": ["Couper 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7613407/"],
+    "gu": ["Gu 1985 · fetal sheep, abstract", "https://pubmed.ncbi.nlm.nih.gov/4078738/"],
+    "stone": ["Stone 2017", "https://doi.org/10.1113/JP273201"],
+    "clark": ["Clark 2023 & supplement", "https://doi.org/10.3390/biology12091268"],
+    "summers": ["Summers 2011", "https://doi.org/10.1111/j.1553-2712.2011.01166.x"],
+    "carson": ["Carson 2019 §2.1.5", "https://doi.org/10.1007/s10237-019-01135-3"],
+    "volume": ["Costanzo, Physiology · ch. 4, long-term blood pressure control"],
+    "auckland": ["VirtualPregnancy · placenta-simulations", "https://github.com/VirtualPregnancy/placenta-simulations"],
+    "ovarian": ["Ovarian vein MRI · JP285097", "https://pubmed.ncbi.nlm.nih.gov/37906114/"],
+    "sande": ["van de Sande 2026 · Table A9", "https://doi.org/10.1002/cnm.70206"],
+    "kidney": ["Kidney artwork · adapted from Freepik 18157405"]
+  },
+  "groups": [
+    {
+      "id": "checked",
+      "label": "Built & checked",
+      "summary": "Two-site IVC compression, azygos bypass and reflexes. The azygos prediction agrees. Aortic flow falls too little.",
+      "title": "Which flows did the model predict?",
+      "intro": "Two segments of the inferior vena cava (IVC) narrow. Blood reroutes through the azygos vein. The arterial baroreflex and cardiopulmonary reflex use published gains.",
+      "blocks": {
+        "mcirc": "IVC & reflexes",
+        "uhv": "IVC & reflexes",
+        "ucs": "Maternal reflexes",
+        "mbaro": "Maternal reflexes"
+      },
+      "table": {
+        "heading": ["Supine − left lateral", "MRI", "Model", "Role"],
+        "rows": [
+          ["Cardiac output", "−16.4%", "−16.4%", "Fit"],
+          ["IVC at origin", "−85.3%", "−85.3%", "Fit"],
+          ["IVC at renal veins", "−44.4%", "−44.4%", "Fit"],
+          [
+            "Azygos vein",
+            "+220%",
+            "+231%",
+            {
+              "result": "agrees",
+              "label": "Held out · agrees"
+            }
+          ],
+          [
+            "Aortic bifurcation",
+            "−32.3%",
+            "−15.1%",
+            {
+              "result": "misses",
+              "label": "Held out · misses"
+            }
+          ]
+        ]
+      },
+      "note": "The three fitted flows constrain the azygos rise to roughly +190% to +250% by mass balance. The model also underestimates uterine flow loss (−8.4% vs. −23.7% using internal iliac flow as a proxy).",
+      "next": ["assumed", "See the ×1.47 fit"],
+      "refs": [
+        "humphries",
+        ["couper", "Table 2"],
+        "sande",
+        ["posture", "run.py · outputs/fit.json"]
+      ],
+      "annotations": [
+        {
+          "at": [-303, 184],
+          "to": [-74, 235],
+          "title": "Azygos bypass",
+          "flow": "Azygos vein"
+        },
+        {
+          "at": [-303, 327],
+          "to": [44, 385],
+          "title": "IVC at renal veins",
+          "flow": "IVC at renal veins"
+        },
+        {
+          "at": [-303, 463],
+          "to": [44, 470],
+          "title": "IVC at origin",
+          "flow": "IVC at origin"
+        }
+      ]
+    },
+    {
+      "id": "assumed",
+      "label": "Unconstrained",
+      "summary": "Built on assumptions · slow chemoreceptor adaptation and ×1.47 arterial resistance",
+      "title": "Two choices the measurements cannot pin down",
+      "blocks": {
+        "chemo": "Slow adaptation",
+        "placenta": "Arterial resistance ×1.47",
+        "vaso": "Arterial resistance ×1.47",
+        "ueffec": "Arterial resistance ×1.47"
+      },
+      "items": [
+        {
+          "name": "Fetal chemoreceptor reference · default",
+          "text": "The reference adapts slowly (τ = 150 s, fraction 0.9). The report counts 17 of 72 sets passing the same three tests. The saved scan flags 23 of 71. Neither result picks a unique setting. One test relies on an abstract about fetal sheep.",
+          "refs": [
+            "gu",
+            ["posture", "README.md · outputs/chemoreflex.json"]
+          ]
+        },
+        {
+          "name": "Lower-body and uterine arteries · optional fit",
+          "text": "We imposed ×1.47 resistance while supine to match flow at the aortic bifurcation. The measurements cannot separate uterine artery compression from a fall in driving pressure.",
+          "refs": [
+            ["posture", "outputs/explore.json"]
+          ]
+        }
+      ],
+      "table": {
+        "heading": ["Supine resistance", "Bifurcation Δ", "Uterine flow Δ"],
+        "rows": [
+          ["Legs and uterus ×1.47", "−32.3%", "−22.1%"],
+          ["Legs only ×1.89", "−32.3%", "−3.3%"]
+        ]
+      },
+      "note": "Both fits reproduce the aortic change. They differ almost sevenfold in predicted uterine flow loss. With ×1.47 the azygos rise changes to +182% and the fitted compression below the renal veins nearly disappears.",
+      "annotations": [
+        {
+          "at": [-303, 521],
+          "to": [88, 509],
+          "title": "Arterial resistance",
+          "detail": "Legs and uterus ×1.47"
+        },
+        {
+          "at": [574, 82],
+          "title": "Slow adaptation",
+          "detail": "150 s · fraction 0.9"
+        }
+      ],
+      "refs": [
+        ["posture", "README.md · limitations"]
+      ]
+    },
+    {
+      "id": "ruled",
+      "label": "Ruled out",
+      "summary": "Changing placental exchange alone cannot close the O₂ gap (limit −5.5 vs MRI −3.3 points)",
+      "title": "Can a different exchanger explain the O₂ drop?",
+      "blocks": {
+        "oxygen": "Exchanger changes as a fix",
+        "sat": "Matching MRI by diffusion alone",
+        "cord": "Umbilical redistribution"
+      },
+      "intro": "At 22.1% lower uterine flow, with fetal O₂ use and maternal arterial O₂ content fixed, mass balance sets the outlet O₂ content. The two blood dissociation curves imply at least a 5.5-point drop, even at complete equilibration.",
+      "plot": {
+        "label": "Change in fetal O₂ saturation (percentage points)",
+        "values": [
+          ["Model", -8.1],
+          ["Limit", -5.5],
+          ["MRI", -3.3]
+        ],
+        "interval": [-6.8, 0.2]
+      },
+      "note": "The bound misses the MRI point estimate but falls inside the 95% interval. MRI averages fetal blood in placental voxels. The model uses villous outflow as a proxy.",
+      "table": {
+        "heading": ["Alternative tested", "Result under these assumptions"],
+        "rows": [
+          ["2 to 16 compartments", "Recalibrated cross-flow gives −8.2 points."],
+          ["Diffusion ×0.5 to ×100", "−8.5 to −5.5 points. Higher diffusion also weakens decelerations."],
+          ["Uneven maternal perfusion", "Redistributing flow in the tested geometry leaves the outlet balance unchanged."],
+          ["Placental tissue O₂ use", "After recalibration the drop is 8.0 to 10.0 points."],
+          ["Umbilical redistribution", "An 8.4% fall in umbilical flow still gives −8.1 points in the balance calculation."],
+          ["Overestimated flow loss", "Correcting the iliac proxy gives a 20.0–22.8% loss. Matching −3.3 points requires at most 10.6%."]
+        ]
+      },
+      "foot": "None of 30 variants passed all prespecified checks. Lowering fetal O₂ use improved the fit but conflicted with the sheep data. That option stays off.",
+      "refs": [
+        ["couper", "Table 2"],
+        "gu",
+        ["oxygen", "README §1 · CRITERIA.md · diagnosis.py · run.py · run2.py"]
+      ],
+      "formula": "Outlet O₂ content = maternal arterial O₂ content − fetal O₂ use / flow",
+      "annotations": [
+        {
+          "at": [319, 82],
+          "title": "Exchange alone",
+          "detail": "Limit −5.5 · MRI −3.3"
+        }
+      ]
+    },
+    {
+      "id": "planned",
+      "label": "Planned",
+      "summary": "Sleep-disordered breathing can lower maternal and fetal O₂ even at unchanged flow",
+      "title": "Two routes from posture to fetal oxygenation",
+      "intro": "Couper and colleagues proposed two mechanisms. The posture prototype varies blood flow while holding maternal arterial oxygen fixed.",
+      "blocks": {
+        "resp": "Maternal desaturation",
+        "oxygen": "Maternal desaturation"
+      },
+      "routes": [
+        ["Blood flow", "Vena cava compression", "Lower venous return and uterine flow", "Lower fetal O₂"],
+        ["Oxygen content", "Sleep-disordered breathing", "Lower maternal arterial O₂", "Lower fetal O₂ at unchanged flow"]
+      ],
+      "note": "The posture prototype and the contraction simulation both lack an input for sleep-related maternal desaturation.",
+      "refs": [
+        ["couper", "Introduction"]
+      ],
+      "annotations": [
+        {
+          "at": [-303, 100],
+          "to": [24, 257],
+          "title": "Maternal O₂",
+          "detail": "Sleep-disordered breathing"
+        }
+      ]
+    },
+    {
+      "id": "outside",
+      "label": "Out of scope",
+      "summary": "Hydrostatic shifts, direct aortic and renal vein compression, anatomical 3D exchange",
+      "title": "What we leave out and why",
+      "items": [
+        {
+          "name": "Gravity and hydrostatic pressure",
+          "text": "Both positions are recumbent. We assume a small change in the vertical blood column and leave standing and orthostatic stress outside this comparison.",
+          "refs": [
+            "carson",
+            ["couper", "Methods"]
+          ]
+        },
+        {
+          "name": "Direct aortic compression",
+          "text": "Aortic flow at the renal veins fell 11.5% (p = 0.22). The authors suggest lower driving pressure for the 32.3% fall at the bifurcation. Local compression remains possible.",
+          "refs": ["humphries"]
+        },
+        {
+          "name": "Renal vein compression",
+          "text": "We omit the slow renin–angiotensin–aldosterone effect on fluid volume. It develops over hours to days, beyond our 20–30 minute window.",
+          "refs": [
+            "volume",
+            ["posture", "fetal_dose.py"]
+          ]
+        },
+        {
+          "name": "Anatomical 3D placental exchange",
+          "text": "We study whole-circulation responses with lumped compartments. Auckland’s VirtualPregnancy group already models transport in villous trees (feto-placental-nutrients, Apache 2.0).",
+          "refs": ["auckland"]
+        }
+      ],
+      "blocks": {
+        "mcirc": "Gravity and direct vessel compression",
+        "uhv": "Gravity and direct vessel compression",
+        "oxygen": "Anatomical 3D exchange"
+      },
+      "annotations": [
+        {
+          "at": [-303, 398],
+          "to": [41, 431],
+          "title": "Renal vein compression",
+          "detail": "Outside the time window"
+        }
+      ],
+      "refs": ["kidney"]
+    },
+    {
+      "id": "deferred",
+      "label": "On hold",
+      "summary": "Uterine and ovarian veins · their separate responses remain uncertain",
+      "title": "An open question about venous return",
+      "intro": "The prototype keeps the resistance of the ovarian and lumbar bypass fixed. Its flow still changes with pressure.",
+      "note": "Our calibration studies lack separate, paired flow changes for both veins. Another MRI study measured ovarian flow and found no clear positional change. That still leaves the split with uterine venous return unresolved.",
+      "refs": ["humphries", "couper", "ovarian"],
+      "blocks": {
+        "placenta": "Uterine and ovarian venous return"
+      },
+      "annotations": [
+        {
+          "at": [326, 491],
+          "to": [221, 481],
+          "title": "Venous return",
+          "detail": "Uterine vs ovarian"
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Data limits",
+      "summary": "Two unscored checks · maternal heart rate and venous pressure",
+      "title": "Two uncertain checks · no verdict",
+      "intro": "Maternal heart rate depends on which comparison we use. The three figures come from different measurements.",
+      "table": {
+        "heading": ["Source", "Change", "What it measures"],
+        "rows": [
+          ["Stone 2017", "≈0 bpm", "No significant pulse difference across postures. Approximate only."],
+          ["Humphries 2019", "≈+8 bpm", "Inferred at 80 bpm from cardiac output (−16.4%) and stroke volume (−23.9%)."],
+          ["Clark 2023", "+5 bpm", "Pooled positions include standing. Supine minus left lateral alone is 0 (0, 1) bpm in the supplement."]
+        ]
+      },
+      "note": "The percentages average individual changes. Dividing 0.836 by 0.761 gives only an approximate heart-rate ratio.",
+      "refs": [
+        "stone",
+        "humphries",
+        "clark",
+        "summers",
+        ["posture", "README.md"]
+      ],
+      "blocks": {
+        "mcirc": "Heart rate and venous pressure",
+        "uhv": "Venous pressure",
+        "mheart": "Maternal heart rate",
+        "uhp": "Maternal heart rate"
+      },
+      "annotations": [
+        {
+          "at": [-303, 256],
+          "to": [55, 292],
+          "title": "Unscored checks",
+          "detail": "Heart rate · venous pressure"
+        }
+      ],
+      "afterTable": [
+        {
+          "name": "Venous pressure below the renal veins",
+          "text": "McLennan (1943) and Scott & Kerr (1963) are cited for absolute pressures. The left-lateral baseline is unknown. Leave this unscored until we can check the original Scott & Kerr report."
+        },
+        {
+          "name": "IVC at origin · a fit with missing measurements",
+          "text": "Only 8 of 12 supine scans yielded measurable flow. Four were below the detection limit, so −85.3% may understate the drop."
+        }
+      ]
+    }
+  ],
+  "decelerations": [
+    {
+      "cause": "Head compression via the vagus",
+      "type": "Early",
+      "timing": "In step with the contraction",
+      "role": "The simulated contractions have no head-pressure input."
+    },
+    {
+      "cause": "Cord compression",
+      "type": "Variable",
+      "timing": "Fastest and deepest",
+      "part": "cord",
+      "role": "Cord pressure follows the uterine pressure rise (w_um)."
+    },
+    {
+      "cause": "Reduced uteroplacental perfusion",
+      "type": "Late",
+      "timing": "Slower, shallower and delayed",
+      "part": "spiral",
+      "role": "Uterine flow links the maternal circulation to placental O₂ transfer."
+    }
+  ]
+}

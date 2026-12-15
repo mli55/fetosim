@@ -1,6 +1,8 @@
-"""Put the blocks into docs/index.html: blocks.css before </head>, section.html (the flow diagram) under the cross-section
-in the explorer, traces.json and blocks.js before </body>, each between marker comments (replaced on every build).
-Run after docs/blocks/run.py: python docs/blocks/build.py [page.html]"""
+"""Embed the posture study and the block diagram in docs/index.html for offline use.
+Edit scope.json for status, links to block keys, evidence, citations and deceleration rows.
+Run python docs/blocks/run.py, then python docs/blocks/build.py [page.html].
+"""
+import json
 import re
 import sys
 from pathlib import Path
@@ -19,11 +21,24 @@ def put(html, name, body, anchor):
     return html.replace(anchor, block + '\n' + anchor)
 
 
+def inline_data(name):
+    data = (HERE / f'{name}.json').read_text()
+    json.loads(data)  # Fail the build on malformed data, before updating the page.
+    data = data.replace('</', '<\\/')
+    return f'<script type="application/json" id="bk-{name}">{data}</script>'
+
+
+def script(name, data):
+    return inline_data(data) + '\n<script>\n' + (HERE / f'{name}.js').read_text() + '</script>'
+
+
 html = PAGE.read_text()
+art = (HERE / 'maternal.svg').read_text().strip()
+html = put(html, 'scope', art + '\n' + (HERE / 'scope.html').read_text().strip(), '<section id="steps"')
 html = put(html, 'css', '<style>\n' + (HERE / 'blocks.css').read_text() + '</style>', '</head>')
 html = put(html, 'section', (HERE / 'section.html').read_text().strip(), '\n    </div>\n    <aside class="panel" id="panel"')
-data = (HERE / 'traces.json').read_text().replace('</', '<\\/')
-html = put(html, 'script', f'<script type="application/json" id="bk-traces">{data}</script>\n<script>\n'
-           + (HERE / 'blocks.js').read_text() + '</script>', '</body>')
+# The main layout calls postureScope when it draws the cross-section.
+html = put(html, 'posture', script('scope', 'scope'), '<script>\n"use strict";')
+html = put(html, 'script', script('blocks', 'traces'), '</body>')
 PAGE.write_text(html)
 print(PAGE, len(html) // 1024, 'KB')

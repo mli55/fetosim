@@ -1,5 +1,5 @@
-/* Blocks of the model version chosen in the model tab (window.FS_MODEL, event 'modelchange'): a flow diagram of one
-   0.02-s step under the cross-section (in place of the circuit), and in the explorer's panel the blocks of the selected
+/* Contraction model shown in the cross-section: a flow diagram of one
+   0.02-s step under the cross-section, and in the explorer's panel the blocks of the selected
    part, each a function with inputs, outputs, constants and state, with its signal from one 20-minute run on top.
    Labels are the cross-section's part numbers (1 Mother … 8 Chemoreceptor; 1a, 1b … when a part has several blocks).
    Data: BK_DATA (docs/blocks/traces.json, made by docs/blocks/run.py). */
@@ -259,7 +259,7 @@ const FBAND = m => `<g transform="translate(0,560)">
   ND('reflex', 850, 170, 160, '8 · Vagal, sympathetic', 'autonomic') + ND('effectors', 1070, 170, 160, '9 · Effectors', 'effectors') +
   ND('heart', 1070, 40, 160, '10 · Heart period', 'heart', 1) + ND('sat', 630, -75, 160, '11 · O2 saturation', 'add_saturations', 1) +
   OUTN('sat', 852, -60, 'SpO2, StO2') + OUTN('out', 1282, 45, 'FHR') + '</g>';
-const diagram = m => `<svg class="bkflow" viewBox="0 0 1340 1030" role="img" aria-label="Maternal blocks (top) and fetal blocks (bottom) of one model step, linked by block 1">
+const diagram = m => `<svg class="bkflow" viewBox="0 0 1340 1030" role="group" aria-label="Maternal blocks (top) and fetal blocks (bottom) of one model step, linked by block 1">
   <defs><marker id="bk-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
   <marker id="bk-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ahf"/></marker></defs>
   <line class="sep" x1="170" y1="458" x2="1330" y2="458"/><text class="band" x="20" y="60">MOTHER</text><text class="band" x="20" y="620">FETUS</text>
@@ -449,7 +449,7 @@ function tipOn(target, keys, extra) {
   target.addEventListener('pointerleave', () => { tip.hidden = true; });
 }
 
-const R = 12, TP = 10, tmax = 20, NS = 'http://www.w3.org/2000/svg';
+const R = 34, TP = 42, tmax = 20, NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
 function niceTicks(lo, hi, n = 5) {
   const raw = (hi - lo || 1) / n, mag = 10 ** Math.floor(Math.log10(raw));
@@ -474,8 +474,8 @@ function draw(k, box) {
   niceTicks(lo, hi).forEach(v => { sv('line', {class: 'gl', x1: L, x2: W - R, y1: Y(v), y2: Y(v)}, svg);
     sv('text', {class: 'ax', x: L - 6, y: Y(v) + 4, 'text-anchor': 'end'}, svg).textContent = v; });
   for (let mm = 0; mm <= tmax; mm += 2.5) sv('text', {class: 'ax', x: X(mm), y: H - BT / 3, 'text-anchor': 'middle'}, svg).textContent = mm;
-  sv('text', {class: 'ax', x: W - R, y: H - BT / 3, 'text-anchor': 'end'}, svg).textContent = 'min';
-  if (b.unit) sv('text', {class: 'ax', x: 4, y: TP + 2, 'dominant-baseline': 'hanging'}, svg).textContent = b.unit;
+  sv('text', {class: 'ax', x: L - 32, y: H - BT / 3, 'text-anchor': 'end'}, svg).textContent = 'min';
+  if (b.unit) sv('text', {class: 'ax', x: 4, y: 3, 'dominant-baseline': 'hanging'}, svg).textContent = b.unit;
   D.peaks.forEach(mm => sv('line', {class: 'pk', x1: X(mm), x2: X(mm), y1: TP, y2: H - BT}, svg));
   b.s.forEach(([key, ts], i) => {
     const pts = D[key].map((v, j) => `${X(ts[j] / 60).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
@@ -512,7 +512,7 @@ const sel = () => (typeof current !== 'undefined' ? current : null);
 const flowNodes = () => [...root.querySelectorAll('.bkflow .nd')];
 const lit = k => flowNodes().forEach(n => n.classList.toggle('on', n.dataset.k === k));
 
-/* the flow diagram (in place of the circuit) */
+/* the flow diagram */
 function render(m) {
   if (m === model) return; model = m;
   D = Object.assign({}, DATA, DATA['cm' + m]); CH = charts(m, D);
@@ -525,10 +525,20 @@ function render(m) {
   root.querySelectorAll('.bkflow .nf').forEach(t => { t.textContent = t.textContent.replace(/^from (f\d)$/, (_, f) => 'from ' + OLD[f]); });
   root.querySelectorAll('.bkflow .wl, .bkflow .fbl').forEach(t => tipOn(t, () => t.textContent.split(/,?\s+/).filter(Boolean)));
   flowNodes().forEach(n => {
-    const k = n.dataset.k, g = GROUP_OF_BLOCK(k) || (k === 'out' ? null : undefined);
-    n.addEventListener('pointerenter', () => { lit(k); if (typeof hoverPart === 'function' && g) hoverPart(g); cardOf(k)?.classList.add('on'); });
-    n.addEventListener('pointerleave', () => { lit(null); if (typeof hoverPart === 'function') hoverPart(null); cardOf(k)?.classList.remove('on'); });
-    n.addEventListener('click', () => { if (typeof select === 'function') select(g || null, false); focusCard(k); });
+    postureScope.annotate(n);
+    n.setAttribute('role', 'button');
+    const k = n.dataset.k, g = GROUP_OF_BLOCK(k);
+    const open = keyboard => {
+      select(g, false);
+      panelBlocks();  // Build the selected cards before scrolling, ahead of the observer.
+      focusCard(k, keyboard);
+    };
+    n.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(true); }
+    });
+    n.addEventListener('pointerenter', () => { lit(k); if (g) hoverPart(g); cardOf(k)?.classList.add('on'); });
+    n.addEventListener('pointerleave', () => { lit(null); hoverPart(null); cardOf(k)?.classList.remove('on'); });
+    n.addEventListener('click', () => open(false));
   });
   const pb = document.querySelector('#panel .bk-pblocks'); if (pb) pb.remove();
   panelBlocks(); markPart(sel());
@@ -540,14 +550,17 @@ function markPart(g) {                         // outline the selected part's bl
 
 /* the explorer's panel: the selected part's blocks, each with its signal on top (FHR and MHR out when nothing is selected) */
 const cardOf = k => document.querySelector(`#panel .bk-pblocks .bkcard[data-k="${k}"]`);
-function focusCard(k) {
+function focusCard(k, keyboard) {
   const c = cardOf(k); if (!c) return;
-  c.scrollIntoView({behavior: 'smooth', block: 'nearest'}); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 900);
+  if (keyboard) c.focus({preventScroll: true});
+  c.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest'}); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 900);
 }
 function blockCard(b) {
   const el = card(relab(b)), box = mk('div', 'bk-cchart');
   box.innerHTML = '<div class="bk-plegend"></div><div class="bk-mchart"></div><span class="bk-readout"></span><p class="bknote"></p>';
-  el.querySelector('h3').after(box);
+  const title = el.querySelector('h3');
+  title.after(box);
+  title.insertAdjacentHTML('afterend', postureScope.cardLinks(b.k));
   draw(b.k, {note: box.querySelector('.bknote'), ro: box.querySelector('.bk-readout'), leg: box.querySelector('.bk-plegend'),
     chart: box.querySelector('.bk-mchart'), W: 1000, H: 360, L: 120, sw: 4, BT: 56});
   el.classList.toggle('bkkey', KEYS[model].includes(b.k));
@@ -560,7 +573,7 @@ function panelBlocks() {
   const g = sel(), part = g && PARTS(model).find(p => p[0] === g);
   [...panel.children].forEach(c => { if (!c.classList.contains('ptitle')) c.remove(); });
   const wrap = mk('div', 'bk bk-pblocks');
-  if (!part) wrap.append(mk('p', 'muted', 'Pick a part on the cross-section or a block in the flow diagram: its blocks open here, each with its signal from one 20-minute run on a synthetic TOCO.'));
+  if (!part) wrap.append(mk('p', 'muted', 'Select a part or a flow diagram block to inspect its signal during a 20-minute synthetic contraction trace.'));
   wrap.append(...(part ? part[2] : [pipe(model)[2]]).map(blockCard));
   panel.append(wrap);
   const chips = [...wrap.querySelectorAll('.bkchip[data-v]')];
@@ -573,6 +586,5 @@ function panelBlocks() {
 if (typeof hooks !== 'undefined') hooks.select.push(g => markPart(g));
 const pnl = document.getElementById('panel');
 if (pnl) new MutationObserver(() => panelBlocks()).observe(pnl, {childList: true});
-document.addEventListener('modelchange', e => render(+e.detail.cm));
-render(+(window.FS_MODEL || 0));
+render(cmMode);
 })();
