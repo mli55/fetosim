@@ -3,7 +3,7 @@
     "posture": ["maternal_posture_model_2026-12-15"],
     "oxygen": ["placental_o2_2026-12-15"],
     "svc": ["StatPearls · Superior vena cava", "https://www.ncbi.nlm.nih.gov/books/NBK545255/"],
-    "humphries": ["Humphries 2019 · Table 3 & discussion", "https://doi.org/10.1080/14767058.2018.1478958"],
+    "humphries": ["Humphries et al. (2019) · Table 3", "https://doi.org/10.1080/14767058.2018.1478958"],
     "couper": ["Couper 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7613407/"],
     "gu": ["Gu 1985 · fetal sheep, abstract", "https://pubmed.ncbi.nlm.nih.gov/4078738/"],
     "stone": ["Stone 2017", "https://doi.org/10.1113/JP273201"],
@@ -191,7 +191,7 @@
         {
           "name": "Direct aortic compression",
           "text": "Aortic flow at the renal veins fell 11.5% (p = 0.22). The authors suggest lower driving pressure for the 32.3% fall at the bifurcation. Local compression remains possible.",
-          "refs": ["humphries"]
+          "refs": [["humphries", "Discussion"]]
         },
         {
           "name": "Renal vein compression",
@@ -261,7 +261,7 @@
         },
         {
           "name": "IVC at origin · a fit with missing measurements",
-          "text": "Only 8 of 12 supine scans yielded measurable flow. Four were below the detection limit, so −85.3% may understate the drop."
+          "text": "The accepted manuscript reports 8 of 12 usable supine scans in the text, while Table 3 appears to list 9. Four flows fell below the detection limit, so the reported 85.3% drop may be an underestimate."
         }
       ]
     }
@@ -303,13 +303,22 @@
     {
       "phase": "compression",
       "title": "Supine · IVC compression",
-      "description": "Lying on the back narrows the IVC near the kidneys and at its lower end. Less blood returns along this route.",
+      "description": "When mothers lay on their backs, MRI showed less blood flowing through the inferior vena cava (IVC) at both sites.",
+      "source": "humphries",
       "highlights": [
-        ["renal", "checked", "Fit", "IVC at renal veins"],
-        ["origin", "checked", "Fit", "IVC at origin"]
+        ["renal", "checked", "MRI", "IVC at renal veins"],
+        ["origin", "checked", "MRI", "IVC at origin"]
       ],
-      "finding": "Both flow changes were used to fit the model. The drawing shows the two sites of compression. Vessel widths are illustrative.",
-      "more": ["checked", "MRI calibration"]
+      "finding": "These percentages describe the drop in blood flow. Vessel widths in the animation are illustrative.",
+      "fit": {
+        "parameters": {
+          "K2": ["K₂", "Upper IVC resistance", "×10.89"],
+          "K1": ["K₁", "Lower IVC resistance", "×3.76"],
+          "g_vl": ["gᵥₗ", "Baseline pressure drop", "1.90 mmHg"]
+        },
+        "note": "K₂ and K₁ apply when supine. The pressure drop runs from lower to central veins in the left lateral position.",
+        "refs": ["checked", "Calibration and held-out checks"]
+      }
     },
     {
       "phase": "bypass",
@@ -327,10 +336,10 @@
       "title": "Less flow to the uterus",
       "description": "The bypass only partly compensates. Less blood returns to the heart, so its output falls and the uterine arteries carry less blood to the placenta.",
       "highlights": [
-        ["heart", "checked", "Fit", "Cardiac output"],
+        ["heart", "checked", "MRI", "Cardiac output"],
         ["uterus", "checked", "Model", "Uterine flow"]
       ],
-      "finding": "Cardiac output was fitted. The uterine flow drop is smaller than the MRI proxy suggests (−23.7%).",
+      "finding": "We used cardiac output from Humphries et al. (2019) for calibration. Uterine flow fell less in the model than the MRI proxy suggests (−23.7%).",
       "more": ["checked", "Base model"]
     },
     {

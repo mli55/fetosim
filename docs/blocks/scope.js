@@ -138,7 +138,9 @@ const postureScope = (function () {
     const links = related(k).map(g => link(g, g.label + ' · ' + g.blocks[k]));
     return links.length ? `<div class="ps-links"><span>Posture study</span>${links.join('')}</div>` : '';
   }
-  const modelValue = name => byId.checked.table.rows.find(([key]) => key === name)[2];
+  const flowRow = name => byId.checked.table.rows.find(([key]) => key === name);
+  const mriValue = name => flowRow(name)[1];
+  const modelValue = name => flowRow(name)[2];
   const optional = byId.assumed.table.rows[0];
   function tour(onStep) {
     const diagram = document.getElementById('diagram');
@@ -151,28 +153,78 @@ const postureScope = (function () {
     rail.innerHTML = steps.map((s, i) =>
       `<button type="button" aria-label="${i+1}. ${text(s.title)}">${i+1}</button>`).join('');
 
+    let fitting = false;
+    const copy = panel.querySelector('.ps-copy');
     function readout([id, state, note, metric], i) {
-      const value = metric === 'extraUterus' ? optional[2] : metric ? modelValue(metric) : '';
+      const value = note === 'MRI' ? mriValue(metric)
+        : metric === 'extraUterus' ? optional[2] : metric ? modelValue(metric) : '';
       return `<div class="ps-readout ps-${state}"><span class="ps-letter">${'AB'[i]}</span>
         <span>${text(labels[id].name)}</span><b>${text(note)} ${text(value)}</b></div>`;
     }
+    function content(step) {
+      if (fitting) {
+        const {parameters, note, refs} = step.fit;
+        const rows = Object.values(parameters).map(([symbol, name, value]) =>
+          `<div class="ps-readout"><strong>${text(symbol)}</strong><span>${text(name)}</span><b>${text(value)}</b></div>`).join('');
+        const [upper, lower] = step.highlights.map(h => mriValue(h[3]));
+        return `<p>We used least squares to match both IVC flow changes (${text(upper)}, ${text(lower)}) and cardiac output (${text(mriValue('Cardiac output'))}).</p>
+          <div class="ps-numbers ps-parameters">${rows}</div><p>${text(note)}</p>${link(byId[refs[0]], refs[1])}`;
+      }
+      const source = step.source ? sources[step.source] : null;
+      const cite = source ? `<a class="ps-paper" href="${source[1]}" target="_blank" rel="noopener">${text(source[0])} ↗</a>` : '';
+      return `<p>${text(step.description)}</p>${cite}
+        <div class="ps-numbers">${step.highlights.map(readout).join('')}</div>
+        <p>${text(step.finding)}</p>${step.more ? link(byId[step.more[0]], step.more[1]) : ''}`;
+    }
+    // Switch the annotations without restarting the step or moving keyboard focus.
+    copy.addEventListener('click', e => {
+      const button = e.target.closest('[data-ivc-view]');
+      if (!button || button.getAttribute('aria-pressed') === 'true') return;
+      fitting = button.dataset.ivcView === 'fit';
+      copy.querySelectorAll('[data-ivc-view]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      copy.querySelector('.ps-step-body').innerHTML = content(steps[index]);
+      drawLabels();
+    });
     function show(n) {
       index = n;
+      fitting = false;
       const step = steps[n];
       panel.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');
       diagram.dataset.posture = step.phase;
       Array.from(rail.children).forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
-      panel.querySelector('.ps-copy').innerHTML = `<h2 id="ps-step-title">${text(step.title)}</h2>
-        <p>${text(step.description)}</p><div class="ps-numbers">${step.highlights.map(readout).join('')}</div>
-        <p>${text(step.finding)}</p>${link(byId[step.more[0]], step.more[1])}`;
+      const views = step.fit ? `<div class="seg ps-ivc-views" role="group" aria-label="IVC measurements and model calibration">
+        <button type="button" data-ivc-view="mri" aria-pressed="true">MRI measurements</button>
+        <button type="button" data-ivc-view="fit" aria-pressed="false">How we fit</button>
+      </div>` : '';
+      copy.innerHTML = `<h2 id="ps-step-title">${text(step.title)}</h2>${views}
+        <div class="ps-step-body">${content(step)}</div>`;
       back.disabled = n === 0;
       next.textContent = n === steps.length - 1 ? 'Done' : 'Next';
       onStep(step.phase);
     }
+    function fitLabels({K2, K1, g_vl}) {
+      const resistance = ([symbol, name, value], y) =>
+        `<g transform="translate(41 ${y})"><title>${text(name)}</title>
+          <text text-anchor="end">${text(symbol)} <tspan>${text(value)}</tspan></text></g>`;
+      // g_vl is a pressure difference across the venous return path, not a third stenosis.
+      return `<g class="ps-ivc-fit">
+        ${resistance(K2, 379)}${resistance(K1, 460)}
+        <g transform="translate(148 411)"><title>${text(g_vl[1])}</title>
+          <path d="M-76 -53 H-9 M-77 56 H-9" stroke-dasharray="2 3" opacity=".65"/>
+          <path d="M-9 -53 H0 V56 H-9"/>
+          <text x="6" y="-7">${text(g_vl[0])}</text>
+          <text x="6" y="8"><tspan>${text(g_vl[2])}</tspan></text>
+        </g></g>`;
+    }
     function drawLabels() {
       if (panel.hidden) return;
-      document.getElementById('ps-labels').innerHTML = steps[index].highlights.map(([id, state], i) => {
+      const layer = document.getElementById('ps-labels');
+      if (fitting) {
+        layer.innerHTML = fitLabels(steps[index].fit.parameters);
+        return;
+      }
+      layer.innerHTML = steps[index].highlights.map(([id, state], i) => {
         const {at: [x, y], short, name} = labels[id];
         return `<g transform="translate(${x} ${y})" class="ps-${state}"><title>${text(name)}</title>
           <circle class="cue" r="10"/><circle r="10"/><text class="letter">${'AB'[i]}</text>${short ? `<text x="15">${text(short)}</text>` : ''}</g>`;

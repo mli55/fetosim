@@ -99,6 +99,22 @@ body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.
   display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; font: 600 13px var(--font-mono);
   border: 1.5px solid var(--mark); color: var(--mark); background: var(--surface);
 }
+.ps-step-body { display: grid; gap: inherit; align-content: start; }
+.ps-ivc-views button { flex: auto; font-size: 14px; padding-inline: 6px; }
+.ps-paper { color: var(--accent); font-size: 14px; font-weight: 600; text-underline-offset: 3px; justify-self: start; }
+.ps-parameters .ps-readout { grid-template-columns: 2.2em 1fr auto; --mark: var(--accent); }
+.ps-parameters strong { color: var(--accent); font: 600 14px var(--font-mono); }
+#ps-labels .ps-ivc-fit text { fill: var(--accent); font-size: 11px; }
+#ps-labels .ps-ivc-fit tspan { fill: var(--ink); font-size: 10px; }
+#ps-labels .ps-ivc-fit g:last-child tspan { font-size: 9.2px; }
+#ps-labels .ps-ivc-fit path { fill: none; stroke: var(--accent); stroke-width: 1; stroke-linecap: round; }
+@media screen and (max-width: 959px), screen and (max-height: 696px) {
+  .ps-ivc-views button, .ps-paper { font-size: 13px; }
+  .ps-ivc-views button { padding-block: 5px; }
+  #diagram[data-posture="compression"] #ps-tour { padding-block: 6px; gap: 7px; }
+  #diagram[data-posture="compression"] .ps-copy { gap: 5px; }
+  #diagram[data-posture="compression"] .ps-readout { padding-block: 3px; }
+}
 .ps-actions .btn { flex: 1; padding-inline: 6px; white-space: nowrap; }
 .ps-actions button:disabled { opacity: .42; cursor: default; }
 .ps-fine { font-size: 12px; line-height: 1.5; color: var(--muted); }
@@ -153,13 +169,18 @@ body.fig .modelbar, body.fig #scope, body.fig #steps, body.fig #full-view, body.
   #diagram[data-posture] #motion { left: 6px; right: auto; }
   #diagram[data-posture] #full-view { left: 44px; right: auto; }
 }
+@media screen and (max-width: 800px) {
+  #diagram[data-posture="compression"]:not(:fullscreen) #ps-tour { max-height: none; }
+}
 @media screen and (min-width: 960px) and (min-height: 740px) {
   .ps-copy { min-height: 325px; align-content: start; }
+  #diagram[data-posture="compression"] .ps-copy { min-height: 383px; }
 }
 @media screen and (max-width: 959px) {
   #explore #diagram[data-posture] { display: flex; flex-direction: column; }
   #diagram[data-posture] .stagebox { flex: 1 1 auto; min-height: 0; }
   #diagram[data-posture] #dia { height: min(40dvh, 65vw); }
+  #diagram[data-posture="compression"] #dia { height: min(36dvh, 60vw); }
   #ps-tour { flex: none; border-left: 0; border-top: 1px solid var(--line); padding: 10px; max-height: 52dvh; }
 }
 @media screen and (max-height: 696px), screen and (max-width: 959px) {
