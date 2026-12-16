@@ -228,6 +228,13 @@ const postureScope = (function () {
         <td>${observation}</td>${sourceCell(study)}</tr>`;
     }).join('');
   }
+  function observations({title, source, note, table: values}) {
+    return `<section class="ps-observations" aria-labelledby="ps-observed-title">
+      <div><strong id="ps-observed-title">${text(title)}</strong> ${paper(source, true)}</div>
+      ${table(values)}
+      <p>${text(note)}</p>
+    </section>`;
+  }
   function showResults(step) {
     const run = step.rates;
     const measure = run === 'lateral' ? 'Flow · L/min' : 'Δ from left lateral';
@@ -237,7 +244,8 @@ const postureScope = (function () {
       <thead><tr><th scope="col">${measure}</th><th scope="col">${heading}${time}</th>
       <th scope="col">Measured</th><th scope="col">Study &amp; method</th></tr></thead>
       <tbody class="ps-measures">${measureRows(step)}</tbody>
-      <tbody class="ps-hearts" aria-label="Heart rates in beats per minute">${heartRows(run)}</tbody></table>`;
+      <tbody class="ps-hearts" aria-label="Heart rates in beats per minute">${heartRows(run)}</tbody></table>
+      ${step.observations ? observations(step.observations) : ''}`;
   }
   function tour(onStep) {
     const diagram = document.getElementById('diagram');

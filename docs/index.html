@@ -703,9 +703,9 @@ body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { displa
   position: static; vertical-align: middle; white-space: normal; background: none; padding: 6px 8px;
 }
 #ps-rates thead th { font-size: 13px; }
-#ps-rates thead th:first-child { width: 26%; }
-#ps-rates thead th:nth-child(2) { width: 22%; }
-#ps-rates thead th:nth-child(3) { width: 24%; }
+#ps-rates > table thead th:first-child { width: 26%; }
+#ps-rates > table thead th:nth-child(2) { width: 22%; }
+#ps-rates > table thead th:nth-child(3) { width: 24%; }
 #ps-rates tbody th { font-size: inherit; color: var(--ink); font-weight: 500; }
 #ps-rates small { color: var(--muted); font-size: .9em; font-weight: 400; }
 #ps-rates .ps-model { color: var(--accent); font-weight: 650; }
@@ -739,6 +739,12 @@ body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { displa
 #ps-rates #ps-evidence .ps-paper { color: var(--accent); }
 #ps-rates a:hover { color: var(--accent); }
 #ps-rates .ps-inline-source { display: none; }
+.ps-observations { padding: 0; gap: 3px; border-top: 2px solid var(--line); }
+.ps-observations > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 7px 8px 1px; font-size: 14px; }
+#ps-rates .ps-observations .ps-paper { color: var(--accent); font-size: 12px; }
+#ps-rates .ps-observations th:first-child { width: 43%; }
+#ps-rates .ps-observations tr > :not(:first-child) { text-align: right; }
+.ps-observations p { margin: 0; padding: 5px 8px; font-size: 12px; color: var(--muted); line-height: 1.4; }
 @container (min-width: 1100px) {
   #ps-rates .ps-source small { display: inline; margin-left: .45em; }
   #ps-rates .ps-hearts td > span { display: inline-block; }
@@ -756,10 +762,10 @@ body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { displa
   #ps-rates table { font-size: 12px; }
   #ps-rates :is(td, th) { padding: 4px 2px; }
   #ps-rates thead th { font-size: 11.5px; }
-  #ps-rates thead th:first-child { width: 38%; }
-  #ps-rates thead th:nth-child(2) { width: 28%; }
-  #ps-rates thead th:nth-child(3) { width: 34%; }
-  #ps-rates .ps-source, #ps-rates thead th:last-child { display: none; }
+  #ps-rates > table thead th:first-child { width: 38%; }
+  #ps-rates > table thead th:nth-child(2) { width: 28%; }
+  #ps-rates > table thead th:nth-child(3) { width: 34%; }
+  #ps-rates .ps-source, #ps-rates > table thead th:last-child { display: none; }
   #ps-rates .ps-inline-source { display: block; font-size: 11px; margin-top: 2px; }
   .ps-studies button span { display: flex; gap: 1px; }
   #ps-rates .ps-inline-source span { display: block; }
@@ -1163,6 +1169,7 @@ body.fig .bkflowbox { display: none !important; }
     "jeffreys": ["Jeffreys 2006", "https://doi.org/10.1111/j.1471-0528.2006.01056.x"],
     "couper": ["Couper 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7613407/"],
     "gu": ["Gu 1985 · fetal sheep, abstract", "https://pubmed.ncbi.nlm.nih.gov/4078738/"],
+    "wilson": ["Wilson et al. (2025) · BJOG §3.3.4", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11625653/", "Wilson et al., BJOG 2025"],
     "stone": ["Stone 2017", "https://doi.org/10.1113/JP273201"],
     "clark": ["Clark 2023 & supplement", "https://doi.org/10.3390/biology12091268", "Clark 2023"],
     "summers": ["Summers 2011", "https://doi.org/10.1111/j.1553-2712.2011.01166.x"],
@@ -1616,7 +1623,19 @@ body.fig .bkflowbox { display: none !important; }
         ["oxy", "planned", "Not modeled"],
         ["exch", "checked", "Modeled"]
       ],
-      "finding": "The model holds maternal arterial oxygen fixed. Both heart rates show the effect of posture alone.",
+      "finding": "The model holds maternal arterial oxygen fixed. It reports mean heart rates over the final minute. The overnight study found no significant difference in either deceleration rate by position.",
+      "observations": {
+        "title": "Observed fetal decelerations per hour",
+        "source": "wilson",
+        "note": "Across 47 nights of CTG, researchers classified each hour by the predominant sleep position. Lateral includes both sides.",
+        "table": {
+          "heading": ["FHR drop from baseline", "Lateral (281 h)", "Supine (45 h)", "P value"],
+          "rows": [
+            ["Small · ≥10 bpm for ≥10 s", "2.0", "1.9", "0.92"],
+            ["Large · ≥20 bpm for ≥60 s", "0.10", "0.03", "0.14"]
+          ]
+        }
+      },
       "more": ["planned", "Planned mechanism"]
     }
   ],
@@ -1907,6 +1926,13 @@ const postureScope = (function () {
         <td>${observation}</td>${sourceCell(study)}</tr>`;
     }).join('');
   }
+  function observations({title, source, note, table: values}) {
+    return `<section class="ps-observations" aria-labelledby="ps-observed-title">
+      <div><strong id="ps-observed-title">${text(title)}</strong> ${paper(source, true)}</div>
+      ${table(values)}
+      <p>${text(note)}</p>
+    </section>`;
+  }
   function showResults(step) {
     const run = step.rates;
     const measure = run === 'lateral' ? 'Flow · L/min' : 'Δ from left lateral';
@@ -1916,7 +1942,8 @@ const postureScope = (function () {
       <thead><tr><th scope="col">${measure}</th><th scope="col">${heading}${time}</th>
       <th scope="col">Measured</th><th scope="col">Study &amp; method</th></tr></thead>
       <tbody class="ps-measures">${measureRows(step)}</tbody>
-      <tbody class="ps-hearts" aria-label="Heart rates in beats per minute">${heartRows(run)}</tbody></table>`;
+      <tbody class="ps-hearts" aria-label="Heart rates in beats per minute">${heartRows(run)}</tbody></table>
+      ${step.observations ? observations(step.observations) : ''}`;
   }
   function tour(onStep) {
     const diagram = document.getElementById('diagram');
