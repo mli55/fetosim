@@ -149,9 +149,11 @@ const postureScope = (function () {
       button.setAttribute('aria-expanded', 'true');
       // Keep all labels accessible when moving between parameters.
       const table = box.closest('table').getBoundingClientRect();
-      const tour = box.closest('#ps-tour').getBoundingClientRect();
-      const above = table.top - Math.max(0, tour.top);
-      const below = Math.min(innerHeight, tour.bottom) - table.bottom;
+      const tour = box.closest('#ps-tour');
+      const bounds = getComputedStyle(tour).overflowY === 'visible'
+        ? {top: 0, bottom: innerHeight} : tour.getBoundingClientRect();
+      const above = table.top - Math.max(0, bounds.top);
+      const below = Math.min(innerHeight, bounds.bottom) - table.bottom;
       panel.classList.toggle('below', above < panel.offsetHeight && below > above);
     }
     function hide() {
@@ -297,17 +299,17 @@ const postureScope = (function () {
       const baseline = !!detail.settings;
       const entries = Object.entries(detail.settings || detail.parameters);
       const rows = entries.map(([key, param]) => {
-        const share = Object.hasOwn(trial.weights, key);
-        const fmt = n => share ? percent(n) : '×' + n.toFixed(2);
-        const name = baseline ? (share ? param.name + ' share' : param.name) : param[0] + ' · ' + param[1];
-        const fitted = share ? trial.weights[key] : trial.settings[key];
+        const weight = Object.hasOwn(trial.weights, key);
+        const fmt = n => weight ? percent(n) : '×' + n.toFixed(2);
+        const name = baseline ? (weight ? param.name + ' weight' : param.name) : param[0] + ' · ' + param[1];
+        const fitted = weight ? trial.weights[key] : trial.settings[key];
         const source = baseline ? '<td aria-label="Absent before the posture model">/</td>'
           : `<td>${fmt(trial.reference[key])}</td>`;
         const help = baseline ? prose(param.help) : text(param[2]);
         const startFlow = param.flow ? flows[param.flow].study[0] : trial.initial[key] * output;
         const calculation = param.calculation ? `<strong>${prose(param.calculation)}</strong>` : '';
-        const example = share ? `<strong>Initial share of cardiac output</strong>${startFlow.toFixed(2)} ÷ ${output.toFixed(2)} = ${percent(trial.initial[key])}.
-          We adjust this weight to ${fmt(fitted)} when fitting all five flows together.` : '';
+        const example = weight ? `<strong>Starting weight · flow ÷ cardiac output</strong>${startFlow.toFixed(2)} ÷ ${output.toFixed(2)} = ${percent(trial.initial[key])}
+          <strong>Fitted weight · ${fmt(fitted)}</strong>We use this weight to calculate vessel resistance.` : '';
         return `<tr><th scope="row"><div class="ps-param">
           <button type="button" aria-controls="ps-help-${key}" aria-describedby="ps-help-${key}" aria-expanded="false">${text(name)}</button>
           <div id="ps-help-${key}" role="tooltip" hidden>${help}${calculation}${example}</div>
@@ -336,7 +338,6 @@ const postureScope = (function () {
     function detailContent({detail, rates}) {
       const prose = s => cite(s.replace(/\{(\w+)(?:\.(\w+))?\}/g, (_, id, field) => {
         if (id === 'gradient') return trial.gradient;
-        if (id === 'resting') return trial.heartRates.lateral[0];
         if (id === 'baseR') return trial.baseResistance.toFixed(2);
         if (id === 'scale') return trial.settings.X_RSYS.toFixed(2);
         if (id === 'scaledR') return (trial.baseResistance * trial.settings.X_RSYS).toFixed(2);
@@ -356,7 +357,8 @@ const postureScope = (function () {
       } else if (detail.inputs) {
         rows = `<div class="ps-numbers">${detail.inputs.map((row, i) => readout(row, i, true)).join('')}</div>`;
       }
-      return `<p>${prose(detail.description)}</p>${rows}<p>${prose(detail.note)}</p>`;
+      const note = detail.note ? `<p>${prose(detail.note)}</p>` : '';
+      return `<p>${prose(detail.description)}</p>${rows}${note}`;
     }
     function measurements(step) {
       const readouts = step.trial ? '' : `<div class="ps-numbers">${step.highlights.map((row, i) =>
@@ -396,7 +398,6 @@ const postureScope = (function () {
       diagram.dataset.posture = step.phase;
       showResults(step);
       Array.from(rail.children).forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
-      tabs[1].textContent = step.detail.tab;
       views[0].innerHTML = measurements(step);
       views[1].innerHTML = detailContent(step);
       popovers = Array.from(diagram.querySelectorAll(popoverSelector), box => ({
@@ -410,7 +411,7 @@ const postureScope = (function () {
     function baselineLabels(sites) {
       const tags = Object.entries(sites).map(([key, {name, site: [x, y], at: [tx, ty], centered}]) => {
         const resistance = key === 'X_RSYS';
-        const value = resistance ? 'Resistance multiplier' : 'Share of cardiac output';
+        const value = resistance ? 'Resistance multiplier' : 'Fitted flow weight';
         const end = centered ? [tx, ty + 9] : [tx - 6, ty + 7];
         return `<g class="${resistance ? 'ps-resistance' : 'ps-weight'}">
           <title>${text(key)} · ${text(name)} · ${text(value)}</title>
@@ -421,7 +422,7 @@ const postureScope = (function () {
       return `<g class="ps-baseline-fit">
         <path class="ps-ov-path" d="M60 457 C-3 457 -3 420 60 420"/>
         <text x="125" y="144">Fitted parameters
-          <tspan class="ps-weight" x="125" dy="16">4 flow shares</tspan><tspan class="ps-resistance" x="125" dy="15">1 multiplier</tspan></text>
+          <tspan class="ps-weight" x="125" dy="16">4 flow weights</tspan><tspan class="ps-resistance" x="125" dy="15">1 multiplier</tspan></text>
         ${tags.join('')}</g>`;
     }
     function fitLabels(parameters) {

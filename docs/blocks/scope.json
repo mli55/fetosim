@@ -383,16 +383,14 @@
       ],
       "finding": "The original model represents rest without a specific posture. It has no separate outputs (/) for the IVC, azygos vein or aortic bifurcation.",
       "detail": {
-        "tab": "How we fit",
-        "description": "We use five left lateral flows from Humphries to fit four flow shares and one resistance multiplier. A slash (/) marks a quantity missing from the original model.",
+        "description": "We fit four weights and one resistance multiplier to five left lateral flows. The weights overlap because the lower IVC and ovarian/lumbar veins both feed the upper IVC.",
         "settings": {
           "azygos": {"name": "Azygos", "flow": "q_az", "help": "The azygos vein carries blood around the IVC to the superior vena cava.", "site": [2, 202], "at": [-12, 155], "centered": true},
-          "renal": {"name": "Upper IVC", "flow": "q_ivc", "help": "The upper IVC carries blood toward the heart after the renal veins join it.", "site": [60, 387], "at": [147, 366]},
+          "renal": {"name": "Upper IVC", "flow": "q_ivc", "help": "Upper IVC flow includes the lower IVC, ovarian/lumbar return and blood entering at the renal veins.", "site": [60, 387], "at": [147, 366]},
           "origin": {"name": "Lower IVC", "flow": "q_orig", "help": "The lower IVC starts where the iliac veins join.", "site": [60, 447], "at": [147, 430]},
-          "other": {"name": "Ovarian/lumbar", "calculation": "{q_bif.left} − {q_orig.left} − {q_az.left} = {bypass} L/min", "help": "Calculated from aortic bifurcation flow minus IVC flow at the origin and azygos flow. We assign the remaining {bypass} L/min to a combined bypass around the lower IVC. Neither vein was measured separately.", "site": [13, 439], "at": [9, 357], "centered": true},
+          "other": {"name": "Ovarian/lumbar", "calculation": "{q_bif.left} − {q_orig.left} − {q_az.left} = {bypass} L/min", "help": "We estimate this bypass by subtracting lower IVC and azygos flow from aortic bifurcation flow. Neither vein was measured separately.", "site": [13, 439], "at": [9, 357], "centered": true},
           "X_RSYS": {"name": "Systemic arterial resistance multiplier", "help": "Jongen 2016 (Table 1b) fixes the base resistance at {baseR} mmHg·s/mL. We fit only the multiplier, starting at ×1.00. Before regional scaling, {baseR} × {scale} ≈ {scaledR} mmHg·s/mL.", "site": [79, 365], "at": [147, 302]}
-        },
-        "note": "We fix resting maternal heart rate at {resting} bpm ([jongen], Table 1b)."
+        }
       }
     },
     {
@@ -408,7 +406,6 @@
       ],
       "finding": "Only these two supine measurements guide the fit. We keep the other three for comparison.",
       "detail": {
-        "tab": "What we fitted",
         "description": "We lock the five baseline settings. Only the two IVC resistance multipliers change to match the two supine IVC flows.",
         "parameters": {
           "X_K2": ["K₂", "Upper IVC resistance", "This factor multiplies resistance above the renal veins when the mother lies on her back. We fit it to the upper IVC flow."],
@@ -430,8 +427,7 @@
       ],
       "finding": "We keep the step 2 settings and check the predicted azygos flow against a measurement held out of the supine fit.",
       "detail": {
-        "tab": "Azygos check",
-        "description": "Pressure rises below the narrowed IVC and sends more blood through the azygos vein. This extra flow only partly offsets the loss through the IVC.",
+        "description": "We hold the step 2 settings fixed and check supine azygos flow. Higher pressure below the narrowed IVC sends more blood through this bypass.",
         "predictions": ["q_az"],
         "note": "Both start at {q_az.left} L/min. On the back, the model predicts {q_az.model} L/min, {q_az.gap} L/min too high."
       }
@@ -449,8 +445,7 @@
       ],
       "finding": "We keep the step 2 settings and check both supine predictions. The largest gap is at the bifurcation.",
       "detail": {
-        "tab": "Flow check",
-        "description": "The model underestimates both drops, especially at the aortic bifurcation.",
+        "description": "With the step 2 settings fixed, the model underestimates both drops, especially at the aortic bifurcation.",
         "predictions": ["qco_m", "q_bif"],
         "note": "At the split, both start at {q_bif.left} L/min. Supine, the model predicts {q_bif.model} versus {q_bif.study} L/min measured. That’s {q_bif.gap} L/min too high."
       }

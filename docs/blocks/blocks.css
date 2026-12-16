@@ -49,8 +49,11 @@ body.fig .stagebox { min-height: 0; flex: 1; }
 body.fig #dia { height: 100%; }
 body.fig .modelbar, body.fig #steps, body.fig .key { display: none !important; }
 
-.mhr-link { display: inline-flex; align-self: center; font-size: 14px; align-items: center; gap: 7px; color: var(--maternal); font-weight: 600; text-decoration: none; line-height: 1.25; }
-#ps-tour .mhr-link svg { flex: none; width: 20px; height: 17px; }
+.mhr-link {
+  position: absolute; z-index: 6; top: 10px; right: 18px; min-height: 34px;
+  display: inline-flex; font-size: 14px; align-items: center; gap: 7px; color: var(--maternal); font-weight: 600; text-decoration: none; line-height: 1.25;
+}
+#diagram .mhr-link svg { flex: none; width: 20px; height: 17px; }
 .mhr-link:hover, .mhr-link:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 #ps-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 600; }
 #ps-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: var(--accent); }
@@ -101,7 +104,10 @@ body.fig .modelbar, body.fig #steps, body.fig .key { display: none !important; }
 }
 .ps-rail button { border-radius: 50%; }
 #ps-close { position: absolute; z-index: 6; top: 10px; left: 10px; padding: 6px 11px; }
-#diagram:not([data-posture]) #ps-close { display: none; }
+#diagram:not([data-posture]) :is(#ps-close, .mhr-link) { display: none; }
+@media (max-width: 400px) {
+  .mhr-link { right: 10px; font-size: 13px; gap: 4px; }
+}
 @media (max-width: 959px) {
   #diagram[data-posture] .stagebox { margin-top: 42px; }
 }
@@ -320,7 +326,7 @@ body.fig .modelbar, body.fig #steps, body.fig .key { display: none !important; }
     grid-template-rows: minmax(0, 1fr) auto;
   }
   #diagram[data-posture] .stagebox { grid-area: 1 / 1; min-width: 0; }
-  #ps-tour { grid-area: 1 / 2 / -1 / 3; }
+  #ps-tour { grid-area: 1 / 2 / -1 / 3; margin-top: 38px; }
 }
 /* Keep the controls in place as the step text changes. */
 @media screen and (min-width: 960px) and (min-height: 697px) {
@@ -337,7 +343,7 @@ body.fig .modelbar, body.fig #steps, body.fig .key { display: none !important; }
   #diagram[data-posture] { --ps-height: min(32dvh, 60vw); }
   #diagram[data-posture="baseline"] { --ps-height: min(48dvh, 108vw); }
   #diagram[data-posture] #dia { height: var(--ps-height); }
-  #ps-tour { flex: none; border-left: 0; border-top: 1px solid var(--line); padding: 10px; }
+  #ps-tour { flex: none; overflow: visible; border-left: 0; border-top: 1px solid var(--line); padding: 10px; }
   #explore:has(#diagram[data-posture]) { height: auto; }
 }
 @media screen and (max-width: 580px) {
@@ -662,7 +668,7 @@ body.fig .bkflowbox { display: none !important; }
   .bk-highlights, #ps-detail-dialog { display: none; }
   #bk-posture *, .ps-links *, .bk .ps-marker { color: black !important; }
   #steps { break-before: page; }
-  #ps-close, #ps-tour, #ps-direction, #ps-rates, #ps-labels, #explore .modelbar, .ps-skip { display: none; }
+  #ps-close, .mhr-link, #ps-tour, #ps-direction, #ps-rates, #ps-labels, #explore .modelbar, .ps-skip { display: none; }
   #diagram #dia { height: auto; }
   #steps .explorer, #steps .left { display: block; }
   #steps .panel { position: static; max-height: none; overflow: visible; }
