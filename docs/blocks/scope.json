@@ -33,14 +33,14 @@
         "mbaro": "Maternal reflexes"
       },
       "table": {
-        "heading": ["Supine − left lateral", "MRI", "Base model", "Use"],
+        "heading": ["Supine − left lateral", "MRI", "Base model"],
         "metrics": ["output", "origin", "renal", "azygos", "aorta", "uterus"]
       },
       "note": "Humphries 2019 measured the first five changes by phase-contrast magnetic resonance imaging (MRI), using flow at the aortic root for cardiac output. Couper 2021 used the same technique to measure combined internal iliac flow as a proxy for uterine supply. Flow balance constrains the azygos rise to roughly +190% to +250%.",
       "afterTable": [
         {
           "name": "Fit and validation",
-          "text": "Fit means we adjusted parameters to match the measurement. Validation means we held the measurement out of that fit and compared the prediction afterward. A validation row can miss. A proxy measures a related quantity at a different site."
+          "text": "A model value marked (fitted) means we adjusted parameters to match the corresponding measurement. We then compared the other predictions with measurements held out of the fit. A proxy measures a related quantity at a different site."
         },
         {
           "name": "One model for both heart rates",
@@ -91,7 +91,7 @@
         "heading": ["Supine resistance", "Bifurcation Δ", "Uterine flow Δ"],
         "optionalFit": ["aorta", "uterus"],
         "rows": [
-          ["Legs only ×1.89", "−32.3%", "−3.3%"]
+          ["Legs only ×1.89", "−32.3% (fitted)", "−3.3%"]
         ]
       },
       "afterTable": [

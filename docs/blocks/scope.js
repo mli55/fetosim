@@ -2,7 +2,7 @@
    The evidence, diagram marks and deceleration rows all use scope.json. */
 const postureScope = (function () {
   "use strict";
-  const {groups, sources, decelerations, steps, labels, heartRates, metrics, uses} = JSON.parse(document.getElementById('bk-scope').textContent);
+  const {groups, sources, decelerations, steps, labels, heartRates, metrics} = JSON.parse(document.getElementById('bk-scope').textContent);
   const dialog = document.getElementById('ps-detail-dialog');
   const byId = Object.fromEntries(groups.map(g => [g.id, g]));
   const text = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -35,20 +35,22 @@ const postureScope = (function () {
     const m = metrics[id];
     return run === 'extra' ? {...m, ...m.extra} : m;
   };
+  function modelReading(m) {
+    const suffix = m.use === 'fit' ? ' (fitted)' : m.input ? ' input' : '';
+    return reading(m.model, m.unit) + suffix;
+  }
   function table({heading, rows, metrics: ids, optionalFit, studies}) {
     if (ids) {
       rows = ids.map(id => {
-        const {name, measured, model, use, outcome} = metrics[id];
-        const verdict = outcome ? {result: outcome, label: uses[use] + ' · ' + outcome} : uses[use];
-        return [name, measured, model, verdict];
+        const m = metrics[id];
+        return [m.name, m.measured, modelReading(m)];
       });
     }
     if (optionalFit) {
       rows = [[`Legs and uterus ${metrics.resistance.model}`,
-        ...optionalFit.map(id => metricFor(id, 'extra').model)], ...rows];
+        ...optionalFit.map(id => modelReading(metricFor(id, 'extra')))], ...rows];
     }
-    const cell = v => typeof v === 'string' ? '<td>' + text(v) + '</td>'
-      : '<td class="ps-' + v.result + '">' + text(v.label) + '</td>';
+    const cell = v => '<td>' + text(v) + '</td>';
     const row = ([key, ...values]) => `<tr><th scope="row">${studies ? paper(key) : text(key)}</th>${values.map(cell).join('')}</tr>`;
     return `<table><thead><tr>${heading.map(h => `<th scope="col">${text(h)}</th>`).join('')}</tr></thead>
       <tbody>${(studies || rows).map(row).join('')}</tbody></table>`;
@@ -129,10 +131,6 @@ const postureScope = (function () {
     return text(sentence).replace(/\[(\w+)\]/g, (_, key) => paper(key));
   }
 
-  function role({use, outcome}) {
-    const detail = outcome ? `<small>${text(outcome)}</small>` : '';
-    return `<td class="ps-use" data-use="${use}">${text(uses[use])} ${detail}</td>`;
-  }
   function studyName(study) {
     return study.studies ? 'Multiple studies' : paper(study.source);
   }
@@ -196,7 +194,7 @@ const postureScope = (function () {
   }
   function reading(value, unit) {
     if (unit) return (value < 0 ? '−' : '+') + Math.abs(value).toFixed(1) + ' ' + unit;
-    return text(value);
+    return String(value);
   }
   function measureRows(step) {
     const rows = step.metrics.map(id => metricFor(id, step.rates));
@@ -207,8 +205,8 @@ const postureScope = (function () {
       if (!sameStudy(rows[i-1])) {
         while (sameStudy(rows[i+span])) span++;
       }
-      return `<tr><th scope="row">${text(m.name)}${inlineSource(m)}</th><td class="ps-model">${reading(m.model, m.unit)}${m.input ? ' input' : ''}</td>
-        <td>${reading(m.measured, m.unit)}</td>${role(m)}${sourceCell(m, span)}</tr>`;
+      return `<tr><th scope="row">${text(m.name)}${inlineSource(m)}</th><td class="ps-model">${text(modelReading(m))}</td>
+        <td>${text(reading(m.measured, m.unit))}</td>${sourceCell(m, span)}</tr>`;
     }).join('');
   }
   function heartRows(run) {
@@ -223,11 +221,11 @@ const postureScope = (function () {
         ${run === 'lateral' ? '' : inlineSource(study)}</th>`;
       if (run === 'lateral') {
         return `<tr>${label}<td class="ps-model">${value.toFixed(1)}</td><td>Reference</td>
-          ${role({use:'baseline'})}<td class="ps-source">—</td></tr>`;
+          <td class="ps-source">—</td></tr>`;
       }
       const observation = study.studies ? sourceDetails(study) : delta.split(' · ').map(s => `<span>${text(s)}</span>`).join(' ');
       return `<tr>${label}<td class="ps-model">${change} <small>(${value.toFixed(1)} bpm)</small></td>
-        <td>${observation}</td>${role(study)}${sourceCell(study)}</tr>`;
+        <td>${observation}</td>${sourceCell(study)}</tr>`;
     }).join('');
   }
   function showResults(step) {
@@ -237,7 +235,7 @@ const postureScope = (function () {
     const time = run === 'lateral' ? '' : ' <small>· 30 min</small>';
     document.getElementById('ps-rates').innerHTML = `<table aria-label="${text(step.title)}. Model and study comparison">
       <thead><tr><th scope="col">${measure}</th><th scope="col">${heading}${time}</th>
-      <th scope="col">Measured</th><th scope="col">Use</th><th scope="col">Study &amp; method</th></tr></thead>
+      <th scope="col">Measured</th><th scope="col">Study &amp; method</th></tr></thead>
       <tbody class="ps-measures">${measureRows(step)}</tbody>
       <tbody class="ps-hearts" aria-label="Heart rates in beats per minute">${heartRows(run)}</tbody></table>`;
   }
