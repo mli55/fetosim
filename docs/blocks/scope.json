@@ -427,9 +427,8 @@
       ],
       "finding": "We keep the step 2 settings and check the predicted azygos flow against a measurement held out of the supine fit.",
       "detail": {
-        "description": "We hold the step 2 settings fixed and check supine azygos flow. Higher pressure below the narrowed IVC sends more blood through this bypass.",
-        "predictions": ["q_az"],
-        "note": "Both start at {q_az.left} L/min. On the back, the model predicts {q_az.model} L/min, {q_az.gap} L/min too high."
+        "description": "We keep azygos resistance fixed. The pressure drop from the lower veins to the central veins drives the flow.",
+        "calculation": "azygos"
       }
     },
     {
@@ -443,11 +442,10 @@
         ["heart", "checked", "qco_m"],
         ["bifurcation", "checked", "q_bif"]
       ],
-      "finding": "We keep the step 2 settings and check both supine predictions. The largest gap is at the bifurcation.",
+      "finding": "We check both supine predictions using the step 2 settings.",
       "detail": {
-        "description": "With the step 2 settings fixed, the model underestimates both drops, especially at the aortic bifurcation.",
-        "predictions": ["qco_m", "q_bif"],
-        "note": "At the split, both start at {q_bif.left} L/min. Supine, the model predicts {q_bif.model} versus {q_bif.study} L/min measured. That’s {q_bif.gap} L/min too high."
+        "description": "We keep the step 2 settings. The faster heart rate only partly offsets the smaller stroke volume.",
+        "calculation": "supply"
       }
     }
   ],

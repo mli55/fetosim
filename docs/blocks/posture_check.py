@@ -110,6 +110,38 @@ def original_rest():
                 **{k: round(float(v), 6) for k, v in values.items()})
 
 
+def flow_checks(p, left, supine):
+    """Inputs to the step 3–4 calculations, averaged over the same final minute as the table."""
+    def param(key):
+        return float(p[L.IDX[key]])
+
+    # At rest, inflow and outflow balance in the lower bed. Its arterial and
+    # venous resistances are in series. The two postures use the same values.
+    assert param('X_RLEG_SUP') == 1
+    r_low = ((param('M_RTISA') * param('X_RSYS') + param('M_RTISV'))
+             * param('X_TISSCALE') / param('X_FLOW_LOW'))
+    # The solver uses mL/s. The tour displays L/min and mmHg·min/L.
+    to_l_min = 60 / 1000
+    checks = []
+    for run in (left, supine):
+        def mean(key):
+            return float(run[key][-120:].mean())
+
+        lower, central = mean('p_vl'), mean('p_cv')
+        pressure_drop = mean('map_m') - lower
+        legs = pressure_drop / r_low
+        uterus = mean('q_ut')
+        np.testing.assert_allclose((lower - central) / param('X_RAZ'), mean('q_az'))
+        np.testing.assert_allclose(mean('hr_m') * mean('sv_m') / 60, mean('qco_m'))
+        np.testing.assert_allclose(pressure_drop / mean('r_ut'), uterus)
+        np.testing.assert_allclose(legs + uterus, mean('q_bif'))
+        checks.append(dict(lower=lower, central=central, arterial=mean('map_m'),
+                           legs=legs * to_l_min, uterus=uterus * to_l_min,
+                           uterineResistance=mean('r_ut') / to_l_min))
+    return dict(azygosResistance=param('X_RAZ') / to_l_min,
+                legResistance=r_low / to_l_min, positions=checks)
+
+
 def calculate():
     p, weights, initial = fit_left({k: MEANS[k][1] for k in LEFT})
     frozen = fit_ivc(p, {k: MEANS[k][2] for k in SUPINE})
@@ -134,6 +166,7 @@ def calculate():
         'weights': {k: round(float(v), 8) for k, v in weights.items()},
         'uterineChange': round(supine['q_ut'] / left['q_ut'] - 1, 8),
         'heartRates': dict(lateral=rates[0], base=rates[1]),
+        'flowChecks': flow_checks(frozen, rest, turn),
         'settings': {k: round(float(frozen[L.IDX[k]]), 7) for k in settings},
         'map': [round(d['map_m'], 2) for d in (left, supine)],
         'rows': [dict(signal=k, name=name, unit='mL' if k == 'sv_m' else 'L/min',
@@ -156,6 +189,7 @@ if __name__ == '__main__':
 
     # The standalone comparison needs the same rows but no animation data.
     result.pop('heartRates')
+    result.pop('flowChecks')
     page = DOCS / 'posture_check.html'
     marker = '<script type="application/json" id="results">'
     before, tail = page.read_text().split(marker)

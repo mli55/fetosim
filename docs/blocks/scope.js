@@ -335,6 +335,56 @@ const postureScope = (function () {
       }).join('')}</figure>`;
     }
 
+    function flowCalculation(kind) {
+      const {positions, azygosResistance, legResistance} = trial.flowChecks;
+      const pair = key => positions.map(p => p[key]);
+      const fmt = (n, digits = 2) => n.toFixed(digits);
+      const table = (title, body) => `<table class="ps-results ps-calc" aria-label="${title}">
+        <thead><tr><th scope="col">Model</th><th scope="col">Left lateral</th><th scope="col">Supine</th></tr></thead>
+        <tbody>${body}</tbody></table>`;
+      const row = (label, unit, values, digits = 2, result = false) =>
+        `<tr${result ? ' class="ps-total"' : ''}><th scope="row">${label} <small>${unit}</small></th>
+          ${values.map(v => `<td>${fmt(v, digits)}</td>`).join('')}</tr>`;
+      const equation = (expression, value, rule = '') =>
+        `<tr class="ps-equation"><td colspan="3">${rule ? `<div>${rule}</div>` : ''}${expression} ≈ <strong>${fmt(value)} L/min</strong></td></tr>`;
+      if (kind === 'azygos') {
+        const drop = positions.map(p => p.lower - p.central);
+        const flow = flows.q_az.model;
+        return table('Azygos flow from venous pressures and resistance',
+          row('Lower veins', 'mmHg', pair('lower'), 3) +
+          row('Central veins', 'mmHg', pair('central'), 3) +
+          row('Pressure drop', 'mmHg', drop, 3) +
+          row('Resistance', 'mmHg·min/L', positions.map(() => azygosResistance), 3) +
+          row('Azygos flow', 'L/min', flow, 2, true) +
+          equation(`${fmt(flow[0])} × (${fmt(drop[1], 3)} ÷ ${fmt(drop[0], 3)})`, flow[1],
+                   'Flow = pressure drop ÷ resistance'));
+      }
+      const sv = flows.sv_m.model;
+      const hr = [trial.heartRates.lateral[0], trial.heartRates.base[0]];
+      const back = positions[1];
+      const drop = positions.map(p => p.arterial - p.lower);
+      return table('Cardiac output and flow at the aortic bifurcation',
+        row('Stroke volume', 'mL', sv) +
+        row('MHR', 'bpm', hr) +
+        row('Cardiac output', 'L/min', flows.qco_m.model, 2, true) +
+        equation(`${fmt(sv[1])} × ${fmt(hr[1])} ÷ 1,000`, flows.qco_m.model[1]) +
+        row('Arterial − venous', 'mmHg', drop) +
+        row('Legs & pelvis', 'L/min', pair('legs')) +
+        row('Uterus', 'L/min', pair('uterus')) +
+        row('Aortic bifurcation', 'L/min', flows.q_bif.model, 2, true) +
+        equation(`${fmt(back.legs)} + ${fmt(back.uterus)}`, flows.q_bif.model[1])) +
+        `<details class="ps-branches"><summary>Pressure and resistance</summary>
+          ${table('Driving pressure and effective branch resistance',
+            row('Arteries', 'mmHg', pair('arterial')) +
+            row('Lower veins', 'mmHg', pair('lower')) +
+            row('Pressure drop', 'mmHg', drop) +
+            row('Legs & pelvis', 'mmHg·min/L', positions.map(() => legResistance)) +
+            equation(`${fmt(drop[1])} ÷ ${fmt(legResistance)}`, back.legs) +
+            row('Uterus', 'mmHg·min/L', pair('uterineResistance')) +
+            equation(`${fmt(drop[1])} ÷ ${fmt(back.uterineResistance)}`, back.uterus))}
+        </details>`;
+    }
+
     function detailContent({detail, rates}) {
       const prose = s => cite(s.replace(/\{(\w+)(?:\.(\w+))?\}/g, (_, id, field) => {
         if (id === 'gradient') return trial.gradient;
@@ -352,8 +402,8 @@ const postureScope = (function () {
       let rows = '';
       if (detail.settings || detail.parameters) {
         rows = parameterTable(detail, prose);
-      } else if (detail.predictions) {
-        rows = checkPlot(detail.predictions);
+      } else if (detail.calculation) {
+        rows = flowCalculation(detail.calculation);
       } else if (detail.inputs) {
         rows = `<div class="ps-numbers">${detail.inputs.map((row, i) => readout(row, i, true)).join('')}</div>`;
       }
@@ -361,7 +411,7 @@ const postureScope = (function () {
       return `<p>${prose(detail.description)}</p>${rows}${note}`;
     }
     function measurements(step) {
-      const readouts = step.trial ? '' : `<div class="ps-numbers">${step.highlights.map((row, i) =>
+      const readouts = step.detail.calculation ? checkPlot(step.metrics) : step.trial ? '' : `<div class="ps-numbers">${step.highlights.map((row, i) =>
         readout(row, i, false)).join('')}</div>${references(step.highlights)}`;
       return `<p>${cite(step.description)}</p>${readouts}
         ${step.finding ? `<p>${cite(step.finding)}</p>` : ''}${step.more ? link(byId[step.more[0]], step.more[1]) : ''}`;
