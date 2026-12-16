@@ -24,6 +24,8 @@
 .ps-anatomy .svc { stroke: url(#svc-entry); }
 .diagram.portrait .svc-name, .diagram.portrait .vein-wide, .diagram:not(.portrait) .vein-portrait { display: none; }
 .ps-anatomy .vein-portrait text { font-size: 18px; }
+.ps-anatomy .kidney-name { fill: var(--ink); }
+#diagram:not([data-posture="compression"]) .kidney-name { display: none; }
 .ps-anatomy text {
   font: 600 12px var(--font-body); fill: var(--m-ven); paint-order: stroke;
   stroke: var(--stage2); stroke-width: 3px; pointer-events: none;
@@ -76,6 +78,39 @@ body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { displa
 }
 .ps-top, .ps-rail, .ps-actions { display: flex; align-items: center; gap: 8px; }
 .ps-top { justify-content: space-between; }
+#ps-sources { position: relative; margin-left: auto; font-size: 13px; }
+#ps-sources summary {
+  cursor: pointer; list-style: none; color: var(--accent); font-weight: 550;
+  text-decoration: underline dotted; text-underline-offset: 4px; padding: 6px 0;
+}
+#ps-sources summary::-webkit-details-marker { display: none; }
+#ps-sources > div {
+  position: absolute; right: -28px; top: calc(100% + 4px); z-index: 5;
+  width: min(280px, 100vw - 50px); border: 1px solid var(--line); border-radius: 9px;
+  background: var(--surface); padding: 14px; box-shadow: 0 5px 18px #0002; line-height: 1.4;
+}
+#ps-sources p { margin: 0 0 10px; }
+#ps-sources .ps-paper { display: block; font-size: 13px; margin-bottom: 2px; }
+#ps-sources p + p { padding-top: 8px; border-top: 1px solid var(--line); }
+.ps-deltas { margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ps-deltas figcaption { color: var(--muted); font-size: 13px; }
+.ps-deltas strong { display: block; margin-top: 9px; font-weight: 600; }
+.ps-deltas div { display: grid; grid-template-columns: 3.6em 1fr 3.5em; gap: 8px; align-items: center; }
+.ps-deltas b { text-align: right; font-weight: 600; }
+.ps-deltas i { border-top: 6px solid currentColor; border-radius: 3px; }
+.ps-study-bar { color: var(--c3); }
+.ps-model-bar { color: var(--accent); }
+.ps-model-bar i { border-top-style: double; }
+@media screen and (min-width: 960px) and (max-width: 1420px), screen and (max-width: 400px) {
+  #diagram #ps-direction { font-size: 16px; gap: 5px; }
+  .ps-top { gap: 5px; }
+  #ps-sources { font-size: 12px; }
+  #ps-close { width: 26px; height: 26px; }
+}
+@media screen and (max-width: 350px) {
+  #diagram #ps-direction { font-size: 14px; gap: 3px; }
+}
+
 .ps-rail { position: relative; justify-content: space-between; gap: 2px; }
 .ps-rail::before { content: ""; position: absolute; top: 50%; width: 100%; border-top: 1px solid var(--line); }
 .ps-rail button, #ps-close {
@@ -86,33 +121,75 @@ body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { displa
 #ps-close { font: 20px/1 var(--font-body); }
 .ps-rail button:hover, #ps-close:hover { color: var(--accent); border-color: var(--accent); }
 .ps-rail button[aria-current="step"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.ps-copy { font-size: 17px; line-height: 1.48; display: grid; gap: 12px; align-content: start; }
+.ps-copy { flex-shrink: 0; font-size: 17px; line-height: 1.48; display: grid; gap: 12px; grid-template-rows: 1fr auto; }
 .ps-copy p .ps-paper { font-size: inherit; }
 .ps-copy p { margin: 0; }
 .ps-copy .ps-link { font-size: 15px; color: var(--accent); justify-self: start; }
 .ps-numbers { border-block: 1px solid var(--line); }
 .ps-readout { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; font-size: 15px; padding: 9px 0; }
 .ps-readout + .ps-readout { border-top: 1px solid var(--line); }
-.ps-readout b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--mark); }
+.ps-readout b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--mark); text-align: right; white-space: nowrap; }
 .ps-letter {
   display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; font: 600 13px var(--font-mono);
   border: 1.5px solid var(--mark); color: var(--mark); background: var(--surface);
 }
-.ps-step-body { display: grid; gap: inherit; align-content: start; }
-.ps-ivc-views button { flex: auto; font-size: 14px; padding-inline: 6px; }
+/* Both views size the same grid cell so switching tabs keeps controls still. */
+.ps-step-body { grid-area: 1 / 1; display: grid; gap: inherit; align-content: start; }
+.ps-step-body[aria-hidden="true"] { visibility: hidden; }
+.ps-readout b small { font-size: .84em; font-weight: 500; color: var(--muted); }
+.ps-papers { display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: 13px; color: var(--muted); }
+.ps-papers span { display: inline-block; }
+.ps-views button { flex: 1; font-size: 14px; padding-inline: 4px; }
+.ps-views button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); font-weight: 600;
+}
+.ps-views button:focus-visible { outline-offset: -3px; }
 .ps-paper { color: var(--accent); font-size: 14px; font-weight: 600; text-underline-offset: 3px; justify-self: start; }
-.ps-parameters .ps-readout { grid-template-columns: 2.2em 1fr auto; --mark: var(--accent); }
-.ps-parameters strong { color: var(--accent); font: 600 14px var(--font-mono); }
+#ps-tour tbody td, #ps-rates tbody td, #ps-detail-dialog tbody td { background: transparent; }
+.ps-results { width: 100%; font-size: 14px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ps-results :is(th, td) { position: static; padding: 5px 0; border-bottom: 1px solid var(--line); text-align: right; white-space: normal; line-height: 1.25; background: none; }
+.ps-results th { color: var(--ink); font-size: inherit; font-weight: 500; }
+.ps-results th:first-child { text-align: left; padding-right: 5px; }
+.ps-results thead th { font-size: 13px; font-weight: 600; color: var(--muted); }
+.ps-results td { width: 21%; white-space: nowrap; }
+.ps-results td:last-child { color: var(--accent); }
+.ps-results { position: relative; }
+.ps-param > button {
+  display: block; text-align: inherit; padding: 0; margin: 0; border: 0; font: inherit;
+  background: none; color: inherit; text-decoration: none; cursor: default;
+}
+.ps-param [role="tooltip"] {
+  position: absolute; inset: auto 0 100%; z-index: 4; padding: 10px 12px;
+  background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 400; line-height: 1.4;
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .15);
+}
+.ps-param [role="tooltip"].below { inset: 100% 0 auto; }
+.ps-param strong { display: block; margin: 4px 0; font-weight: 600; }
+#diagram[data-posture="baseline"] .ps-results tr > :nth-child(2) { text-align: center; }
+#diagram[data-posture="baseline"] .ps-results td:nth-child(2) { width: 15%; }
+#diagram[data-posture="baseline"] .ps-results td:last-child { width: 18%; }
+@media screen and (max-height: 790px), screen and (max-width: 1320px) {
+  .ps-results :is(th, td) { padding-block: 3px; }
+  #diagram[data-posture="baseline"] #ps-tour { padding-block: 8px; gap: 10px; }
+  #diagram[data-posture="baseline"] .ps-copy { gap: 7px; font-size: 15px; line-height: 1.38; }
+}
+#ps-labels .ps-baseline-fit .ps-resistance { --mark: var(--accent); }
+#ps-labels .ps-baseline-fit .ps-weight { --mark: var(--c4); }
+#ps-labels .ps-baseline-fit path { fill: none; stroke: var(--mark); stroke-width: 1.1; }
+#ps-labels .ps-baseline-fit .ps-ov-path { stroke: var(--m-ven); stroke-width: 3; stroke-dasharray: 5 3; }
+#ps-labels .ps-baseline-fit circle { fill: var(--mark); stroke: var(--stage2); }
+#ps-labels .ps-baseline-fit text { font-size: 11.5px; }
+#ps-labels .ps-baseline-fit tspan { font-size: 12px; fill: var(--mark, var(--muted)); }
+#diagram[data-posture="baseline"]:has(.ps-baseline-fit) .ps-anatomy .svc-name { display: none; }
+#diagram[data-posture="baseline"]:has(.ps-baseline-fit) .ps-anatomy > [data-q="aorta"] { opacity: 1; }
 #ps-labels .ps-ivc-fit text { fill: var(--accent); font-size: 11px; }
 #ps-labels .ps-ivc-fit tspan { fill: var(--ink); font-size: 10px; }
-#ps-labels .ps-ivc-fit g:last-child tspan { font-size: 9.2px; }
-#ps-labels .ps-ivc-fit path { fill: none; stroke: var(--accent); stroke-width: 1; stroke-linecap: round; }
 @media screen and (max-width: 959px), screen and (max-height: 696px) {
-  .ps-ivc-views button, .ps-paper { font-size: 13px; }
-  .ps-ivc-views button { padding-block: 5px; }
-  #diagram[data-posture="compression"] #ps-tour { padding-block: 6px; gap: 7px; }
-  #diagram[data-posture="compression"] .ps-copy { gap: 5px; }
-  #diagram[data-posture="compression"] .ps-readout { padding-block: 3px; }
+  .ps-views button, .ps-paper { font-size: 13px; }
+  .ps-views button { padding-block: 5px; }
+  #diagram[data-posture] #ps-tour { padding-block: 6px; gap: 7px; }
+  #diagram[data-posture] .ps-copy { gap: 5px; }
+  #diagram[data-posture] .ps-readout { padding-block: 3px; }
 }
 .ps-actions .btn { flex: 1; padding-inline: 6px; white-space: nowrap; }
 .ps-actions button:disabled { opacity: .42; cursor: default; }
@@ -182,57 +259,18 @@ body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { displa
 #ps-rates > table thead th:first-child { width: 26%; }
 #ps-rates > table thead th:nth-child(2) { width: 22%; }
 #ps-rates > table thead th:nth-child(3) { width: 24%; }
+#ps-rates > .ps-trial thead th:first-child { width: 25%; }
+#ps-rates > .ps-trial thead th:nth-child(2) { width: 16%; }
+#ps-rates > .ps-trial thead th:nth-child(3) { width: 22%; }
+#ps-rates > .ps-trial thead th:nth-child(4) { width: 18%; }
 #ps-rates tbody th { font-size: inherit; color: var(--ink); font-weight: 500; }
 #ps-rates small { color: var(--muted); font-size: .9em; font-weight: 400; }
 #ps-rates .ps-model { color: var(--accent); font-weight: 650; }
 #ps-rates .ps-source small { display: block; }
 #ps-rates .ps-source { font-size: .94em; }
 #ps-rates .ps-paper { font-size: inherit; color: inherit; font-weight: 500; text-underline-offset: 3px; }
-#ps-rates .ps-hearts { border-top: 2px solid var(--line); }
-#ps-rates .ps-hearts tr:last-child > * { border-bottom: 0; }
-#ps-rates .ps-hearts th > span { display: flex; align-items: center; gap: 4px; }
-#ps-rates .ps-hearts th svg { width: 27px; height: 27px; flex: none; }
-#ps-rates .ps-hearts td > span { display: block; }
-#ps-rates .ps-hearts .ps-model small { white-space: nowrap; margin-left: .2em; }
-.ps-studies { position: relative; display: inline-block; max-width: 100%; }
-.ps-studies button { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: center; cursor: pointer; text-align: left; border: 0; padding: 0; background: none; }
-.ps-studies button span {
-  display: inline-flex; align-items: center; vertical-align: middle; gap: 3px; color: var(--muted);
-  font-size: .92em; font-weight: 500; text-decoration: underline dotted; text-underline-offset: 3px;
-}
-.ps-studies button[aria-expanded="true"] span { color: var(--accent); }
-.ps-studies .ps-mark { width: 1.15em; height: 1.15em; }
-#ps-evidence, #ps-mhr-chart {
-  position: absolute; z-index: 10; bottom: 100%; width: min(390px, 100vw - 24px); overflow: auto;
-  background: var(--surface); color: var(--ink); font-size: 13px; line-height: 1.4;
-  border: 1px solid var(--line); border-radius: 8px; padding: 2px 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .15);
-}
-#ps-evidence.below, #ps-mhr-chart.below { bottom: auto; top: 100%; }
-.ps-mhr { position: relative; display: inline-block; max-width: 100%; }
-.ps-trace-btn {
-  text-align: left; border: 0; padding: 2px 0; background: none; cursor: pointer;
-  text-decoration: underline dotted; text-underline-offset: 3px;
-}
-.ps-trace-btn svg { width: 17px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.ps-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#ps-mhr-chart { width: min(470px, 100vw - 24px); font-weight: 400; padding: 12px; }
-.ps-chart-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-.ps-chart-head .seg button { padding: 5px 8px; font-size: 12px; }
-.ps-plot-mhr { display: block; width: 100%; height: 156px; fill: var(--muted); font-size: 11px; cursor: crosshair; touch-action: pan-y; }
-.ps-chart-values { display: grid; grid-template-columns: 1fr 4.6em 4em 5em; text-align: right; row-gap: 4px; }
-.ps-chart-values > :nth-child(4n+1) { text-align: left; font-weight: 550; }
-.ps-chart-values > :nth-child(-n+4) { color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
-#ps-mhr-chart p { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
-@media (max-width: 400px) {
-  #ps-mhr-chart { padding: 8px; font-size: 12px; }
-  .ps-chart-head .seg button { padding: 5px 6px; }
-  .ps-trace-btn svg { width: 13px; }
-}
-#ps-evidence > div { display: grid; grid-template-columns: 1fr auto; gap: 3px; padding: 10px 0; }
-#ps-evidence > div + div { border-top: 1px solid var(--line); }
-#ps-evidence p { grid-column: 1 / -1; color: var(--muted); }
-#ps-evidence b { font-weight: 600; }
-#ps-rates #ps-evidence .ps-paper { color: var(--accent); }
+#ps-rates .ps-measures td small { white-space: nowrap; }
+#ps-rates .ps-measures tr:last-child > * { border-bottom: 0; }
 #ps-rates a:hover { color: var(--accent); }
 #ps-rates .ps-inline-source { display: none; }
 .ps-observations { padding: 0; gap: 3px; border-top: 2px solid var(--line); }
@@ -243,16 +281,13 @@ body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { displa
 .ps-observations p { margin: 0; padding: 5px 8px; font-size: 12px; color: var(--muted); line-height: 1.4; }
 @container (min-width: 1100px) {
   #ps-rates .ps-source small { display: inline; margin-left: .45em; }
-  #ps-rates .ps-hearts td > span { display: inline-block; }
   #ps-rates td > span + span::before { content: "· "; }
 }
 @container (max-width: 880px) {
   #ps-rates table { font-size: 13px; }
   #ps-rates :is(td, th) { padding: 4px 5px; }
   #ps-rates thead th { font-size: 12px; }
-  #ps-rates .ps-hearts th > span > span { display: none; }
-  #ps-rates .ps-hearts .ps-model small, #ps-rates thead small { display: block; margin-left: 0; }
-  #ps-rates .ps-hearts th svg { width: 23px; height: 23px; }
+  #ps-rates thead small { display: block; margin-left: 0; }
 }
 @container (max-width: 555px) {
   #ps-rates table { font-size: 12px; }
@@ -261,12 +296,33 @@ body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { displa
   #ps-rates > table thead th:first-child { width: 38%; }
   #ps-rates > table thead th:nth-child(2) { width: 28%; }
   #ps-rates > table thead th:nth-child(3) { width: 34%; }
+  #ps-rates > .ps-trial thead th:first-child { width: 31%; }
+  #ps-rates > .ps-trial thead th:nth-child(2) { width: 19%; }
+  #ps-rates > .ps-trial thead th:nth-child(3) { width: 27%; }
+  #ps-rates > .ps-trial thead th:nth-child(4) { width: 23%; }
+  #diagram[data-posture="baseline"] #ps-rates > .ps-trial thead th:nth-child(2) { width: 25%; }
+  #diagram[data-posture="baseline"] #ps-rates > .ps-trial thead th:nth-child(3) { width: 21%; }
+  #ps-rates .ps-trial .ps-measures td small { display: block; }
+  #ps-rates .ps-trial td { overflow-wrap: anywhere; }
   #ps-rates .ps-source, #ps-rates > table thead th:last-child { display: none; }
   #ps-rates .ps-inline-source { display: block; font-size: 11px; margin-top: 2px; }
-  .ps-studies button span { display: flex; gap: 1px; }
   #ps-rates .ps-inline-source span { display: block; }
-  #ps-rates .ps-hearts .ps-model small { white-space: normal; }
-  #ps-rates .ps-hearts th svg { width: 20px; height: 20px; }
+}
+/* The supine comparison groups each measured flow with its simulated counterpart. */
+#ps-rates > .ps-paired thead tr:first-child th:first-child { width: 23%; }
+#ps-rates > .ps-paired thead tr:first-child th:nth-child(2) { width: 25%; }
+#ps-rates > .ps-paired thead tr:first-child th:nth-child(3) { width: 38%; }
+#ps-rates > .ps-paired thead tr:first-child th:last-child { width: 14%; }
+#ps-rates > .ps-paired thead tr:last-child th { width: auto; display: table-cell; }
+#ps-rates .ps-paired th[scope="colgroup"] { color: var(--ink); }
+#ps-rates .ps-paired :is(th[scope="colgroup"], thead tr:last-child th:nth-child(odd), tbody td:nth-child(2), tbody td:nth-child(4)) {
+  border-left: 1px solid var(--line);
+}
+@container (max-width: 555px) {
+  #ps-rates > .ps-paired thead tr:first-child th:first-child { width: 25%; }
+  #ps-rates > .ps-paired thead tr:first-child th:nth-child(2) { width: 33%; }
+  #ps-rates > .ps-paired thead tr:first-child th:nth-child(3) { width: 42%; }
+  #ps-rates > .ps-paired thead tr:last-child th { font-size: clamp(10px, 3cqw, 11.5px); }
 }
 @media screen and (max-height: 740px) and (min-width: 960px) {
   #ps-rates :is(td, th) { padding-block: 3px; }
@@ -288,17 +344,21 @@ body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { displa
 @media screen and (min-width: 960px) and (min-height: 697px) {
   .ps-copy { min-height: 21.5em; }
 }
-@media screen and (min-width: 1450px) and (min-height: 697px) {
-  .ps-copy { min-height: 18.5em; }
+@media screen and (min-width: 960px) and (max-width: 1320px), screen and (max-width: 364px) {
+  .ps-readout b small { display: block; line-height: 1.15; }
+  .ps-copy { font-size: 15px; gap: 8px; }
+  .ps-readout { font-size: 14px; padding-block: 5px; }
 }
 @media screen and (max-width: 959px) {
   #explore #diagram[data-posture] { display: flex; flex-direction: column; }
   #diagram[data-posture] .stagebox { flex: 1 1 auto; min-height: 0; }
-  #diagram[data-posture] #dia { height: min(32dvh, 60vw); }
+  #diagram[data-posture] { --ps-height: min(32dvh, 60vw); }
+  #diagram[data-posture="baseline"] { --ps-height: min(48dvh, 108vw); }
+  #diagram[data-posture] #dia { height: var(--ps-height); }
   #ps-tour { flex: none; border-left: 0; border-top: 1px solid var(--line); padding: 10px; }
   /* Keep the drawing visible when a narrow screen stacks the step, results and illustration. */
   #diagram[data-posture]:is(:fullscreen, .ps-expanded) { overflow: auto; }
-  #diagram[data-posture]:is(:fullscreen, .ps-expanded) .stagebox { flex: none; height: min(32dvh, 60vw); }
+  #diagram[data-posture]:is(:fullscreen, .ps-expanded) .stagebox { flex: none; height: var(--ps-height); }
   #explore:has(#diagram[data-posture]) { height: auto; }
 }
 @media screen and (max-width: 580px) {

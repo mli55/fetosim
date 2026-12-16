@@ -39,7 +39,7 @@ html = put(html, 'scope', art + '\n' + (HERE / 'scope.html').read_text().strip()
 html = put(html, 'css', '<style>\n' + (HERE / 'blocks.css').read_text() + '</style>', '</head>')
 html = put(html, 'section', (HERE / 'section.html').read_text().strip(), '\n    </div>\n    <aside class="panel" id="panel"')
 # The main layout calls postureScope when it draws the cross-section.
-html = put(html, 'posture', script('scope', 'scope'), '<script>\n"use strict";')
+html = put(html, 'posture', inline_data('posture_check') + '\n' + script('scope', 'scope'), '<script>\n"use strict";')
 html = put(html, 'script', script('blocks', 'traces'), '</body>')
 PAGE.write_text(html)
 print(PAGE, len(html) // 1024, 'KB')

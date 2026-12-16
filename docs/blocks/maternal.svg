@@ -55,6 +55,7 @@
       <path fill="#ffffff30" d="M348.9 178.7 C348.9 178.7 336.7 189.5 349.2 202 C349.2 202 349.7 182.1 368 171.8 C368 171.8 356.5 172 348.9 178.7 Z"/>
       <path fill="#ffffff30" d="M343.2 230.1 C343.2 230.1 352.2 246.4 377.4 239.5 C402.7 232.7 424.9 187.4 409.5 137.8 C409.5 137.8 421.1 212.6 382.2 231.8 C382.2 231.8 367.6 243.4 343.2 230.1 Z"/>
       </g>
+      <text class="kidney-name" transform="translate(149 410)">Kidney</text>
       <text class="svc-name" x="35" y="151" text-anchor="end">Superior <tspan x="35" dy="13">vena cava</tspan></text>
       <g class="vein-wide">
         <text class="ivc-state" x="42" y="382" text-anchor="end">IVC open</text>

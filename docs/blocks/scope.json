@@ -1,11 +1,13 @@
 {
   "sources": {
     "posture": ["maternal_posture_model_2026-12-15"],
+    "trial": ["Single-study fit · posture_check.py", "blocks/posture_check.py"],
     "oxygen": ["placental_o2_2026-12-15"],
     "svc": ["StatPearls · Superior vena cava", "https://www.ncbi.nlm.nih.gov/books/NBK545255/"],
+    "jongen": ["Jongen 2016 · Part A, Table 1b", "https://doi.org/10.1016/j.jbiomech.2016.01.036", "Jongen 2016"],
     "humphries": ["Humphries et al. (2019) · Table 3", "https://doi.org/10.1080/14767058.2018.1478958", "Humphries 2019"],
     "humphriesHR": ["Humphries 2020 · AOGS, Table 3", "https://doi.org/10.1111/aogs.13789", "Humphries 2020 · AOGS"],
-    "humphriesBaseline": ["Humphries 2020 · Clin Anat", "https://doi.org/10.1002/ca.23614"],
+    "humphriesBaseline": ["Humphries 2020 · Clinical Anatomy, Table 3", "https://doi.org/10.1002/ca.23614", "Humphries 2020"],
     "jeffreys": ["Jeffreys 2006", "https://doi.org/10.1111/j.1471-0528.2006.01056.x"],
     "couper": ["Couper 2021", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7613407/"],
     "gu": ["Gu 1985 · fetal sheep, abstract", "https://pubmed.ncbi.nlm.nih.gov/4078738/"],
@@ -20,13 +22,18 @@
     "sande": ["van de Sande 2026 · Table A9", "https://doi.org/10.1002/cnm.70206"],
     "kidney": ["Kidney artwork · adapted from Freepik 18157405"]
   },
+  "flowStudies": [
+    ["humphries", "2019 · Table 3", "We use both positions for steps 1–4. Phase-contrast MRI measures blood velocity across each vessel. Changes here compare group means in L/min."],
+    ["humphriesBaseline", "2020 · Clinical Anatomy, Table 3", "The comparison model uses 2020 left lateral flow shares. Its ovarian/lumbar estimate is (aortic bifurcation − IVC origin − azygos) ÷ cardiac output, or (1.57 − 0.97 − 0.31) ÷ 5.69 = 5.1%."],
+    ["humphriesHR", "2020 · AOGS, Table 3", "Heart rate monitoring in a separate cohort. Used for context only."]
+  ],
   "groups": [
     {
       "id": "checked",
       "label": "Built & checked",
-      "summary": "Two-site IVC compression, azygos bypass and reflexes. The azygos prediction agrees. Aortic flow falls too little.",
-      "title": "Which flows did the model predict?",
-      "intro": "In the posture model, the inferior vena cava (IVC) narrows at two sites when the mother lies on her back. More blood returns through the azygos vein. We set the baseline flow split using each vessel’s share of cardiac output in Humphries 2020. The absolute flows can differ. We fitted three changes from Humphries 2019, a separate cohort.",
+      "summary": "Two-site IVC compression, azygos bypass and reflexes. The earlier fit used data from two cohorts.",
+      "title": "Earlier fit across two cohorts",
+      "intro": "Steps 1–4 fit and check one study. This earlier experiment used left lateral flow shares from 2020 and fitted three percentage changes from 2019. It included cardiac output in the fit.",
       "blocks": {
         "mcirc": "IVC & reflexes",
         "uhv": "IVC & reflexes",
@@ -261,8 +268,8 @@
         },
         {
           "name": "How we calculated the heart rates",
-          "text": "Both heart rates come from the same posture model. We compared the left-lateral baseline with the final minute of a 30-minute run using slow adaptation (150 s, fraction 0.9). Steps 2–4 show one supine result. Step 5 refits the same model with higher arterial resistance. The ECG studies compare postures and cannot isolate the effect of each mechanism.",
-          "refs": [["posture", "posture_lpm · fit.json and explore.json inputs"]]
+          "text": "Both heart rates come from the same posture model. We compared the left-lateral baseline with the final minute of a 30-minute run using slow adaptation (150 s, fraction 0.9). Steps 2–4 show the same supine run. We fit only the two IVC flows in step 2. The ECG studies compare postures and cannot isolate the effect of each mechanism.",
+          "refs": ["trial"]
         },
         {
           "name": "Downstream checks in the optional fit",
@@ -311,32 +318,16 @@
     "planned": "Planned"
   },
   "metrics": {
-    "leftOutput": {
-      "name": "Cardiac output", "measured": "5.69", "model": "6.77", "use": "baseline",
-      "source": "humphriesBaseline", "method": "Phase-contrast MRI"
-    },
-    "leftRenal": {
-      "name": "IVC at renal veins", "measured": "2.89", "model": "3.41", "use": "baseline",
-      "source": "humphriesBaseline", "method": "Phase-contrast MRI"
-    },
-    "leftOrigin": {
-      "name": "IVC at origin", "measured": "0.97", "model": "1.14", "use": "baseline",
-      "source": "humphriesBaseline", "method": "Phase-contrast MRI"
-    },
-    "leftAzygos": {
-      "name": "Azygos vein", "measured": "0.31", "model": "0.36", "use": "baseline",
-      "source": "humphriesBaseline", "method": "Phase-contrast MRI"
-    },
     "renal": {
-      "name": "IVC at renal veins", "measured": "−44.4%", "model": "−44.4%", "use": "fit",
+      "name": "IVC flow above renal veins", "measured": "−44.4%", "model": "−44.4%", "use": "fit",
       "source": "humphries", "method": "Phase-contrast MRI"
     },
     "origin": {
-      "name": "IVC at origin", "measured": "−85.3%", "model": "−85.3%", "use": "fit",
+      "name": "IVC flow at origin", "measured": "−85.3%", "model": "−85.3%", "use": "fit",
       "source": "humphries", "method": "Phase-contrast MRI"
     },
     "azygos": {
-      "name": "Azygos vein", "measured": "+220%", "model": "+231%", "use": "validation",
+      "name": "Azygos vein flow", "measured": "+220%", "model": "+231%", "use": "validation",
       "outcome": "agrees", "source": "humphries", "method": "Phase-contrast MRI",
       "extra": {"model": "+182%"}
     },
@@ -345,14 +336,18 @@
       "source": "humphries", "method": "Phase-contrast MRI"
     },
     "aorta": {
-      "name": "Aortic bifurcation", "measured": "−32.3%", "model": "−15.1%", "use": "validation",
+      "name": "Aortic flow at bifurcation", "measured": "−32.3%", "model": "−15.1%", "use": "validation",
       "outcome": "misses", "source": "humphries", "method": "Phase-contrast MRI",
       "extra": {"model": "−32.3%", "use": "fit", "outcome": null}
     },
     "uterus": {
-      "name": "Uterine flow", "measured": "−23.7%", "model": "−8.4%", "use": "validation",
+      "name": "Uterine flow", "measuredName": "Uterine flow proxy", "measured": "−23.7%", "model": "−8.4%", "use": "validation",
       "outcome": "misses", "source": "couper", "method": "Iliac MRI proxy",
       "extra": {"model": "−22.1%", "outcome": "within 95% CI"}
+    },
+    "rightUterine": {
+      "name": "Right uterine branch flow", "measured": "−34%", "use": "external",
+      "source": "jeffreys", "method": "Doppler · 5 min"
     },
     "resistance": {
       "name": "Uterine resistance", "measured": "+56% est.", "model": "×1.47", "input": true, "use": "external",
@@ -364,7 +359,7 @@
       "extra": {"model": "−0.3%", "outcome": "within 95% CI"}
     },
     "saturation": {
-      "name": "Fetal O₂ saturation", "unit": "pts", "measured": -3.3, "model": -2.5, "use": "validation",
+      "name": "Fetal O₂ saturation", "measuredName": "Fetal O₂ estimate", "unit": "pts", "measured": -3.3, "model": -2.5, "use": "validation",
       "source": "couper", "method": "Placental MRI proxy",
       "extra": {"model": -8.1, "outcome": "outside 95% CI"}
     },
@@ -393,98 +388,88 @@
   "steps": [
     {
       "phase": "baseline",
-      "metrics": ["leftOutput", "leftRenal", "leftOrigin", "leftAzygos"],
+      "metrics": ["q_ivc", "q_orig", "q_az", "q_bif", "qco_m"],
       "rates": "lateral",
-      "title": "Venous return on the left side",
-      "description": "On the left side, most blood from the lower body returns through the inferior vena cava (IVC). A smaller stream takes the azygos vein.",
+      "trial": true,
+      "title": "Left lateral flow fit",
+      "description": "On the left side, most blood from the lower body returns through the inferior vena cava (IVC). A smaller stream takes the azygos vein to the superior vena cava, just above the heart.",
       "highlights": [
-        ["ivc", "checked", "Main route"],
-        ["azygos", "checked", "Bypass"]
+        ["ivc", "checked", "q_ivc"],
+        ["azygos", "checked", "q_az"]
       ],
-      "finding": "The azygos vein joins the superior vena cava, which drains into the right atrium. We used [humphriesBaseline] to set the share of cardiac output in each vessel."
+      "finding": "The original model represents rest without a specific posture. It has no separate outputs (/) for the IVC, azygos vein or aortic bifurcation.",
+      "detail": {
+        "tab": "How we fit",
+        "description": "We fit five new parameters to the five left lateral flows in the Literature column. The original model provides resting values only. A slash (/) marks a flow or parameter it did not include.",
+        "settings": {
+          "azygos": {"name": "Azygos", "flow": "q_az", "help": "The azygos vein carries blood around the IVC to the superior vena cava. Its starting share is azygos flow divided by maternal cardiac output.", "site": [2, 202], "at": [-12, 155], "centered": true},
+          "renal": {"name": "Upper IVC", "flow": "q_ivc", "help": "The upper IVC carries blood toward the heart after the renal veins join it. Its starting share is flow above the renal veins divided by maternal cardiac output.", "site": [60, 387], "at": [147, 366]},
+          "origin": {"name": "Lower IVC", "flow": "q_orig", "help": "The lower IVC starts where the iliac veins join. Its starting share is flow at this point divided by maternal cardiac output.", "site": [60, 447], "at": [147, 430]},
+          "other": {"name": "Ovarian/lumbar", "calculation": "{q_bif.left} − {q_orig.left} − {q_az.left} = {bypass} L/min", "help": "Calculated from aortic bifurcation flow minus IVC flow at the origin and azygos flow. We assign the remaining {bypass} L/min to a combined bypass around the lower IVC. Neither vein was measured separately.", "site": [13, 439], "at": [9, 357], "centered": true},
+          "X_RSYS": {"name": "Systemic arterial resistance multiplier", "help": "Jongen 2016 (Table 1b) fixes the base resistance at {baseR} mmHg·s/mL. We fit only the multiplier, starting at ×1.00. Before regional and reflex adjustments, {baseR} × {scale} ≈ {scaledR} mmHg·s/mL.", "site": [79, 365], "at": [147, 302]}
+        },
+        "note": "We fix resting maternal heart rate at {resting} bpm ([jongen], Table 1b)."
+      }
     },
     {
       "phase": "compression",
-      "metrics": ["renal", "origin"],
+      "metrics": ["q_ivc", "q_orig"],
       "rates": "base",
-      "title": "IVC compression on the back",
-      "description": "When the mother rolls onto her back, the inferior vena cava (IVC) narrows. Researchers measured the drop in flow at both sites using phase-contrast magnetic resonance imaging (MRI).",
-      "source": "humphries",
+      "trial": true,
+      "title": "Fit the two supine IVC flows",
+      "description": "On the back, the IVC narrows at two sites. Flow falls most at its origin, where veins from the legs join.",
       "highlights": [
-        ["renal", "checked", "MRI", "renal"],
-        ["origin", "checked", "MRI", "origin"]
+        ["renal", "checked", "q_ivc"],
+        ["origin", "checked", "q_orig"]
       ],
-      "fit": {
+      "finding": "Only these two supine measurements guide the fit. We keep the other three for comparison.",
+      "detail": {
+        "tab": "What changes",
+        "description": "We lock the five baseline settings. Only the two IVC resistance multipliers change to match the two supine IVC flows.",
         "parameters": {
-          "K2": ["K₂", "Upper IVC resistance", "×10.89"],
-          "K1": ["K₁", "Lower IVC resistance", "×3.76"],
-          "g_vl": ["gᵥₗ", "Baseline pressure drop", "1.90 mmHg"]
+          "X_K2": ["K₂", "Upper IVC resistance", "This factor multiplies resistance above the renal veins when the mother lies on her back. We fit it to the upper IVC flow."],
+          "X_K1": ["K₁", "Lower IVC resistance", "This factor multiplies resistance between the IVC origin and the renal veins when the mother lies on her back. We fit it to flow at the IVC origin."]
         },
-        "note": "K₂ and K₁ apply when supine. The pressure drop runs from lower to central veins in the left lateral position."
+        "note": "We assume a {gradient} mmHg pressure drop on the left side, split equally across the two segments. This assumption affects both multipliers."
       }
     },
     {
       "phase": "bypass",
-      "metrics": ["azygos"],
+      "metrics": ["q_az"],
       "rates": "base",
-      "title": "Azygos bypass",
-      "description": "As the IVC narrows, more blood returns through the azygos vein. It joins the superior vena cava just above the heart.",
+      "trial": true,
+      "title": "Check the azygos bypass",
+      "description": "As the IVC narrows, more blood takes the curved azygos vein. Both routes carry blood back to the heart.",
       "highlights": [
-        ["ivc", "checked", "Compressed"],
-        ["azygos", "checked", "Model", "azygos"]
+        ["ivc", "checked", "q_ivc"],
+        ["azygos", "checked", "q_az"]
       ],
-      "finding": "We left azygos flow out of the fit. The three fitted flows already limit how much blood can take this route."
+      "finding": "We keep the step 2 settings and check the predicted azygos flow against a measurement held out of the supine fit.",
+      "detail": {
+        "tab": "Azygos check",
+        "description": "Pressure rises below the narrowed IVC and sends more blood through the azygos vein. This extra flow only partly offsets the loss through the IVC.",
+        "predictions": ["q_az"],
+        "note": "Both start at {q_az.left} L/min. On the back, the model predicts {q_az.model} L/min, {q_az.gap} L/min too high."
+      }
     },
     {
       "phase": "supply",
-      "metrics": ["output", "aorta", "uterus"],
+      "metrics": ["qco_m", "q_bif"],
       "rates": "base",
-      "title": "Less flow to the uterus",
-      "description": "Less blood returns to the heart. Cardiac output falls and less blood reaches the uterus.",
+      "trial": true,
+      "title": "Check cardiac output and aortic flow",
+      "description": "Less blood returns to the heart, so it pumps less blood out. At the aortic bifurcation, blood flows away from the heart toward the pelvis and legs.",
       "highlights": [
-        ["heart", "checked", "MRI", "output"],
-        ["bifurcation", "checked", "Model", "aorta"],
-        ["uterus", "checked", "Model", "uterus"]
+        ["heart", "checked", "qco_m"],
+        ["bifurcation", "checked", "q_bif"]
       ],
-      "finding": "The model underestimates the drops in aortic and uterine flow. [couper] measured internal iliac flow as a proxy for uterine supply."
-    },
-    {
-      "phase": "resistance",
-      "metrics": ["aorta", "uterus", "resistance", "umbilical", "saturation"],
-      "rates": "extra",
-      "title": "Extra arterial resistance",
-      "description": "We now fit the aortic flow drop by increasing resistance in the legs and uterus. This brings uterine flow closer to the MRI estimate.",
-      "highlights": [
-        ["leg", "assumed", "Input", "resistance"],
-        ["uterineSupply", "assumed", "Input", "resistance"]
-      ],
-      "finding": "[jeffreys] found 34% less flow in one uterine artery branch after five minutes. This cannot verify the multiplier for both legs and uterus.",
-      "more": ["assumed", "Jeffreys data and fit limits"]
-    },
-    {
-      "phase": "oxygen",
-      "metrics": ["sleep"],
-      "rates": "base",
-      "title": "Sleep and oxygen",
-      "description": "[couper] proposed that sleep-disordered breathing could lower maternal blood oxygen. Fetal oxygen could then fall even if blood flow stays the same.",
-      "highlights": [
-        ["oxy", "planned", "Not modeled"],
-        ["exch", "checked", "Modeled"]
-      ],
-      "finding": "The model holds maternal arterial oxygen fixed. It reports mean heart rates over the final minute. The overnight study found no significant difference in either deceleration rate by position.",
-      "observations": {
-        "title": "Observed fetal decelerations per hour",
-        "source": "wilson",
-        "note": "Across 47 nights of CTG, researchers classified each hour by the predominant sleep position. Lateral includes both sides.",
-        "table": {
-          "heading": ["FHR drop from baseline", "Lateral (281 h)", "Supine (45 h)", "P value"],
-          "rows": [
-            ["Small · ≥10 bpm for ≥10 s", "2.0", "1.9", "0.92"],
-            ["Large · ≥20 bpm for ≥60 s", "0.10", "0.03", "0.14"]
-          ]
-        }
-      },
-      "more": ["planned", "Planned mechanism"]
+      "finding": "We keep the step 2 settings and check both supine predictions. The largest gap is at the bifurcation.",
+      "detail": {
+        "tab": "Flow check",
+        "description": "Cardiac output falls nearly as much as observed. Flow at the aortic split falls too little.",
+        "predictions": ["qco_m", "q_bif"],
+        "note": "At the split, both start at {q_bif.left} L/min. Supine, the model predicts {q_bif.model} versus {q_bif.study} L/min measured. That’s {q_bif.gap} L/min too high."
+      }
     }
   ],
   "labels": {
@@ -495,11 +480,11 @@
     },
     "azygos": {
       "name": "Azygos vein",
-      "at": [-29, 185],
-      "short": "Azygos vein"
+      "at": [-41, 185],
+      "short": "Azygos"
     },
     "renal": {
-      "name": "IVC at renal veins",
+      "name": "IVC above renal veins",
       "at": [34, 377], "left": true
     },
     "origin": {

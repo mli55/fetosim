@@ -12,9 +12,11 @@ afferent signal and vagal tones; Ursino afferent, efferent and effector signals)
 the dynamics are those of model/core.c.
 Saved per run: 1-s samples (every 50th step); for the pulsatile maternal signals of cm2, the mean, max and min over one
 heart period centred on each sample (beat mean, systolic, diastolic); and 2-s bin means of FHR and MHR (of the 0.1-s samples).
+Also reproduce the two-position comparison in posture_check.json (requires SciPy).
 Run from anywhere: python docs/blocks/run.py, then python docs/blocks/build.py"""
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -115,6 +117,7 @@ def main():
     res['cm2'] = x
 
     out = {k: d[k] for k in ('t', 'toco', 'tb', 'bins', 'peaks', 'p_ut')}; out.update(res)
+    subprocess.run([sys.executable, '-B', str(HERE / 'posture_check.py')], check=True)
     (HERE / 'traces.json').write_text(json.dumps(out, separators=(',', ':')))
     for m in ('cm0', 'cm1', 'cm2'):
         x = res[m]

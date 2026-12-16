@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Left lateral to supine · Humphries 2019 · fetosim</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--paper:#fff;--bg:#f3f5f8;--ink:#162837;--muted:#516274;--line:#d6dfe6;--plum:#79408c;--green:#00775d;--tint:#f6f1f8}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#161d27;--bg:#10151b;--ink:#e8eef6;--muted:#acbbcb;--line:#354353;--plum:#d6a6ed;--green:#61d6b3;--tint:#2a2133}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:24px 25px 48px}nav,header,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav,small,footer,details{font-size:14px;color:var(--muted)}a{color:var(--plum);text-underline-offset:3px}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.035em;margin:22px 0 0}p{margin:8px 0}
+article{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:22px 0 12px}
+header{padding:15px 20px}.switch{gap:0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+button{background:var(--paper);cursor:pointer;color:inherit;border:0;font:inherit;font-size:14px;padding:6px 12px}
+button+button{border-left:1px solid var(--line)}button[aria-pressed=true]{background:var(--tint);color:var(--plum);font-weight:600}
+:focus-visible{outline:2px solid var(--plum);outline-offset:-3px}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px 14px;border-top:1px solid var(--line)}
+th:first-child{text-align:left;padding-left:20px}td:last-child,th:last-child{padding-right:20px}
+th{font-weight:500}thead th{color:var(--muted);font-size:13px;font-weight:600;background:var(--bg)}
+thead th[colspan]{text-align:center;font-size:15px;color:var(--ink)}
+thead th[colspan],tbody td:nth-child(2),tbody td:nth-child(4),thead tr+tr th:nth-child(odd){border-left:1px solid var(--line)}
+tbody td:nth-child(3),tbody td:nth-child(5){color:var(--plum);font-weight:600}
+td:last-child{text-align:left;font-size:14px;color:var(--muted)}td.check{color:var(--green);font-weight:600}
+small{display:block;font-weight:400;font-size:12px}
+caption{caption-side:bottom;text-align:left;padding:12px 20px;font-size:13px;border-top:1px solid var(--line);color:var(--muted)}
+footer,details{margin:14px 0}summary{color:var(--plum);font-weight:600;cursor:pointer}strong{font-weight:650}
+@media(max-width:730px){
+main{padding:14px 10px}body{font-size:14px}header{padding:12px}nav{font-size:13px}
+th,td,thead th{font-size:12px;padding:9px 4px}th:first-child{padding-left:7px}td:last-child,th:last-child{padding-right:6px}
+thead th[colspan],td:last-child,caption{font-size:12px}thead th[rowspan]:last-child,tbody td:last-child{display:none}
+tbody td:nth-child(5)::after{content:attr(data-role);display:block;font-size:10px;color:var(--muted);font-weight:500}
+caption{padding:10px}button{font-size:13px}small{font-size:11px}
+}
+@media print{body{background:white}.switch,nav a:first-child{display:none}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="index.html?posture=fit">← How we fit</a><a href="https://doi.org/10.1080/14767058.2018.1478958">Humphries et al. (2019) · Table 3 ↗</a></nav>
+<h1>Left lateral → Supine</h1>
+<p>We fit five left lateral flows, then lock the baseline. For the supine position, we adjust only the two inferior vena cava (IVC) resistances to match the two IVC flows.</p>
+<article>
+<header><strong>One study, two positions</strong>
+<div class="switch" role="group" aria-label="Supine results">
+<button type="button" aria-pressed="true">Values</button><button type="button" aria-pressed="false">Change from left</button>
+</div>
+</header>
+<table aria-label="Humphries Table 3 and the simulation">
+<caption id="caption"></caption>
+<thead><tr><th scope="col" rowspan="2">Quantity</th><th colspan="2" scope="colgroup">Left lateral</th><th id="right" colspan="2" scope="colgroup">Supine</th><th scope="col" rowspan="2">Supine use</th></tr>
+<tr><th scope="col">Study</th><th scope="col">Model</th><th scope="col">Study</th><th scope="col">Model</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</article>
+<p id="finding"></p>
+<details><summary>Which parameters changed?</summary>
+<p id="fit"></p><p id="turn"></p>
+<p>The study did not measure venous pressure. The assumed pressure drop affects the fitted resistance multipliers. Other parameter choices can also match the baseline.</p>
+</details>
+<footer>Exploratory group comparison · 12 participants, with different numbers of readable scans at each site. The text reports eight readable supine IVC origins, while Table 3 lists nine. The model has no separate aortic flow output at the renal level. Stroke volume depends on cardiac output and heart rate.</footer>
+</main>
+<script type="application/json" id="results">{
+  "gradient": 1.5,
+  "reference": {
+    "X_K1": 1.0,
+    "X_K2": 1.0
+  },
+  "initial": {
+    "renal": 0.46994535519125685,
+    "origin": 0.209471766848816,
+    "azygos": 0.05646630236794171,
+    "other": 0.03825136612021858,
+    "X_RSYS": 1.0
+  },
+  "baseResistance": 0.67,
+  "before": {
+    "q_orig": null,
+    "q_ivc": null,
+    "q_az": null,
+    "q_bif": null,
+    "qco_m": 7.000724,
+    "sv_m": 87.509051,
+    "hr_m": 80.0,
+    "fhr": 135.742732
+  },
+  "weights": {
+    "renal": 0.43958121,
+    "origin": 0.16730925,
+    "azygos": 0.04865522,
+    "other": 0.03055212
+  },
+  "uterineChange": -0.059967,
+  "settings": {
+    "X_RSYS": 1.8077314,
+    "X_RIVC1": 0.0385996,
+    "X_RIVC2": 0.0146914,
+    "X_RAZ": 0.2654625,
+    "X_ROV": 0.2113787,
+    "X_FLOW_LOW": 0.1505105,
+    "X_FLOW_REN": 0.2725189,
+    "X_K1": 8.8570332,
+    "X_K2": 10.2919377
+  },
+  "map": [
+    101.16,
+    98.11
+  ],
+  "rows": [
+    {
+      "signal": "q_orig",
+      "name": "IVC flow at origin",
+      "unit": "L/min",
+      "study": [
+        1.15,
+        0.17
+      ],
+      "model": [
+        1.15,
+        0.17
+      ],
+      "used": [
+        true,
+        true
+      ]
+    },
+    {
+      "signal": "q_ivc",
+      "name": "IVC flow above renal veins",
+      "unit": "L/min",
+      "study": [
+        2.58,
+        1.48
+      ],
+      "model": [
+        2.58,
+        1.48
+      ],
+      "used": [
+        true,
+        true
+      ]
+    },
+    {
+      "signal": "qco_m",
+      "name": "Cardiac output",
+      "unit": "L/min",
+      "study": [
+        5.49,
+        4.7
+      ],
+      "model": [
+        5.49,
+        4.823842
+      ],
+      "used": [
+        true,
+        false
+      ]
+    },
+    {
+      "signal": "q_az",
+      "name": "Azygos vein flow",
+      "unit": "L/min",
+      "study": [
+        0.31,
+        0.8
+      ],
+      "model": [
+        0.31,
+        1.06192
+      ],
+      "used": [
+        true,
+        false
+      ]
+    },
+    {
+      "signal": "q_bif",
+      "name": "Aortic flow at bifurcation",
+      "unit": "L/min",
+      "study": [
+        1.67,
+        1.09
+      ],
+      "model": [
+        1.67,
+        1.506873
+      ],
+      "used": [
+        true,
+        false
+      ]
+    },
+    {
+      "signal": "sv_m",
+      "name": "Stroke volume",
+      "unit": "mL",
+      "study": [
+        80.0,
+        60.0
+      ],
+      "model": [
+        68.625,
+        58.94947
+      ],
+      "used": [
+        false,
+        false
+      ]
+    },
+    {
+      "signal": "aorta_renal",
+      "name": "Aortic flow above renal veins",
+      "unit": "L/min",
+      "study": [
+        3.67,
+        3.17
+      ],
+      "model": [
+        null,
+        null
+      ],
+      "used": [
+        false,
+        false
+      ]
+    }
+  ]
+}</script>
+<script>
+const el = id => document.getElementById(id);
+const data = JSON.parse(el('results').textContent);
+const settings = data.settings;
+const fmt = n => n.toFixed(2);
+const delta = values => values[1] - values[0];
+const signed = n => (n < 0 ? '−' : n > 0 ? '+' : '') + fmt(Math.abs(n));
+const buttons = document.querySelectorAll('button');
+function show(change) {
+  buttons.forEach((b,i) => b.setAttribute('aria-pressed',String(i === Number(change))));
+  el('right').textContent = change ? 'Supine − left' : 'Supine';
+  const body = el('rows');
+  body.replaceChildren();
+  for (const row of data.rows) {
+    const {name,unit,study,model,used} = row;
+    const role = model[1] === null ? 'Unavailable' : used[1] ? 'Fit' : used[0] ? 'Check' : 'Context';
+    const value = numbers => numbers[1] === null ? '—' : change ? signed(delta(numbers)) : fmt(numbers[1]);
+    const tr = body.insertRow();
+    tr.innerHTML = `<th scope="row">${name}<small>${unit}</small></th>
+      <td>${fmt(study[0])}</td><td>${model[0] === null ? '—' : fmt(model[0])}</td>
+      <td>${value(study)}</td><td data-role="${role}">${value(model)}</td>
+      <td class="${role==='Check'?'check':''}">${role}</td>`;
+  }
+  el('caption').textContent = change ? 'Changes subtract the left lateral group mean. The paper reports paired percentages separately.' :
+    'Only the first five rows set the baseline. Checks compare the supine outputs with measurements held out of the supine fit.';
+}
+buttons.forEach((b, i) => b.onclick = () => show(i === 1));
+const [origin,,co,az,ao] = data.rows;
+el('finding').textContent = `Cardiac output falls by ${fmt(-delta(co.model))} L/min in the model and ${fmt(-delta(co.study))} in the study. Azygos flow rises too much (+${fmt(delta(az.model))} vs +${fmt(delta(az.study))} L/min). The drop at the aortic bifurcation is too small (${signed(delta(ao.model))} vs ${signed(delta(ao.study))} L/min).`;
+el('fit').textContent = `Left lateral · We fit four flow shares and one resistance multiplier to five 2019 flows. We estimated ovarian/lumbar flow from the aortic bifurcation, IVC origin and azygos flows (${fmt(ao.study[0])} − ${fmt(origin.study[0])} − ${fmt(az.study[0])} = ${fmt(data.initial.other * co.study[0])} L/min). Its starting share was ${(100 * data.initial.other).toFixed(1)}% and its fitted weight was ${(100 * data.weights.other).toFixed(1)}%. We held base resistance at ${fmt(data.baseResistance)} mmHg·s/mL and fitted a multiplier of ×${fmt(settings.X_RSYS)}. We assumed a ${data.gradient} mmHg venous pressure drop split equally across the IVC segments. The simulated mean arterial pressure is ${fmt(data.map[0])} mmHg.`;
+el('turn').textContent = `Supine · Lower IVC resistance rises ×${fmt(settings.X_K1)} and upper IVC resistance ×${fmt(settings.X_K2)}. We compare the final minute of a 30-minute simulation. Both fits minimize squared relative errors in the group means.`;
+show(false);
+</script>
+</body>
+</html>
