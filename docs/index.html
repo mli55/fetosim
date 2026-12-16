@@ -591,6 +591,8 @@ body.fig .stagebox, #diagram:is(:fullscreen, .ps-expanded) .stagebox { min-heigh
 body.fig #dia, #diagram:is(:fullscreen, .ps-expanded) #dia { height: 100%; }
 body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { display: none !important; }
 
+.mhr-link { display: inline-flex; align-items: center; gap: 7px; color: var(--maternal); font-weight: 600; text-decoration: none; line-height: 1.25; }
+.mhr-link:hover { border-color: var(--maternal); }
 #ps-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 600; }
 #ps-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: var(--accent); }
 #ps-toggle svg { width: 14px; height: 14px; fill: currentColor; }
@@ -1029,6 +1031,7 @@ body.fig .bkflowbox { display: none !important; }
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2 Q3 1 4 1.6 L14 7.4 Q15 8 14 8.6 L4 14.4 Q3 15 3 14Z"/></svg>
       Posture change
     </button>
+    <a class="btn mhr-link" href="mhr.html"><svg viewBox="0 0 22 18" width="20" height="17" aria-hidden="true"><path d="M1 9h5l3-7 4 14 3-7h5" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>MHR during contractions</a>
   </div>
   <div class="diagram" id="diagram" data-model>
     <button class="btn" type="button" id="motion" aria-label="Pause animation" aria-controls="dia">
@@ -1895,6 +1898,7 @@ const postureScope = (function () {
         <svg class="ps-plot-mhr" role="slider" tabindex="0" aria-label="Inspect maternal heart rate by time" aria-valuemin="0"></svg>
         <div class="ps-chart-values"></div>
         <p>Turn at 10–20 s · No contractions · End avg = final 60 s</p>
+        <p><a href="mhr.html">Compare MHR during contractions →</a></p>
       </div>
     </div>`;
   }

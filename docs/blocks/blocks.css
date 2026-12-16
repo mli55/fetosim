@@ -65,6 +65,8 @@ body.fig .stagebox, #diagram:is(:fullscreen, .ps-expanded) .stagebox { min-heigh
 body.fig #dia, #diagram:is(:fullscreen, .ps-expanded) #dia { height: 100%; }
 body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { display: none !important; }
 
+.mhr-link { display: inline-flex; align-items: center; gap: 7px; color: var(--maternal); font-weight: 600; text-decoration: none; line-height: 1.25; }
+.mhr-link:hover { border-color: var(--maternal); }
 #ps-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 600; }
 #ps-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: var(--accent); }
 #ps-toggle svg { width: 14px; height: 14px; fill: currentColor; }

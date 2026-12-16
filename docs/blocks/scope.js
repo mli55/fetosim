@@ -169,6 +169,7 @@ const postureScope = (function () {
         <svg class="ps-plot-mhr" role="slider" tabindex="0" aria-label="Inspect maternal heart rate by time" aria-valuemin="0"></svg>
         <div class="ps-chart-values"></div>
         <p>Turn at 10–20 s · No contractions · End avg = final 60 s</p>
+        <p><a href="mhr.html">Compare MHR during contractions →</a></p>
       </div>
     </div>`;
   }
