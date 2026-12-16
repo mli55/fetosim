@@ -317,11 +317,37 @@ function charts(m, D) {
 
 /* ---------- glossary tooltips: [full name, meaning] ---------- */
 const G = {
+  qin_m: ['Maternal venous return (mL/s)', 'Flow into the maternal heart, including the change in heart volume.'],
+  p_cv: ['Central venous pressure (mmHg)', 'Controls filling of the maternal heart.'],
+  p_vr: ['Venous pressure at renal level (mmHg)'],
+  p_vl: ['Lower-body venous pressure (mmHg)'],
+  qtu_v: ['Upper-body venous outflow (mL/s)'],
+  qtn_v: ['Renal-level venous outflow (mL/s)'],
+  qtl_v: ['Leg and pelvic venous outflow (mL/s)'],
+  hr_m: ['Maternal heart rate (bpm)', 'Set by the arterial baroreflex around the resting rate.'],
+  map_m: ['Mean maternal arterial pressure (mmHg)'],
+  qco_m: ['Maternal cardiac output (mL/s)'],
+  q_low: ['Arterial inflow to the legs and pelvis (mL/s)'],
+  q_upper: ['Arterial inflow to the upper body (mL/s)'],
+  q_ren: ['Arterial inflow to the renal-level tissue (mL/s)'],
+  q_ut: ['Uterine arterial inflow (mL/s)'],
+  p_rad: ['Radial arterial pressure (mmHg)'],
+  q_bif: ['Flow at the aortic bifurcation (mL/s)', 'Leg and pelvic inflow plus uterine inflow.'],
+  q_az: ['Azygos flow (mL/s)', 'Bypasses both segments of the inferior vena cava.'],
+  q_orig: ['Flow at the origin of the inferior vena cava (mL/s)'],
+  q_ivc: ['Flow above the renal veins (mL/s)'],
+  q_ov: ['Combined ovarian and lumbar flow (mL/s)'],
+  q_mv: ['Venous outflow from the uterine muscle (mL/s)'],
+  q_ivs: ['Spiral artery flow into the intervillous space (mL/s)'],
+  po2_ivs: ['Maternal oxygen pressure in the intervillous space (mmHg)'],
+  po2_uv: ['Fetal oxygen pressure in the placental villi (mmHg)'],
+  po2_a: ['Fetal arterial oxygen pressure (mmHg)'],
+  qd_plac: ['Oxygen transfer across the placenta (mL O₂/s)'],
   toco_4hz: ['Raw TOCO, 4 Hz', 'Tocodynamometer reading of uterine activity from the CTG belt, arbitrary units, 4 samples per second.'],
   bins: ['TOCO in 2-s bins', 'Mean of each 8 consecutive TOCO samples.'],
-  p_ut: ['Uterine pressure (mmHg)', 'Pressure inside the uterus. 15 mmHg at rest, rising with each contraction. The model\'s only driving input.'],
+  p_ut: ['Uterine pressure (mmHg)', 'Pressure inside the uterus. 15 mmHg at rest, rising with each contraction.'],
   FHR: ['Fetal heart rate (bpm)', 'Beats per minute, 60 / T.'],
-  MHR: ['Maternal heart rate (bpm)', 'Beats per minute, 60 / T_m.'],
+  MHR: ['Maternal heart rate (bpm)'],
   q_uta: ['Spiral-artery flow into the IVS (ml/s)', 'Maternal blood entering the intervillous space, the pool that bathes the placenta. Drops during a contraction.'],
   q_utv: ['Uterine vein flow (ml/s)', 'Maternal blood leaving the intervillous space, back into the maternal veins.'],
   'q_ut,art': ['Uterine artery flow (ml/s)', 'Flow into the uterine artery from the systemic arteries: the IVS inflow plus the anastomotic bypass, both sides.'],
@@ -379,7 +405,7 @@ const G = {
   SpO2_f: ['Fetal arterial saturation (%)', 'What a pulse oximeter would read.'], SpO2_m: ['Maternal arterial saturation (%)', ''],
   StO2_f_tis: ['Fetal body-tissue saturation (%)', '25 % arterial, 75 % body-tissue pool.'], StO2_f_cer: ['Fetal brain saturation (%)', '25 % arterial, 75 % brain pool.'],
   StO2_m: ['Maternal tissue saturation (%)', ''], M_i: ['O2 amount per compartment (ml O2)', ''],
-  r_c: ['Chemoreceptor output (−1 to 1)', 'Rises when fetal pO2 falls below its set point.'], r_b: ['Baroreceptor output (−1 to 1)', ''],
+  r_c: ['Chemoreceptor output (−0.001 to 1)', 'Rises when fetal pO2 falls below its set point.'], r_b: ['Baroreceptor output (−1 to 1)', ''],
   e_v: ['Vagal (parasympathetic) signal', ''], e_s: ['Sympathetic signal', ''],
   delay: ['Delay buffer', 'Recent history of the signal, so the block can use its value from D seconds ago.'],
   all: ['Every block state', 'The run starts all of them from the steady state at rest.'],
@@ -390,6 +416,35 @@ const G = {
   'R_utv law': ['Uterine vein collapse law', 'R = R0 / f² with f an S-curve of transmural pressure: the vein collapses as the uterus squeezes it.'],
   'IVS law': ['Intervillous space pressure–volume curve', ''],
 };
+// Use the posture solver's exported symbols wherever the trace has one.
+Object.assign(G, {
+  ptm_a: G.p_a, z_tv: G.z_Tv, z_ts: G.z_Ts, fhr: G.FHR, S_WUM: G.w_um, S_GAIN: G.g,
+  sv_m: ['Maternal stroke volume (mL/beat)'],
+  q_ma: ['Arterial inflow to the uterine muscle (mL/s)'],
+  p_ivs: ['Intervillous pressure (mmHg)'], v_ivs: ['Intervillous blood volume (mL)'],
+  q_uma: ['Umbilical artery flow (mL/s)'], q_umv: ['Umbilical vein flow (mL/s)'],
+  q_cera: ['Cerebral arterial flow (mL/s)'], F_RCERA: ['Reference cerebral arterial resistance'],
+  O_DPLAC: ['Placental oxygen diffusion capacity', 'Calculated using the resting oxygen target in Jongen B §2.2.2.'],
+  X_BR_GHR: ['Maternal heart rate gain (bpm/mmHg)', 'Assumed response to the arterial pressure error.'],
+  X_RSYS: ['Systemic arterial resistance multiplier', 'One value shared across all three tissue beds.'],
+  M_RTISA: ['Base tissue arterial resistance', 'Shared across the three beds before scaling.'],
+  M_RTISV: ['Base tissue venous resistance'], M_CTIS: ['Total maternal tissue compliance'],
+  X_TISSCALE: ['Resistance adjustment for the uterine muscle branch'],
+  X_FLOW_LOW: ['Legs and pelvis', 'Fraction of baseline non-uterine tissue flow. We subtract uterine flow from aortic bifurcation flow.'],
+  X_FLOW_REN: ['Tissue draining at renal level', 'Fraction of baseline non-uterine tissue flow. Upper IVC flow minus lower IVC and ovarian/lumbar flow.'],
+  '1 − X_FLOW_LOW − X_FLOW_REN': ['Upper body', 'Remaining fraction of non-uterine tissue flow after the other two groups.'],
+  X_FVEN_LOW: ['Lower-body fraction of total venous volume and compliance'],
+  X_FVEN_REN: ['Renal-level fraction of total venous volume and compliance'],
+  X_RIVC1: ['Lower IVC resistance', 'Calculated from the lateral flow weight and half the assumed venous pressure drop.'],
+  X_RIVC2: ['Upper IVC resistance', 'Calculated from the lateral flow weight and half the assumed venous pressure drop.'],
+  X_K1: ['Lower IVC resistance multiplier', 'Only applied when supine. We estimated it from IVC flow at the origin.'],
+  X_K2: ['Upper IVC resistance multiplier', 'Only applied when supine. We estimated it from IVC flow above the renal veins.'],
+  X_RAZ: ['Azygos resistance', 'Derived from the assumed venous pressure drop and the azygos flow weight.'],
+  X_ROV: ['Combined ovarian and lumbar resistance', 'Derived from the residual flow weight and half the assumed venous pressure drop.'],
+  X_CAD_TAU: ['Adaptation time (s)', 'One of 17 settings consistent with the same tests.'],
+  X_CAD_FRAC: ['Fraction of the slow oxygen change applied to the reference'],
+  X_CAD_Y0: ['Resting fetal arterial oxygen pressure (mmHg)'], YAD: ['Slowly filtered fetal arterial oxygen pressure (mmHg)']
+});
 const look = k => G[k] || G[k.split(' ')[0]] || G[k.replace(/[,(]$/, '')] || G[k.split(' ')[0].replace(/[,(]$/, '')];
 
 /* ---------- rendering ---------- */
@@ -410,24 +465,38 @@ function eqBlock(text, outs) {
   pre.append(text.slice(last));
   return pre;
 }
+function citation(text, key) {
+  const url = key && postureScope.sourceUrl(key);
+  const tag = mk(url ? 'a' : 'span', 'src', text);
+  if (url) {
+    tag.href = url;
+    tag.target = '_blank';
+    tag.rel = 'noopener';
+  }
+  return tag;
+}
 function card(b) {
   const el = mk('article', 'bkcard'); el.tabIndex = 0; el.dataset.k = b.k;
   const h = mk('h3'); h.append(mk('span', 'n', b.n), document.createTextNode(b.name)); el.append(h);
-  const sig = mk('div', 'sig'); sig.append(mk('span', 'fnm', b.fn), '(');
-  b.in.forEach(([v, , fb], i) => { if (i) sig.append(', '); sig.append(chip('in' + (fb ? ' fb' : ''), v, v)); });
-  sig.append(') → ');
-  b.out.forEach((v, i) => { if (i) sig.append(', '); sig.append(chip('out', v, v)); });
-  el.append(sig);
+  if (b.fn) {
+    const sig = mk('div', 'sig'); sig.append(mk('span', 'fnm', b.fn), '(');
+    b.in.forEach(([v, , fb], i) => { if (i) sig.append(', '); sig.append(chip('in' + (fb ? ' fb' : ''), v, v)); });
+    sig.append(') → ');
+    b.out.forEach((v, i) => { if (i) sig.append(', '); sig.append(chip('out', v, v)); });
+    el.append(sig);
+  }
   el.append(row('inputs', b.in.map(([v, from, fb]) => chip('in' + (fb ? ' fb' : ''), `${v} ← ${from}`, v,
     fb ? `from block ${from}, read from the state at the start of the step` : `from ${/^\d/.test(from) ? 'block ' : ''}${from}`))));
   el.append(row('outputs', b.out.map(v => chip('out', v, v))));
   if (b.par.length) el.append(row('constants', b.par.map(([s, val, src]) => {
-    const lab = [document.createTextNode(val ? `${s} = ${val} ` : `${s} `), mk('span', 'src', `(${src})`)];
-    return chip('par', lab, s, `source: ${src}`);
+    const lab = [document.createTextNode(val ? `${s} = ${val} ` : `${s} `), citation(`(${src})`, lateral?.references[src])];
+    return chip('par', lab, s, lateral ? '' : `source: ${src}`);
   })));
   if (b.st.length) el.append(row('state', b.st.map(v => chip('st', v, v))));
   el.append(eqBlock(b.eq, b.out.map(base)));
-  el.append(row('code', [mk('span', 'bknote', b.file)]));
+  const code = [mk('span', 'bknote', b.file)];
+  if (b.origin) code.push(citation(...b.origin));
+  el.append(row('code', code));
   return el;
 }
 const tip = mk('div', 'bk-tip'); tip.hidden = true; document.body.append(tip);
@@ -449,7 +518,7 @@ function tipOn(target, keys, extra) {
   target.addEventListener('pointerleave', () => { tip.hidden = true; });
 }
 
-const R = 34, TP = 42, tmax = 20, NS = 'http://www.w3.org/2000/svg';
+const tmax = 20, NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
 function niceTicks(lo, hi, n = 5) {
   const raw = (hi - lo || 1) / n, mag = 10 ** Math.floor(Math.log10(raw));
@@ -457,23 +526,36 @@ function niceTicks(lo, hi, n = 5) {
   const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
   return out;
 }
-let D = null, CH = null, model = -1;
-function draw(k, box) {
-  const b = CH[k] || CH.out, W = box.W || 1000, H = box.H || 220, L = box.L || 56, sw = box.sw || 1.8, BT = box.BT || 30;
-  box.note.textContent = b.note || '';
-  const ro = box.ro; ro.textContent = '';
-  const leg = box.leg; leg.innerHTML = '';
-  b.s.forEach(([, , lab], i) => { const g = look(lab), long = g && g[0].replace(/\s*\([^)]*\)$/, '');
+let D = null, CH = null, model = -1, lateral = null;
+// Keep labels and strokes at CSS pixel size as the signal column changes shape.
+const chartSizer = new ResizeObserver(entries => {
+  for (const {target, contentRect: {width, height}} of entries) {
+    if (target.isConnected && width && height) draw(target, width, height);
+  }
+});
+function setupChart(k, box) {
+  const b = CH[k] || CH.out;
+  box.querySelector('.bknote').textContent = b.note || '';
+  chartSizer.observe(box.querySelector('.bk-mchart'));
+  const leg = box.querySelector('.bk-plegend');
+  b.s.forEach(([, , lab], i) => { const g = !lateral && look(lab), long = g && g[0].replace(/\s*\([^)]*\)$/, '');
     const s = mk('span', ['', 'd', 'dt'][i], long ? `${long} · ${lab}` : lab); s.style.setProperty('--c', `var(--bk-s${i + 1})`); leg.append(s); });
+}
+function draw(chart, W, H) {
+  const b = CH[chart.closest('.bkcard').dataset.k] || CH.out;
+  const ro = chart.parentElement.querySelector('.bk-readout');
+  ro.textContent = '';
+  const L = 58, R = 14, TP = 22, BT = 24, sw = 2;
   let lo = Infinity, hi = -Infinity;
   b.s.forEach(([key]) => D[key].forEach(v => { if (v < lo) lo = v; if (v > hi) hi = v; }));
   const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
   const X = mm => L + (mm / tmax) * (W - L - R), Y = v => TP + (1 - (v - lo) / (hi - lo)) * (H - TP - BT);
-  const chart = box.chart; chart.innerHTML = '';
+  chart.replaceChildren();
   const svg = sv('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${b.title} over 20 minutes`}, chart);
-  niceTicks(lo, hi).forEach(v => { sv('line', {class: 'gl', x1: L, x2: W - R, y1: Y(v), y2: Y(v)}, svg);
+  niceTicks(lo, hi, 4).forEach(v => { sv('line', {class: 'gl', x1: L, x2: W - R, y1: Y(v), y2: Y(v)}, svg);
     sv('text', {class: 'ax', x: L - 6, y: Y(v) + 4, 'text-anchor': 'end'}, svg).textContent = v; });
-  for (let mm = 0; mm <= tmax; mm += 2.5) sv('text', {class: 'ax', x: X(mm), y: H - BT / 3, 'text-anchor': 'middle'}, svg).textContent = mm;
+  const tick = W < 430 ? 5 : 2.5;
+  for (let mm = 0; mm <= tmax; mm += tick) sv('text', {class: 'ax', x: X(mm), y: H - BT / 3, 'text-anchor': 'middle'}, svg).textContent = mm;
   sv('text', {class: 'ax', x: L - 32, y: H - BT / 3, 'text-anchor': 'end'}, svg).textContent = 'min';
   if (b.unit) sv('text', {class: 'ax', x: 4, y: 3, 'dominant-baseline': 'hanging'}, svg).textContent = b.unit;
   D.peaks.forEach(mm => sv('line', {class: 'pk', x1: X(mm), x2: X(mm), y1: TP, y2: H - BT}, svg));
@@ -489,13 +571,13 @@ function draw(k, box) {
     xh.setAttribute('x1', X(mm)); xh.setAttribute('x2', X(mm));
     const vals = b.s.map(([key, ts]) => { let j = 0, best = Infinity;
       ts.forEach((tt, i) => { const d = Math.abs(tt - s); if (d < best) { best = d; j = i; } }); return D[key][j]; });
-    ro.textContent = `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}  ` +
-      vals.map((v, i) => `${b.s[i][2].split(' ')[0]} ${v}`).join('   ') + (b.unit ? `  ${b.unit}` : '');
+    ro.textContent = `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}  ` +
+      vals.map((v, i) => `${b.s[i][0]} ${v}`).join('   ') + (b.unit ? `  ${b.unit}` : '');
   });
   svg.addEventListener('pointerleave', () => { xh.setAttribute('x1', -10); xh.setAttribute('x2', -10); ro.textContent = ''; });
 }
 /* blocks grouped by the numbered parts of the cross-section; labels are the part number (+ a, b, … when a part has several) */
-const PARTS = m => [
+const PARTS = m => lateral ? lateral.parts : [
   ['mother', 1, MOTHER[m]],
   ['uterus', 2, pipe(m).slice(0, 2)],
   ['spiral', 3, [m === 2 ? PLACENTA_CK : PLACENTA_J('p_a,m', 'p_v,m', m === 0 ? 'M1' : 'M2')]],
@@ -510,28 +592,114 @@ const relab = b => Object.assign({}, b, {n: LAB[b.k], in: b.in.map(([v, f, fb]) 
 function GROUP_OF_BLOCK(k) { const p = PARTS(model).find(p => p[2].some(b => b.k === k)); return p ? p[0] : null; }
 const sel = () => (typeof current !== 'undefined' ? current : null);
 const flowNodes = () => [...root.querySelectorAll('.bkflow .nd')];
-const lit = k => flowNodes().forEach(n => n.classList.toggle('on', n.dataset.k === k));
+let overBlock = null;
+function inspectEdges(k) {
+  if (!lateral) return;
+  // Shared prefixes light up with their branches without marking sibling blocks.
+  for (const stem of root.querySelectorAll('[data-stem]'))
+    stem.classList.toggle('near', stem.dataset.stem.split(' ').includes(k));
+  const neighbours = new Set();
+  root.querySelectorAll('[data-ends]').forEach(edge => {
+    const ends = edge.dataset.ends.split(' ');
+    const near = ends.includes(k);
+    edge.classList.toggle('near', near);
+    if (near) {
+      // Co-inputs share the last arrow but do not drive each other.
+      const target = ends.pop();
+      if (target === k) ends.forEach(source => neighbours.add(source));
+      else neighbours.add(target);
+    }
+  });
+  for (const n of flowNodes()) n.classList.toggle('neighbour', neighbours.has(n.dataset.k) && n.dataset.k !== k);
+}
+function lit(k) {
+  overBlock = k;
+  flowNodes().forEach(n => n.classList.toggle('on', n.dataset.k === k));
+  inspectEdges(k || root.querySelector('.nd.bkpart')?.dataset.k);
+}
+
+// Hover or focus to preview a layer. Click (or tap) to keep it while inspecting signals.
+function bindHighlights(groups) {
+  const buttons = [...root.querySelectorAll('.bk-highlights button')];
+  const nodes = flowNodes();
+  let pinned = '';
+  function show(id) {
+    const group = groups[id];
+    if (group) root.dataset.highlight = id;
+    else delete root.dataset.highlight;
+    for (const btn of buttons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.highlight === pinned));
+      btn.classList.toggle('preview', btn.dataset.highlight === id);
+    }
+    // The diagram always describes the same run. Only emphasis changes.
+    for (const node of nodes) node.classList.toggle('bk-match', !!group?.has(node.dataset.k));
+  }
+  for (const btn of buttons) {
+    const id = btn.dataset.highlight;
+    btn.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') show(id); });
+    btn.addEventListener('pointerleave', () => show(pinned));
+    btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) show(id); });
+    btn.addEventListener('blur', () => show(pinned));
+    btn.addEventListener('click', () => {
+      pinned = pinned === id ? '' : id;
+      show(pinned);
+    });
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !root.dataset.highlight || !root.closest('#steps').matches(':hover, :focus-within') || document.querySelector('dialog[open]')) return;
+    pinned = '';
+    show('');
+    e.stopPropagation();
+  }, true);
+}
 
 /* the flow diagram */
 function render(m) {
   if (m === model) return; model = m;
-  D = Object.assign({}, DATA, DATA['cm' + m]); CH = charts(m, D);
+  allCards = null;
+  D = Object.assign({}, DATA, DATA['cm' + m]);
+  lateral = m === 3 ? lateralModel(D, pipe(2).slice(0, 2)) : null;
+  CH = lateral ? lateral.charts : charts(m, D);
+  root.classList.toggle('bk-current', !!lateral);
   LAB = {}; OLD = {};
-  PARTS(m).forEach(([, n, bs]) => bs.forEach((b, i) => { const l = bs.length > 1 ? n + 'abcdefgh'[i] : String(n); OLD[b.n] = l; LAB[b.k] = l; }));
+  PARTS(m).forEach(([, n, bs]) => bs.forEach((b, i) => { const l = bs.length > 1 ? n + String.fromCharCode(97 + i) : String(n); OLD[b.n] = l; LAB[b.k] = l; }));
   OLD.f3 = LAB.out = 'out';
-  for (const k in CH) if (LAB[k]) CH[k].title = CH[k].title.replace(/^[^·]*·/, LAB[k] + ' ·');
-  $b('#bk-flow').innerHTML = diagram(m);
-  root.querySelectorAll('.bkflow .nd .nt').forEach(t => { const k = t.closest('.nd').dataset.k; if (LAB[k]) t.textContent = t.textContent.replace(/^[^·]*·/, LAB[k] + ' ·'); });
+  if (lateral) {
+    for (const [, , bs] of lateral.parts) for (const b of bs) CH[b.k].title = LAB[b.k] + ' · ' + b.name;
+    const views = lateral.svg(LAB);
+    $b('.bk-input').innerHTML = views.input;
+    $b('#bk-flow').innerHTML = views.model;
+    $b('.bk-outputs').innerHTML = views.outputs;
+    // Change whitespace with the available width, keeping screen text at its CSS size.
+    const flow = $b('#bk-flow .lateral');
+    new ResizeObserver(([{contentRect}]) => {
+      if (contentRect.width) root.style.setProperty('--text-scale', flow.viewBox.baseVal.width / contentRect.width);
+    }).observe(flow);
+    bindHighlights(lateral.highlights);
+  } else {
+    for (const k in CH) if (LAB[k]) CH[k].title = CH[k].title.replace(/^[^·]*·/, LAB[k] + ' ·');
+    $b('#bk-flow').innerHTML = diagram(m);
+    root.querySelectorAll('.bkflow .nd .nt').forEach(t => { const k = t.closest('.nd').dataset.k; if (LAB[k]) t.textContent = t.textContent.replace(/^[^·]*·/, LAB[k] + ' ·'); });
+  }
   root.querySelectorAll('.bkflow .nf').forEach(t => { t.textContent = t.textContent.replace(/^from (f\d)$/, (_, f) => 'from ' + OLD[f]); });
-  root.querySelectorAll('.bkflow .wl, .bkflow .fbl').forEach(t => tipOn(t, () => t.textContent.split(/,?\s+/).filter(Boolean)));
+  root.querySelectorAll('.bkflow .wl, .bkflow .fbl, .bkflow .wire-label').forEach(t => tipOn(t, () => t.textContent.split(/,?\s+/).filter(Boolean)));
   flowNodes().forEach(n => {
-    postureScope.annotate(n);
+    if (!lateral) postureScope.annotate(n);
+    n.setAttribute('aria-controls', 'panel');
     n.setAttribute('role', 'button');
     const k = n.dataset.k, g = GROUP_OF_BLOCK(k);
+    if (lateral?.omega[k]) {
+      const title = document.createElementNS(NS, 'title');
+      title.textContent = 'Potential Omega input · ' + lateral.omega[k];
+      n.setAttribute('aria-description', title.textContent);
+      n.prepend(title);
+    }
     const open = keyboard => {
+      const previous = pnl.scrollTop;
       select(g, false);
-      panelBlocks();  // Build the selected cards before scrolling, ahead of the observer.
-      focusCard(k, keyboard);
+      panelBlocks();
+      markPart(g, k);
+      focusCard(k, keyboard, previous);
     };
     n.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(true); }
@@ -543,27 +711,48 @@ function render(m) {
   const pb = document.querySelector('#panel .bk-pblocks'); if (pb) pb.remove();
   panelBlocks(); markPart(sel());
 }
-function markPart(g) {                         // outline the selected part's blocks in the flow diagram
-  const ks = g ? (PARTS(model).find(p => p[0] === g) || [, , []])[2].map(b => b.k) : ['out'];
-  flowNodes().forEach(n => n.classList.toggle('bkpart', ks.includes(n.dataset.k)));
+let selectedBlock;
+function markPart(g, selected) {
+  const ks = PARTS(model).find(p => p[0] === g)?.[2].map(b => b.k) || [];
+  selectedBlock = selected || ks[0] || (lateral ? 'toco' : 'out');
+  inspectEdges(overBlock || selectedBlock);
+  flowNodes().forEach(n => {
+    const on = n.dataset.k === selectedBlock;
+    n.classList.toggle('bkpart', on);
+    n.setAttribute('aria-pressed', String(on));
+  });
 }
 
-/* the explorer's panel: the selected part's blocks, each with its signal on top (FHR and MHR out when nothing is selected) */
+/* The signal panel follows the selected block. Start with the synthetic TOCO input. */
 const cardOf = k => document.querySelector(`#panel .bk-pblocks .bkcard[data-k="${k}"]`);
-function focusCard(k, keyboard) {
+let allCards = null;
+function focusCard(k, keyboard, previous) {
   const c = cardOf(k); if (!c) return;
   if (keyboard) c.focus({preventScroll: true});
-  c.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest'}); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 900);
+  const panel = c.closest('#panel');
+  // select() updates the anatomy and replaces the panel contents. Restore the
+  // previous position so the same long list can scroll in either direction.
+  if (lateral) panel.scrollTop = previous;
+  const top = panel.scrollTop + c.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
+  panel.scrollTo({top, behavior: reduceMotion ? 'instant' : 'smooth'});
+  panel.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest'});
 }
 function blockCard(b) {
-  const el = card(relab(b)), box = mk('div', 'bk-cchart');
-  box.innerHTML = '<div class="bk-plegend"></div><div class="bk-mchart"></div><span class="bk-readout"></span><p class="bknote"></p>';
+  const el = card(relab(b)), box = mk('div', 'bk-cchart'), detail = mk('div', 'bk-info');
   const title = el.querySelector('h3');
-  title.after(box);
-  title.insertAdjacentHTML('afterend', postureScope.cardLinks(b.k));
-  draw(b.k, {note: box.querySelector('.bknote'), ro: box.querySelector('.bk-readout'), leg: box.querySelector('.bk-plegend'),
-    chart: box.querySelector('.bk-mchart'), W: 1000, H: 360, L: 120, sw: 4, BT: 56});
-  el.classList.toggle('bkkey', KEYS[model].includes(b.k));
+  detail.append(...Array.from(el.children).slice(1));
+  if (b.description) detail.prepend(mk('p', 'bk-desc', b.description));
+  if (lateral?.omega[b.k]) detail.prepend(mk('p', 'bk-potential omega-site', 'Potential Omega input · ' + lateral.omega[b.k]));
+  detail.insertAdjacentHTML('beforeend', postureScope.cardLinks(b.k));
+  box.append(title, mk('div', 'bk-plegend'), mk('div', 'bk-mchart'), mk('span', 'bk-readout'), mk('p', 'bknote'));
+  if (lateral) {
+    el.classList.add('lateral-card');
+    if (lateral.io[b.k]) el.classList.add('io-site');
+    else if (lateral.omega[b.k]) el.classList.add('omega-site');
+  }
+  el.append(box, detail);
+  setupChart(b.k, box);
+  el.classList.toggle('bkkey', !!KEYS[model]?.includes(b.k));
   el.addEventListener('pointerenter', () => lit(b.k)); el.addEventListener('pointerleave', () => lit(null));
   return el;
 }
@@ -571,11 +760,26 @@ function panelBlocks() {
   const panel = document.getElementById('panel'); if (!panel || !CH || panel.querySelector('.bk-pblocks')) return;
   if (!panel.children.length) return;          // sensor views leave the panel empty
   const g = sel(), part = g && PARTS(model).find(p => p[0] === g);
-  [...panel.children].forEach(c => { if (!c.classList.contains('ptitle')) c.remove(); });
+  const start = () => {
+    if (!lateral || !part) { panel.scrollTop = 0; return; }
+    const first = cardOf(part[2][0].k);
+    panel.scrollTop += first.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
+  };
+  if (lateral && allCards) {
+    panel.replaceChildren(allCards);
+    start();
+    return;
+  }
+  chartSizer.disconnect();
   const wrap = mk('div', 'bk bk-pblocks');
-  if (!part) wrap.append(mk('p', 'muted', 'Select a part or a flow diagram block to inspect its signal during a 20-minute synthetic contraction trace.'));
-  wrap.append(...(part ? part[2] : [pipe(model)[2]]).map(blockCard));
-  panel.append(wrap);
+  // Start with the contraction input and keep the remaining cards in diagram order.
+  const blocks = new Map(PARTS(model).flatMap(p => p[2]).map(b => [b.k, b]));
+  const cards = lateral ? lateral.order.map(k => blocks.get(k))
+    : part ? part[2] : [pipe(model)[2]];
+  wrap.append(...cards.map(blockCard));
+  if (lateral) allCards = wrap;
+  panel.replaceChildren(wrap);
+  start();
   const chips = [...wrap.querySelectorAll('.bkchip[data-v]')];
   chips.forEach(c => {
     c.addEventListener('pointerenter', () => chips.forEach(o => o.classList.toggle('hl', o.dataset.v === c.dataset.v)));
@@ -585,6 +789,27 @@ function panelBlocks() {
 }
 if (typeof hooks !== 'undefined') hooks.select.push(g => markPart(g));
 const pnl = document.getElementById('panel');
-if (pnl) new MutationObserver(() => panelBlocks()).observe(pnl, {childList: true});
-render(cmMode);
+if (pnl) {
+  new MutationObserver(() => panelBlocks()).observe(pnl, {childList: true});
+  // Manual scrolling follows the most visible card without changing the anatomy
+  // or forcing the list back to the start of a group.
+  let currentCard;
+  pnl.addEventListener('scroll', () => {
+    if (!allCards?.isConnected) return;
+    const {top, bottom} = pnl.getBoundingClientRect();
+    let best = null, height = 0;
+    for (const card of allCards.children) {
+      const rect = card.getBoundingClientRect();
+      if (rect.top >= bottom) break;
+      const visible = Math.min(rect.bottom, bottom) - Math.max(rect.top, top);
+      if (visible > height) { best = card; height = visible; }
+    }
+    if (best && (best !== currentCard || best.dataset.k !== selectedBlock)) {
+      currentCard = best;
+      markPart(null, best.dataset.k);
+    }
+  }, {passive: true});
+}
+// Explicit links to earlier models keep their own diagrams and traces.
+render(['jongen', 'fetosim', 'ursino'].includes(PAGE_Q.get('model')) ? cmMode : 3);
 })();

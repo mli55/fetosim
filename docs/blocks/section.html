@@ -1,13 +1,34 @@
-<div class="decel" id="decel" role="group" aria-label="Three causes of a deceleration"></div>
-<div class="bk bkflowbox" id="blocks" aria-label="Blocks of one model step">
-  <div id="bk-posture" class="ps-links"></div>
-  <div class="bkscroll" id="bk-flow"></div>
-  <div class="bk-legend" aria-label="Colour key">
-    <span><span class="bkchip in">input</span> from another block</span>
-    <span><span class="bkchip in fb">input</span> from a later block, state at the start of the step</span>
-    <span><span class="bkchip out">output</span></span>
-    <span><span class="bkchip par">constant</span> with its source</span>
-    <span><span class="bkchip st">state</span> kept between 0.02-s steps</span>
-    <span><span class="keysw"></span>uterine blood flow, oxygenation, FHR, maternal blood pressure</span>
+<div class="bk" id="blocks" aria-label="Blocks of one model step">
+  <div class="bk-layout">
+    <div class="bk-input"></div>
+    <div class="bkflowbox">
+      <div class="bk-heading">
+        <h2>Block diagram</h2>
+        <div class="bk-lines" aria-label="Signal types">
+          <span class="io-site">Input / output</span>
+          <span class="omega-site">Potential Omega inputs</span>
+          <span class="feedback-key" title="Feedback via stored state or a delay">Feedback</span>
+        </div>
+        <div class="bk-highlights" role="group" aria-label="Highlight blocks">
+          <span class="eyebrow">Highlight</span>
+          <div class="seg">
+            <button type="button" data-highlight="jongen" aria-controls="bk-flow" aria-pressed="false">Jongen 2016</button>
+            <button type="button" data-highlight="previous" aria-controls="bk-flow" aria-pressed="false" title="Shared functions with Ursino + Clark, before the posture model">Previous version</button>
+            <button type="button" data-highlight="updated" aria-controls="bk-flow" aria-pressed="false">Updated maternal model</button>
+          </div>
+        </div>
+        <details><summary>Model evidence</summary><div id="bk-posture" class="ps-links"></div></details>
+      </div>
+      <div class="bkscroll" id="bk-flow" tabindex="0" role="region" aria-label="Scrollable block diagram"></div>
+      <div class="bk-legend" aria-label="Colour key">
+        <span><span class="bkchip in">input</span> from another block</span>
+        <span><span class="bkchip in fb">input</span> from a later block, state at the start of the step</span>
+        <span><span class="bkchip out">output</span></span>
+        <span><span class="bkchip par">constant</span> with its source</span>
+        <span><span class="bkchip st">state</span> kept between 0.02-s steps</span>
+        <span><span class="keysw"></span>uterine blood flow, oxygenation, FHR, maternal blood pressure</span>
+      </div>
+    </div>
+    <div class="bk-outputs"></div>
   </div>
 </div>

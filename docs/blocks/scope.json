@@ -4,6 +4,7 @@
     "trial": ["Single-study fit · posture_check.py", "blocks/posture_check.py"],
     "oxygen": ["placental_o2_2026-12-15"],
     "svc": ["StatPearls · Superior vena cava", "https://www.ncbi.nlm.nih.gov/books/NBK545255/"],
+    "jongenB": ["Jongen 2016 · Part B", "https://doi.org/10.1016/j.jbiomech.2016.01.046"],
     "jongen": ["Jongen 2016 · Part A, Table 1b", "https://doi.org/10.1016/j.jbiomech.2016.01.036", "Jongen 2016"],
     "humphries": ["Humphries et al. (2019) · Table 3", "https://doi.org/10.1080/14767058.2018.1478958", "Humphries 2019"],
     "humphriesHR": ["Humphries 2020 · AOGS, Table 3", "https://doi.org/10.1111/aogs.13789", "Humphries 2020 · AOGS"],
@@ -15,6 +16,7 @@
     "stone": ["Stone 2017", "https://doi.org/10.1113/JP273201"],
     "clark": ["Clark 2023 & supplement", "https://doi.org/10.3390/biology12091268", "Clark 2023"],
     "summers": ["Summers 2011", "https://doi.org/10.1111/j.1553-2712.2011.01166.x"],
+    "carsonNetwork": ["Carson 2019 §2.1.1 · Fig. 1", "https://doi.org/10.1007/s10237-019-01135-3"],
     "carson": ["Carson 2019 §2.1.5", "https://doi.org/10.1007/s10237-019-01135-3"],
     "volume": ["Costanzo, Physiology · ch. 4, long-term blood pressure control"],
     "auckland": ["VirtualPregnancy · placenta-simulations", "https://github.com/VirtualPregnancy/placenta-simulations"],
@@ -35,6 +37,9 @@
       "title": "Earlier fit across two cohorts",
       "intro": "Steps 1–4 fit and check one study. This earlier experiment used left lateral flow shares from 2020 and fitted three percentage changes from 2019. It included cardiac output in the fit.",
       "blocks": {
+        "lowerIVC": "Earlier flow fit",
+        "upperIVC": "Earlier flow fit",
+        "azygos": "Earlier bypass check",
         "mcirc": "IVC & reflexes",
         "uhv": "IVC & reflexes",
         "ucs": "Maternal reflexes",
@@ -52,7 +57,7 @@
         },
         {
           "name": "One model for both heart rates",
-          "text": "Our posture model couples maternal circulation to the Jongen 2016 fetal model. The venous layout follows Carson 2019. The azygos vein drains into a single central venous compartment. The arterial and cardiopulmonary reflexes use published gains, and we added slow fetal chemoreceptor adaptation."
+          "text": "Our posture model couples maternal circulation to the Jongen 2016 fetal model. We split Jongen’s maternal tissue bed into three groups by venous drainage. The collateral routes draw on Carson 2019. The azygos vein drains into a single central venous compartment. The earlier experiment included arterial and cardiopulmonary control of vascular tone. In steps 1–4, the maternal baroreflex changes heart rate only."
         }
       ],
       "next": ["assumed", "See the ×1.47 fit"],
@@ -60,7 +65,7 @@
         "humphries",
         "humphriesBaseline",
         ["couper", "Table 2"],
-        "carson",
+        "carsonNetwork",
         "sande",
         ["posture", "run.py · outputs/fit.json"],
         "svc"
@@ -129,37 +134,35 @@
     },
     {
       "id": "ruled",
-      "label": "Ruled out",
-      "summary": "Changing placental exchange alone cannot close the O₂ gap (limit −5.5 vs MRI −3.3 points)",
-      "title": "Can a different exchanger explain the O₂ drop?",
+      "label": "O₂ exchange limits",
+      "summary": "The tested exchange changes alone missed the MRI point estimate under the earlier supine assumptions.",
+      "title": "Could exchange alone explain the smaller O₂ drop?",
       "blocks": {
-        "oxygen": "Exchanger changes as a fix",
-        "sat": "Matching MRI by diffusion alone",
-        "cord": "Umbilical redistribution"
+        "oxygen": "Earlier supine experiment"
       },
-      "intro": "At 22.1% lower uterine flow, with fetal O₂ use and maternal arterial O₂ content fixed, mass balance sets the outlet O₂ content. The two blood dissociation curves imply at least a 5.5-point drop, even at complete equilibration.",
+      "intro": "An earlier supine simulation reduced uterine flow by 22.1% and predicted an 8.1-point fall in saturation. Holding fetal oxygen use and maternal arterial oxygen content fixed, complete equilibration still gave a 5.5-point fall. None of the exchange variants we tested reached the 3.3-point MRI estimate.",
       "plot": {
-        "label": "Change in fetal O₂ saturation (percentage points)",
+        "label": "Supine minus left lateral · saturation points",
         "limit": -5.5,
-        "interval": [-6.8, 0.2]
+        "interval": [-6.77, 0.18]
       },
-      "note": "The bound misses the MRI point estimate but falls inside the 95% interval. Couper 2021 estimated fetal blood saturation in placental voxels using the DECIDE MRI model. The model uses villous outflow as a proxy.",
+      "note": "The equilibrium result lies inside the MRI confidence interval. Couper et al. estimated saturation in placental voxels. We used villous outflow as a proxy. These data leave room for other mechanisms.",
       "table": {
-        "heading": ["Alternative tested", "Result under these assumptions"],
+        "heading": ["Question", "What the experiment established"],
         "rows": [
-          ["2 to 16 compartments", "Recalibrated cross-flow gives −8.2 points."],
-          ["Diffusion ×0.5 to ×100", "−8.5 to −5.5 points. Higher diffusion also weakens decelerations."],
-          ["Uneven maternal perfusion", "Redistributing flow in the tested geometry leaves the outlet balance unchanged."],
-          ["Placental tissue O₂ use", "After recalibration the drop is 8.0 to 10.0 points."],
-          ["Umbilical redistribution", "An 8.4% fall in umbilical flow still gives −8.1 points in the balance calculation."],
-          ["Overestimated flow loss", "Correcting the iliac proxy gives a 20.0–22.8% loss. Matching −3.3 points requires at most 10.6%."]
+          ["Exchange geometry", "With 2, 4, 8 or 16 compartments and recalibrated diffusion, the predicted fall stayed near 8.2 points."],
+          ["Diffusion", "Scaling diffusion by 0.5–100 gave falls of 8.5–5.5 points. All six changes failed the resting check."],
+          ["Uneven perfusion", "Open question. The cross-flow calculation split fetal flow evenly. It did not vary maternal perfusion across parallel regions."],
+          ["Placental oxygen use", "Three tested oxygen sinks with retuned diffusion gave falls of 8.0–10.0 points. The largest also failed the resting check."],
+          ["Umbilical flow", "Reducing total flow by 8.4% gave an 8.1-point fall. Three changes in cord resistance failed the resting check. Regional redistribution remains open."],
+          ["Uterine flow estimate", "The assumed iliac flow split gave a 20.0–22.8% loss. This calculation needed a loss of 10.6% or less to match the MRI point estimate."]
         ]
       },
-      "foot": "None of 30 variants passed all prespecified checks. Lowering fetal O₂ use improved the fit but conflicted with the sheep data. That option stays off.",
+      "foot": "The reference model also failed the severe-flow oxygen-use check. That failure cannot distinguish the alternatives. The experiment does not establish a universal limit for every placental geometry.",
       "refs": [
         ["couper", "Table 2"],
-        "gu",
-        ["oxygen", "README §1 · CRITERIA.md · diagnosis.py · run.py · run2.py"]
+        ["posture", "outputs/explore.json · extra R, legs and uterus"],
+        ["oxygen", "README `1 · CRITERIA.md · diagnosis.py · outputs/diagnosis.json · outputs/run.json · outputs/run2.json"]
       ],
       "formula": "Outlet O₂ content = maternal arterial O₂ content − fetal O₂ use / flow"
     },
@@ -231,6 +234,7 @@
       "note": "Our calibration studies lack separate, paired flow changes for both veins. Another MRI study measured ovarian flow and found no clear positional change. That still leaves the split with uterine venous return unresolved.",
       "refs": ["humphries", "couper", "ovarian"],
       "blocks": {
+        "ov": "Separate venous responses",
         "placenta": "Uterine and ovarian venous return"
       }
     },
@@ -255,6 +259,8 @@
         ["posture", "README.md"]
       ],
       "blocks": {
+        "central": "Venous pressure",
+        "arterialReflex": "Heart rate",
         "mcirc": "Heart rate and venous pressure",
         "uhv": "Venous pressure",
         "mheart": "Maternal heart rate",
@@ -285,28 +291,6 @@
           "text": "The accepted manuscript reports 8 of 12 usable supine scans in the text, while Table 3 appears to list 9. Four flows fell below the detection limit, so the reported 85.3% drop may be an underestimate."
         }
       ]
-    }
-  ],
-  "decelerations": [
-    {
-      "cause": "Head compression via the vagus",
-      "type": "Early",
-      "timing": "In step with the contraction",
-      "role": "The simulated contractions have no head-pressure input."
-    },
-    {
-      "cause": "Cord compression",
-      "type": "Variable",
-      "timing": "Fastest and deepest",
-      "part": "cord",
-      "role": "Cord pressure follows the uterine pressure rise (w_um)."
-    },
-    {
-      "cause": "Reduced uteroplacental perfusion",
-      "type": "Late",
-      "timing": "Slower, shallower and delayed",
-      "part": "spiral",
-      "role": "Uterine flow links the maternal circulation to placental O₂ transfer."
     }
   ],
   "uses": {
@@ -400,13 +384,13 @@
       "finding": "The original model represents rest without a specific posture. It has no separate outputs (/) for the IVC, azygos vein or aortic bifurcation.",
       "detail": {
         "tab": "How we fit",
-        "description": "We fit five new parameters to the five left lateral flows in the Literature column. The original model provides resting values only. A slash (/) marks a flow or parameter it did not include.",
+        "description": "We use five left lateral flows from Humphries to fit four flow shares and one resistance multiplier. A slash (/) marks a quantity missing from the original model.",
         "settings": {
-          "azygos": {"name": "Azygos", "flow": "q_az", "help": "The azygos vein carries blood around the IVC to the superior vena cava. Its starting share is azygos flow divided by maternal cardiac output.", "site": [2, 202], "at": [-12, 155], "centered": true},
-          "renal": {"name": "Upper IVC", "flow": "q_ivc", "help": "The upper IVC carries blood toward the heart after the renal veins join it. Its starting share is flow above the renal veins divided by maternal cardiac output.", "site": [60, 387], "at": [147, 366]},
-          "origin": {"name": "Lower IVC", "flow": "q_orig", "help": "The lower IVC starts where the iliac veins join. Its starting share is flow at this point divided by maternal cardiac output.", "site": [60, 447], "at": [147, 430]},
+          "azygos": {"name": "Azygos", "flow": "q_az", "help": "The azygos vein carries blood around the IVC to the superior vena cava.", "site": [2, 202], "at": [-12, 155], "centered": true},
+          "renal": {"name": "Upper IVC", "flow": "q_ivc", "help": "The upper IVC carries blood toward the heart after the renal veins join it.", "site": [60, 387], "at": [147, 366]},
+          "origin": {"name": "Lower IVC", "flow": "q_orig", "help": "The lower IVC starts where the iliac veins join.", "site": [60, 447], "at": [147, 430]},
           "other": {"name": "Ovarian/lumbar", "calculation": "{q_bif.left} − {q_orig.left} − {q_az.left} = {bypass} L/min", "help": "Calculated from aortic bifurcation flow minus IVC flow at the origin and azygos flow. We assign the remaining {bypass} L/min to a combined bypass around the lower IVC. Neither vein was measured separately.", "site": [13, 439], "at": [9, 357], "centered": true},
-          "X_RSYS": {"name": "Systemic arterial resistance multiplier", "help": "Jongen 2016 (Table 1b) fixes the base resistance at {baseR} mmHg·s/mL. We fit only the multiplier, starting at ×1.00. Before regional and reflex adjustments, {baseR} × {scale} ≈ {scaledR} mmHg·s/mL.", "site": [79, 365], "at": [147, 302]}
+          "X_RSYS": {"name": "Systemic arterial resistance multiplier", "help": "Jongen 2016 (Table 1b) fixes the base resistance at {baseR} mmHg·s/mL. We fit only the multiplier, starting at ×1.00. Before regional scaling, {baseR} × {scale} ≈ {scaledR} mmHg·s/mL.", "site": [79, 365], "at": [147, 302]}
         },
         "note": "We fix resting maternal heart rate at {resting} bpm ([jongen], Table 1b)."
       }
@@ -424,7 +408,7 @@
       ],
       "finding": "Only these two supine measurements guide the fit. We keep the other three for comparison.",
       "detail": {
-        "tab": "What changes",
+        "tab": "What we fitted",
         "description": "We lock the five baseline settings. Only the two IVC resistance multipliers change to match the two supine IVC flows.",
         "parameters": {
           "X_K2": ["K₂", "Upper IVC resistance", "This factor multiplies resistance above the renal veins when the mother lies on her back. We fit it to the upper IVC flow."],
@@ -466,7 +450,7 @@
       "finding": "We keep the step 2 settings and check both supine predictions. The largest gap is at the bifurcation.",
       "detail": {
         "tab": "Flow check",
-        "description": "Cardiac output falls nearly as much as observed. Flow at the aortic split falls too little.",
+        "description": "The model underestimates both drops, especially at the aortic bifurcation.",
         "predictions": ["qco_m", "q_bif"],
         "note": "At the split, both start at {q_bif.left} L/min. Supine, the model predicts {q_bif.model} versus {q_bif.study} L/min measured. That’s {q_bif.gap} L/min too high."
       }

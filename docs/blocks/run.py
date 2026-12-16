@@ -1,4 +1,4 @@
-"""Run the three model versions of the block-by-block section of docs/index.html on one synthetic TOCO and save what
+"""Run the four model versions of the block-by-block section of docs/index.html on one synthetic TOCO and save what
 it plots.
 
 Input (input.json): a synthetic 20-minute TOCO at 1 s, its 2-s bins, the four detected peak times and the uterine
@@ -6,13 +6,16 @@ pressure made from them (a = 1). Runs, all with w_um = 1, g = 1, du = 1 s, recor
   cm0  Jongen 2016 (maternal heart period fixed);
   cm1  + maternal layers: Randall 2019 heart-rate reflex closed loop, vasomotor reflex, autotransfusion
        (mhr=2, vaso=1, autotx=1);
-  cm2  Ursino 1998 mother and the Clark 2018 uterine network with inertance and compliance (circ=1, uterus=2).
-The model is run from a private copy of model/ whose core.c records a few more internal signals (Randall wall strain,
+  cm2  Ursino 1998 mother and the Clark 2018 uterine network with inertance and compliance (circ=1, uterus=2);
+  cm3  Current maternal circulation, left lateral throughout, with the fitted settings in posture_check.json.
+The first three run from a private copy of model/ whose core.c records a few more internal signals (Randall wall strain,
 afferent signal and vagal tones; Ursino afferent, efferent and effector signals). The copy adds output lines only;
 the dynamics are those of model/core.c.
 Saved per run: 1-s samples (every 50th step); for the pulsatile maternal signals of cm2, the mean, max and min over one
-heart period centred on each sample (beat mean, systolic, diastolic); and 2-s bin means of FHR and MHR (of the 0.1-s samples).
-Also reproduce the two-position comparison in posture_check.json (requires SciPy).
+heart period centred on each sample (beat mean, systolic, diastolic). The first three also include 2-s bin means of
+FHR and MHR (of the 0.1-s samples). The left-lateral run uses the unmodified model/posture solver and its native
+units, including mL/s for blood flow and mL O2/s for placental oxygen transfer.
+Also reproduce the two-position comparison in posture_check.json and both plots in mhr.html (requires SciPy).
 Run from anywhere: python docs/blocks/run.py, then python docs/blocks/build.py"""
 import json
 import shutil
@@ -57,6 +60,39 @@ def instrumented_model(dst):
     a = "'q_ins', 'p_ins']"
     assert s.count(a) == 1
     (m / 'simulate.py').write_text(s.replace(a, "'q_ins', 'p_ins', " + ', '.join(repr(k) for k in EXTRA) + ']'))
+
+
+def left_lateral(put):
+    """Use the same fitted baseline and 30-minute settling period as mhr_response.py."""
+    from fetosim.model.posture import posture as solver
+
+    trial = json.loads((HERE / 'posture_check.json').read_text())
+    p = solver.build(design={'g_vl': trial['gradient']}, S_WUM=1., S_GAIN=1., **trial['settings'])
+    initial = solver.steady_state(p)
+    _, settled, ok = solver.run(p, initial, 1800, post=0.)
+    assert ok
+    dt = 0.02
+    o, end, ok = solver.run(p, settled, len(put) - 1, dt=dt, du=1., out_every=1, post=0., put=put)
+    assert ok and np.ptp(o['v_tot']) < 1e-6
+    step = int(round(1 / dt))
+    np.testing.assert_allclose(o['p_ut'][::step], put, atol=1e-8, rtol=0)
+    np.testing.assert_allclose(o['m_br'], 1.)
+    np.testing.assert_allclose(o['dvu'], 0.)
+    np.testing.assert_allclose(o['cp_err'], 0.)
+    params = dict(zip(solver.NAMES, p.tolist()))
+
+    # Reconstruct the two unreported arterial inflows before sampling. In posture.c the
+    # Euler update includes the last sample, so end holds V_art one dt beyond it.
+    o['q_low'] = o['q_bif'] - o['q_ut']
+    volume = params['M_VART0'] + params['M_CART'] * o['map_m']
+    storage = np.diff(volume, append=end[solver.SI['VM_ART']]) / dt
+    o['q_upper'] = o['qco_m'] - o['q_bif'] - o['q_ren'] - storage
+
+    signals = ('qco_m hr_m map_m p_cv p_vl p_vr q_bif q_orig q_ivc q_ov q_az q_ren q_low q_upper '
+               'q_ut q_ivs q_utv q_ma q_mv p_rad p_myo po2_myo po2_a po2_ivs po2_uv '
+               'r_b r_c q_uma q_umv q_cera ptm_a e_v e_s z_tv z_ts fhr sv_m v_ivs qd_plac')
+    return {'params': params, 'p_ut': put.tolist(),
+            **{k: o[k][::step].round(5).tolist() for k in signals.split()}}
 
 
 def main():
@@ -116,12 +152,15 @@ def main():
     for k in ('u_vusv', 'u_vuev'): x[k] = r(inst(o[k]), 1)
     res['cm2'] = x
 
-    out = {k: d[k] for k in ('t', 'toco', 'tb', 'bins', 'peaks', 'p_ut')}; out.update(res)
     subprocess.run([sys.executable, '-B', str(HERE / 'posture_check.py')], check=True)
-    (HERE / 'traces.json').write_text(json.dumps(out, separators=(',', ':')))
-    for m in ('cm0', 'cm1', 'cm2'):
-        x = res[m]
-        print(m, 'FHR rest %.1f min %.1f | MHR rest %.1f range %.1f-%.1f' % (x['fhr'][0], min(x['fhr']), x['mhr'][0], min(x['mhr']), max(x['mhr'])))
+    subprocess.run([sys.executable, '-B', str(HERE / 'mhr_response.py')], check=True)
+    res['cm3'] = left_lateral(put)
+    out = {k: d[k] for k in ('t', 'toco', 'tb', 'bins', 'peaks', 'p_ut')}; out.update(res)
+    (HERE / 'traces.json').write_text(json.dumps(out, separators=(',', ':'), allow_nan=False))
+    for m, x in res.items():
+        hr = x['hr_m' if m == 'cm3' else 'mhr']
+        print(m, 'FHR rest %.1f min %.1f | MHR rest %.1f range %.1f-%.1f' %
+              (x['fhr'][0], min(x['fhr']), hr[0], min(hr), max(hr)))
 
 
 if __name__ == '__main__':

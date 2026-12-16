@@ -1,5 +1,5 @@
 """Embed the posture study and the block diagram in docs/index.html for offline use.
-Edit scope.json for status, links to block keys, evidence, citations and deceleration rows.
+Edit scope.json for status, links to block keys, evidence and citations.
 Run python docs/blocks/run.py, then python docs/blocks/build.py [page.html].
 """
 import json
@@ -28,8 +28,9 @@ def inline_data(name):
     return f'<script type="application/json" id="bk-{name}">{data}</script>'
 
 
-def script(name, data):
-    return inline_data(data) + '\n<script>\n' + (HERE / f'{name}.js').read_text() + '</script>'
+def script(data, *names):
+    code = '\n'.join((HERE / f'{name}.js').read_text() for name in names)
+    return inline_data(data) + '\n<script>\n' + code + '</script>'
 
 
 html = PAGE.read_text()
@@ -40,6 +41,6 @@ html = put(html, 'css', '<style>\n' + (HERE / 'blocks.css').read_text() + '</sty
 html = put(html, 'section', (HERE / 'section.html').read_text().strip(), '\n    </div>\n    <aside class="panel" id="panel"')
 # The main layout calls postureScope when it draws the cross-section.
 html = put(html, 'posture', inline_data('posture_check') + '\n' + script('scope', 'scope'), '<script>\n"use strict";')
-html = put(html, 'script', script('blocks', 'traces'), '</body>')
+html = put(html, 'script', script('traces', 'lateral', 'blocks'), '</body>')
 PAGE.write_text(html)
 print(PAGE, len(html) // 1024, 'KB')

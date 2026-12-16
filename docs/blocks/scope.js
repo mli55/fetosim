@@ -1,8 +1,8 @@
 /* Posture is a separate study. Only the links depend on the contraction blocks in view.
-   The evidence, diagram marks and deceleration rows all use scope.json. */
+   The evidence and diagram marks use scope.json. */
 const postureScope = (function () {
   "use strict";
-  const {groups, sources, flowStudies, decelerations, steps, labels, heartRates, metrics} = JSON.parse(document.getElementById('bk-scope').textContent);
+  const {groups, sources, flowStudies, steps, labels, heartRates, metrics} = JSON.parse(document.getElementById('bk-scope').textContent);
   const trial = JSON.parse(document.getElementById('bk-posture_check').textContent);
   const flows = Object.fromEntries(trial.rows.map(row => [row.signal, row]));
   const ratesFor = step => step.trial ? trial.heartRates : heartRates;
@@ -63,7 +63,7 @@ const postureScope = (function () {
 
   function oxygenPlot({label, limit, interval}) {
     const oxygen = metrics.saturation;
-    const values = [['Model', oxygen.extra.model], ['Limit', limit], ['MRI', oxygen.measured]];
+    const values = [['Earlier fit', oxygen.extra.model], ['Equilibrium', limit], ['MRI', oxygen.measured]];
     const [lo, hi] = interval;
     const position = x => (x + 10) / 11 * 100;
     const signed = x => (x < 0 ? '−' : '+') + Math.abs(x);
@@ -101,19 +101,11 @@ const postureScope = (function () {
     dialog.scrollTop = 0;
   });
 
-  document.getElementById('decel').innerHTML =
-    '<div class="dc-h"><span>Cause</span><span>Deceleration</span><span>Timing</span><span>Contraction pathway</span></div>' +
-    decelerations.map(({cause, type, timing, role, part}) => {
-      const tag = part ? 'button' : 'div';
-      const attrs = part ? `type="button" data-part="${part}"` : '';
-      return `<${tag} class="dc" ${attrs}>${[cause, type, timing, role].map(v => `<span>${text(v)}</span>`).join('')}</${tag}>`;
-    }).join('');
-
   const related = k => groups.filter(g => g.blocks?.[k]);
-  document.getElementById('bk-posture').innerHTML = '<span>Related posture evidence</span>' +
+  document.getElementById('bk-posture').innerHTML = '<span>Posture studies</span>' +
     groups.filter(g => g.blocks).map(g => link(g, g.label)).join('');
   function annotate(node) {
-    const k = node.dataset.k, matches = related(k);
+    const k = node.dataset.k, matches = related(k).filter(g => g.id !== 'ruled');
     if (!matches.length || !node.querySelector('.nt')) return;
     const {x, y, width} = node.querySelector('rect').getBBox();
     const title = matches.map(g => `${g.label} · ${g.blocks[k]}`).join(', ');
@@ -314,8 +306,8 @@ const postureScope = (function () {
         const help = baseline ? prose(param.help) : text(param[2]);
         const startFlow = param.flow ? flows[param.flow].study[0] : trial.initial[key] * output;
         const calculation = param.calculation ? `<strong>${prose(param.calculation)}</strong>` : '';
-        const example = share ? `<strong>${startFlow.toFixed(2)} ÷ ${output.toFixed(2)} = ${percent(trial.initial[key])} initially</strong>
-          The model uses the fitted share (${fmt(fitted)}) to set resistance along this route.` : '';
+        const example = share ? `<strong>Initial share of cardiac output</strong>${startFlow.toFixed(2)} ÷ ${output.toFixed(2)} = ${percent(trial.initial[key])}.
+          We adjust this weight to ${fmt(fitted)} when fitting all five flows together.` : '';
         return `<tr><th scope="row"><div class="ps-param">
           <button type="button" aria-controls="ps-help-${key}" aria-describedby="ps-help-${key}" aria-expanded="false">${text(name)}</button>
           <div id="ps-help-${key}" role="tooltip" hidden>${help}${calculation}${example}</div>
@@ -485,7 +477,7 @@ const postureScope = (function () {
       } else if (hidePopovers()) {
         e.preventDefault();
         e.stopImmediatePropagation();
-      } else if (!document.fullscreenElement) dismiss();
+      } else dismiss();
     });
     rail.addEventListener('click', e => {
       const i = Array.from(rail.children).indexOf(e.target);
@@ -494,11 +486,8 @@ const postureScope = (function () {
     back.addEventListener('click', () => show(index - 1));
     next.addEventListener('click', () => index === steps.length - 1 ? dismiss() : show(index + 1));
     document.getElementById('ps-replay').addEventListener('click', () => onStep(steps[index].phase, true));
-    function pulseRates(squeeze) {
-      if (!panel.hidden) return ratesFor(steps[index])[steps[index].rates];
-      const {lateral, base} = trial.heartRates;
-      // Between the two poses in the looping overview, ease the beat with the narrowing.
-      return lateral.map((rate, i) => rate + squeeze * (base[i] - rate));
+    function pulseRates() {
+      return panel.hidden ? trial.heartRates.lateral : ratesFor(steps[index])[steps[index].rates];
     }
     function open() { show(0); }
     return {open, close, drawLabels, pulseRates};
@@ -511,5 +500,5 @@ const postureScope = (function () {
     const pair = flows[signals[id]].model;
     return delta(pair) / pair[0];
   }
-  return {annotate, cardLinks, flowChange, tour};
+  return {annotate, cardLinks, flowChange, tour, sourceUrl: key => sources[key]?.[1]};
 })();

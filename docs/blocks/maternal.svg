@@ -37,7 +37,7 @@
         </g>
       </g>
       <g class="ivc" clip-path="url(#ivc-lumen)">
-        <title>Inferior vena cava (IVC) · two sites of compression</title>
+        <title>Inferior vena cava (IVC)</title>
         <path class="mven" stroke-width="8" data-q="origin" d="M60 464 V420"/>
         <path class="mven" stroke-width="8" data-q="renal" d="M60 420 V375 C60 351 69 344 69 319"/>
       </g>
@@ -58,7 +58,7 @@
       <text class="kidney-name" transform="translate(149 410)">Kidney</text>
       <text class="svc-name" x="35" y="151" text-anchor="end">Superior <tspan x="35" dy="13">vena cava</tspan></text>
       <g class="vein-wide">
-        <text class="ivc-state" x="42" y="382" text-anchor="end">IVC open</text>
+        <text x="42" y="382" text-anchor="end">IVC</text>
         <text x="-3" y="192" text-anchor="middle">Azygos</text>
       </g>
       <!-- In portrait the whole cross-section rotates clockwise. Keep the names upright. -->

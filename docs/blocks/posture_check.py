@@ -30,6 +30,11 @@ LEFT = ('q_orig', 'q_ivc', 'qco_m', 'q_az', 'q_bif')
 SUPINE = ('q_orig', 'q_ivc')
 GRADIENT = 1.5  # mmHg, model design assumption. Not measured by this study.
 
+# The Pages comparison keeps only arterial feedback on maternal heart rate.
+# Disable low-pressure feedback, resistance gain and venous volume gain in
+# both positions. These switches are fixed before either fit.
+HR_ONLY = dict(X_BR_ON=1., X_CP_ON=0., X_BR_GR=0., X_BR_GV=0.)
+
 
 def integrate(p, turn=False):
     p = p.copy()
@@ -61,7 +66,7 @@ def fit_left(target):
         # Keep residual bypass flow positive and the two tissue beds distinct.
         design = dict(f_ivcren=renal, f_orig=origin, f_az=azygos,
                       f_bif=origin + azygos + other, g_vl=GRADIENT, h_ren=.5)
-        return L.build(design=design, X_RSYS=arterial, S_WUM=1., S_GAIN=1.)
+        return L.build(design=design, X_RSYS=arterial, S_WUM=1., S_GAIN=1., **HR_ONLY)
 
     def error(x):
         got = simulate(build(x))
@@ -111,10 +116,15 @@ def calculate():
     assert set(np.flatnonzero(p != frozen)) == {L.IDX['X_K1'], L.IDX['X_K2']}
     rest, turn = integrate(p), integrate(frozen, turn=True)
     left, supine = summarize(rest), summarize(turn)
+    for run in (rest, turn):
+        np.testing.assert_allclose(run['m_br'], 1.)
+        np.testing.assert_allclose(run['dvu'], 0.)
+        np.testing.assert_allclose(run['cp_err'], 0.)
     # The heart animations use only the two simulated endpoints.
     rates = [[round(d[k], 4) for k in ('hr_m', 'fhr')] for d in (left, supine)]
     np.testing.assert_allclose(list(left.values()), list(simulate(frozen).values()), atol=1e-9, rtol=0)
-    settings = ('X_RSYS', 'X_RIVC1', 'X_RIVC2', 'X_RAZ', 'X_ROV', 'X_FLOW_LOW', 'X_FLOW_REN', 'X_K1', 'X_K2')
+    settings = ('X_RSYS', 'X_RIVC1', 'X_RIVC2', 'X_RAZ', 'X_ROV', 'X_FLOW_LOW', 'X_FLOW_REN',
+                'X_K1', 'X_K2', 'X_BR_GHR', 'X_BR_TAU', *HR_ONLY)
     return {
         'gradient': GRADIENT,
         'reference': {k: float(p[L.IDX[k]]) for k in ('X_K1', 'X_K2')},
