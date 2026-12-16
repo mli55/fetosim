@@ -726,12 +726,32 @@ body.fig .modelbar, body.fig #steps, body.fig #full-view, body.fig .key { displa
 }
 .ps-studies button[aria-expanded="true"] span { color: var(--accent); }
 .ps-studies .ps-mark { width: 1.15em; height: 1.15em; }
-#ps-evidence {
+#ps-evidence, #ps-mhr-chart {
   position: absolute; z-index: 10; bottom: 100%; width: min(390px, 100vw - 24px); overflow: auto;
   background: var(--surface); color: var(--ink); font-size: 13px; line-height: 1.4;
   border: 1px solid var(--line); border-radius: 8px; padding: 2px 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .15);
 }
-#ps-evidence.below { bottom: auto; top: 100%; }
+#ps-evidence.below, #ps-mhr-chart.below { bottom: auto; top: 100%; }
+.ps-mhr { position: relative; display: inline-block; max-width: 100%; }
+.ps-trace-btn {
+  text-align: left; border: 0; padding: 2px 0; background: none; cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.ps-trace-btn svg { width: 17px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.ps-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#ps-mhr-chart { width: min(470px, 100vw - 24px); font-weight: 400; padding: 12px; }
+.ps-chart-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.ps-chart-head .seg button { padding: 5px 8px; font-size: 12px; }
+.ps-plot-mhr { display: block; width: 100%; height: 156px; fill: var(--muted); font-size: 11px; cursor: crosshair; touch-action: pan-y; }
+.ps-chart-values { display: grid; grid-template-columns: 1fr 4.6em 4em 5em; text-align: right; row-gap: 4px; }
+.ps-chart-values > :nth-child(4n+1) { text-align: left; font-weight: 550; }
+.ps-chart-values > :nth-child(-n+4) { color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+#ps-mhr-chart p { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+@media (max-width: 400px) {
+  #ps-mhr-chart { padding: 8px; font-size: 12px; }
+  .ps-chart-head .seg button { padding: 5px 6px; }
+  .ps-trace-btn svg { width: 13px; }
+}
 #ps-evidence > div { display: grid; grid-template-columns: 1fr auto; gap: 3px; padding: 10px 0; }
 #ps-evidence > div + div { border-top: 1px solid var(--line); }
 #ps-evidence p { grid-column: 1 / -1; color: var(--muted); }
@@ -1534,6 +1554,14 @@ body.fig .bkflowbox { display: none !important; }
     }
   },
   "heartRates": {
+    "mhrTrace": {
+      "seconds": 1800,
+      "interval": 0.5,
+      "turn": [10, 20],
+      "lateral": [80.0],
+      "base": [80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0004, 80.0055, 80.0215, 80.0531, 80.1031, 80.1725, 80.2608, 80.3668, 80.4881, 80.6225, 80.7674, 80.9201, 81.0783, 81.2396, 81.4021, 81.564, 81.7238, 81.8803, 82.0324, 82.1793, 82.3204, 82.4549, 82.5819, 82.7005, 82.8099, 82.9095, 82.9988, 83.0777, 83.1462, 83.2044, 83.2527, 83.2914, 83.3211, 83.3422, 83.3554, 83.3614, 83.3606, 83.3537, 83.3414, 83.3242, 83.3027, 83.2773, 83.2487, 83.2173, 83.1834, 83.1476, 83.1101, 83.0713, 83.0316, 82.9911, 82.9502, 82.909, 82.8678, 82.8267, 82.7859, 82.7456, 82.7058, 82.6666, 82.6281, 82.5905, 82.5537, 82.5178, 82.4828, 82.4489, 82.4159, 82.384, 82.353, 82.3231, 82.2943, 82.2664, 82.2396, 82.2137, 82.1888, 82.1649, 82.142, 82.1199, 82.0988, 82.0785, 82.0591, 82.0405, 82.0227, 82.0056, 81.9893, 81.9738, 81.9589, 81.9447, 81.9312, 81.9182, 81.9059, 81.8941, 81.8829, 81.8722, 81.8621, 81.8524, 81.8431, 81.8344, 81.826, 81.818, 81.8105, 81.8033, 81.7964, 81.7899, 81.7837, 81.7778, 81.7722, 81.7669, 81.7618, 81.757, 81.7525, 81.7482, 81.744, 81.7401, 81.7364, 81.7329, 81.7296, 81.7264, 81.7234, 81.7205, 81.7178, 81.7152, 81.7128, 81.7105, 81.7083, 81.7062, 81.7042, 81.7023, 81.7005, 81.6988, 81.6972, 81.6957, 81.6943, 81.6929, 81.6916, 81.6904, 81.6892, 81.6881, 81.687, 81.686, 81.6851, 81.6842, 81.6833, 81.6825, 81.6818, 81.681, 81.6803, 81.6797, 81.679, 81.6785, 81.6779, 81.6774, 81.6769, 81.6764, 81.6759, 81.6755, 81.6751, 81.6747, 81.6743, 81.674, 81.6736, 81.6733, 81.673, 81.6727, 81.6724, 81.6722, 81.6719, 81.6717, 81.6715, 81.6713, 81.6711, 81.6709, 81.6707, 81.6705, 81.6704, 81.6702, 81.6701, 81.6699, 81.6698, 81.6696, 81.6695, 81.6694, 81.6693, 81.6692, 81.6691, 81.669, 81.6689, 81.6688, 81.6687, 81.6686, 81.6686, 81.6685, 81.6684, 81.6684, 81.6683, 81.6682, 81.6682, 81.6681, 81.6681, 81.668, 81.668, 81.6679, 81.6679, 81.6678, 81.6678, 81.6677, 81.6677, 81.6677, 81.6676, 81.6676, 81.6676, 81.6675, 81.6675, 81.6675, 81.6675, 81.6674, 81.6674, 81.6674, 81.6674, 81.6673, 81.6673, 81.6673, 81.6673, 81.6673, 81.6672, 81.6672, 81.6672, 81.6672, 81.6672, 81.6672, 81.6671, 81.6671, 81.6671, 81.6671, 81.6671, 81.6671, 81.6671, 81.667, 81.667, 81.667, 81.667, 81.667, 81.667, 81.667, 81.667, 81.667, 81.667, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6669, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6668, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6667, 81.6666],
+      "extra": [80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 80.0, 79.9992, 79.9965, 79.9939, 79.9943, 80.0001, 80.0132, 80.0345, 80.0642, 80.102, 80.1473, 80.1991, 80.2563, 80.3176, 80.382, 80.4481, 80.5151, 80.5818, 80.6475, 80.7113, 80.7728, 80.8319, 80.8904, 80.949, 81.0074, 81.0649, 81.1204, 81.1729, 81.2216, 81.2656, 81.3045, 81.3379, 81.3654, 81.3871, 81.403, 81.4133, 81.4181, 81.418, 81.4131, 81.4039, 81.3907, 81.3741, 81.3543, 81.3318, 81.3069, 81.2801, 81.2516, 81.2218, 81.1909, 81.1593, 81.1271, 81.0946, 81.0619, 81.0293, 80.9968, 80.9647, 80.933, 80.9019, 80.8714, 80.8415, 80.8125, 80.7842, 80.7567, 80.7301, 80.7044, 80.6795, 80.6556, 80.6325, 80.6104, 80.5891, 80.5687, 80.5492, 80.5305, 80.5126, 80.4955, 80.4792, 80.4637, 80.4489, 80.4348, 80.4213, 80.4086, 80.3965, 80.3849, 80.374, 80.3636, 80.3538, 80.3445, 80.3356, 80.3273, 80.3193, 80.3118, 80.3047, 80.298, 80.2917, 80.2857, 80.28, 80.2747, 80.2696, 80.2648, 80.2603, 80.2561, 80.2521, 80.2483, 80.2447, 80.2414, 80.2382, 80.2352, 80.2324, 80.2298, 80.2273, 80.2249, 80.2227, 80.2206, 80.2187, 80.2168, 80.2151, 80.2135, 80.2119, 80.2105, 80.2091, 80.2079, 80.2067, 80.2055, 80.2045, 80.2035, 80.2026, 80.2017, 80.2008, 80.2001, 80.1993, 80.1987, 80.198, 80.1974, 80.1968, 80.1963, 80.1958, 80.1953, 80.1949, 80.1945, 80.1941, 80.1937, 80.1934, 80.1931, 80.1928, 80.1925, 80.1922, 80.192, 80.1918, 80.1915, 80.1913, 80.1912, 80.191, 80.1908, 80.1907, 80.1905, 80.1904, 80.1902, 80.1901, 80.19, 80.1899, 80.1898, 80.1897, 80.1896, 80.1896, 80.1895, 80.1894, 80.1893, 80.1893, 80.1892, 80.1892, 80.1891, 80.1891, 80.189, 80.189, 80.189, 80.1889, 80.1889, 80.1889, 80.1888, 80.1888, 80.1888, 80.1888, 80.1887, 80.1887, 80.1887, 80.1887, 80.1887, 80.1887, 80.1886, 80.1886, 80.1886, 80.1886, 80.1886, 80.1886, 80.1886, 80.1886, 80.1886, 80.1886, 80.1886, 80.1886, 80.1886, 80.1886, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1885, 80.1886]
+    },
     "lateral": [80.0, 135.7],
     "base": [81.7, 135.9],
     "extra": [80.2, 136.3],
@@ -1851,12 +1879,119 @@ const postureScope = (function () {
       <div id="ps-evidence" role="region" aria-label="Maternal heart rate studies" hidden>${rows}</div>
     </div>`;
   }
-  function bindStudies(box) {
+  function mhrComparison(value) {
+    return `<div class="ps-mhr">
+      <button type="button" class="ps-trace-btn" aria-controls="ps-mhr-chart" aria-expanded="false">
+        <svg aria-hidden="true" viewBox="0 0 20 16"><path d="M1 13H4Q6 13 7 4T10 5Q11 9 15 9H19"/></svg>
+        ${value}<span class="ps-sr">Compare maternal heart rate curves</span>
+      </button>
+      <div id="ps-mhr-chart" role="region" aria-label="Maternal heart rate comparison" hidden>
+        <div class="ps-chart-head"><strong>Modeled MHR · bpm</strong>
+          <div class="seg" role="group" aria-label="Time range">
+            <button type="button" aria-pressed="true">30 min</button>
+            <button type="button" aria-pressed="false">First 2 min</button>
+          </div>
+        </div>
+        <svg class="ps-plot-mhr" role="slider" tabindex="0" aria-label="Inspect maternal heart rate by time" aria-valuemin="0"></svg>
+        <div class="ps-chart-values"></div>
+        <p>Turn at 10–20 s · No contractions · End avg = final 60 s</p>
+      </div>
+    </div>`;
+  }
+
+  function bindMhr(panel) {
+    const trace = heartRates.mhrTrace;
+    const svg = panel.querySelector('svg');
+    const ranges = panel.querySelectorAll('.seg button');
+    const series = [
+      ['lateral', 'Left lateral', 'var(--muted)'],
+      ['base', 'Supine · Base', 'var(--accent)'],
+      ['extra', 'Supine · Refit', 'var(--c3)']
+    ];
+    const sample = (key, i) => trace[key][Math.min(i, trace[key].length - 1)];
+    const last = trace.seconds / trace.interval;
+    const count = 60 / trace.interval;
+    const initial = trace.base.indexOf(Math.max(...trace.base));
+    const summary = panel.querySelector('.ps-chart-values');
+    summary.innerHTML = '<span>Position</span><b></b><span>Peak</span><span>End avg</span>' +
+      series.map(([key, label, color]) => {
+        let sum = 0;
+        for (let i = last - count + 1; i <= last; i++) sum += sample(key, i);
+        return `<span style="color:${color}">${label}</span><b style="color:${color}"></b>
+          <span>${Math.max(...trace[key]).toFixed(2)}</span><span>${(sum / count).toFixed(2)}</span>`;
+      }).join('');
+    const readings = summary.querySelectorAll('b');
+    let limit = last, left = 25, right;
+    const x = i => left + (right - left) * i / limit;
+    const y = v => 125 - 30 * (v - 80);
+    let index = initial;
+    function inspect(i) {
+      index = i;
+      const sec = i * trace.interval;
+      readings[0].textContent = Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0') + (sec % 1 ? '.5' : '');
+      svg.setAttribute('aria-valuenow', sec);
+      svg.setAttribute('aria-valuetext', readings[0].textContent + ', ' +
+        series.map(([key, label]) => label + ' ' + sample(key, i).toFixed(2) + ' bpm').join(', '));
+      svg.querySelector('g').setAttribute('transform', `translate(${x(i)},0)`);
+      const dots = svg.querySelectorAll('circle');
+      series.forEach(([key], j) => {
+        const v = sample(key, i);
+        dots[j].setAttribute('cy', y(v));
+        readings[j + 1].textContent = v.toFixed(2);
+      });
+    }
+    function draw() {
+      svg.setAttribute('aria-valuemax', limit * trace.interval);
+      right = svg.clientWidth - 16;
+      const zoom = limit !== last;
+      const [from, to] = trace.turn.map(t => x(t / trace.interval));
+      const ticks = zoom ? [0, 30, 60, 90, 120] : [0, 5, 10, 15, 20, 25, 30];
+      const axis = ticks.map(t => `<text x="${x(t * (zoom ? 1 : 60) / trace.interval)}" y="149" text-anchor="middle">${t}${zoom ? 's' : 'm'}</text>`).join('');
+      const grid = [80, 81, 82, 83].map(v =>
+        `<text x="0" y="${y(v)+4}">${v}</text><path stroke="var(--line)" d="M${left} ${y(v)}H${right}"/>`).join('');
+      const curves = series.map(([key,,color]) => {
+        const points = trace[key].slice(0, limit+1).map((v,i) => x(i).toFixed(2) + ',' + y(v).toFixed(2));
+        if (points.length <= limit) points.push(right + ',' + y(sample(key, limit)));
+        return `<polyline points="${points.join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" ${key === 'lateral' ? 'stroke-dasharray="4 3"' : ''}/>`;
+      }).join('');
+      const dots = series.map(([,,color]) => `<circle r="3" fill="${color}"/>`).join('');
+      svg.innerHTML = `<rect x="${from}" y="10" width="${to-from}" height="123" fill="var(--stage)"/>
+        ${grid}${axis}${curves}<g><path stroke="var(--muted)" opacity=".6" d="M0 10V133"/>${dots}</g>`;
+      inspect(initial);
+    }
+    ranges.forEach((button, i) => button.onclick = () => {
+      limit = i ? 120 / trace.interval : last;
+      ranges.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      draw();
+    });
+    svg.onkeydown = e => {
+      const actions = {ArrowLeft: index-1, ArrowRight: index+1, ArrowDown: index-1, ArrowUp: index+1,
+        PageUp: index+60, PageDown: index-60, Home: 0, End: limit};
+      if (Object.hasOwn(actions, e.key)) {
+        e.preventDefault();
+        e.stopPropagation();
+        inspect(Math.max(0, Math.min(limit, actions[e.key])));
+      }
+    };
+    svg.onpointermove = svg.onpointerdown = e => {
+      const f = (e.clientX - svg.getBoundingClientRect().left - left) / (right - left);
+      inspect(Math.round(limit * Math.max(0, Math.min(1, f))));
+    };
+    svg.onpointerleave = e => { if (e.pointerType === 'mouse') inspect(initial); };
+    return draw;
+  }
+
+  function bindPopover(box, hideOther) {
     const button = box.querySelector('button');
-    const panel = box.querySelector('#ps-evidence');
+    const panel = box.querySelector('[role="region"]');
+    const draw = panel.id === 'ps-mhr-chart' ? bindMhr(panel) : null;
     let pinned = false;
     function open() {
+      if (!panel.hidden) return;
+      hideOther();
       panel.hidden = false;
+      panel.style.maxHeight = '';
+      draw?.();
       button.setAttribute('aria-expanded', 'true');
       // Anchor to the result without moving the table, even on a narrow screen.
       const rect = button.getBoundingClientRect();
@@ -1872,20 +2007,29 @@ const postureScope = (function () {
       panel.hidden = true;
       button.setAttribute('aria-expanded', 'false');
     }
-    box.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') open(); });
-    box.addEventListener('pointerleave', e => {
+    const target = draw ? box.closest('td') : box;
+    const label = draw && target.previousElementSibling;
+    const enter = e => { if (e.pointerType !== 'touch') open(); };
+    target.addEventListener('pointerenter', enter);
+    if (label) {
+      label.addEventListener('pointerenter', enter);
+      label.addEventListener('pointerleave', e => {
+        if (!pinned && !target.contains(e.relatedTarget) && !box.matches(':focus-within')) hide();
+      });
+    }
+    target.addEventListener('pointerleave', e => {
       if (e.pointerType !== 'touch' && !pinned && !box.matches(':focus-within')) hide();
     });
-    box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) hide(); });
+    box.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) hide(); });
     button.addEventListener('focus', () => { if (button.matches(':focus-visible')) open(); });
     button.addEventListener('click', () => {
       if (pinned) return hide();
       pinned = true;
       open();
     });
-    return () => {
+    return (restoreFocus = true) => {
       if (panel.hidden) return false;
-      if (panel.contains(document.activeElement)) button.focus({preventScroll: true});
+      if (restoreFocus && panel.contains(document.activeElement)) button.focus({preventScroll: true});
       hide();
       return true;
     };
@@ -1917,12 +2061,14 @@ const postureScope = (function () {
       const label = `<th scope="row" aria-label="${name} heart rate (${abbr}) in bpm">
         <span>${icon}<span>${name} </span>${abbr} <small>bpm</small></span>
         ${run === 'lateral' ? '' : inlineSource(study)}</th>`;
+      const reading = run === 'lateral' ? value.toFixed(1) : `${change} <small>(${value.toFixed(1)} bpm)</small>`;
+      const model = `<td class="ps-model">${abbr === 'MHR' ? mhrComparison(reading) : reading}</td>`;
       if (run === 'lateral') {
-        return `<tr>${label}<td class="ps-model">${value.toFixed(1)}</td><td>Reference</td>
+        return `<tr>${label}${model}<td>Reference</td>
           <td class="ps-source">—</td></tr>`;
       }
       const observation = study.studies ? sourceDetails(study) : delta.split(' · ').map(s => `<span>${text(s)}</span>`).join(' ');
-      return `<tr>${label}<td class="ps-model">${change} <small>(${value.toFixed(1)} bpm)</small></td>
+      return `<tr>${label}${model}
         <td>${observation}</td>${sourceCell(study)}</tr>`;
     }).join('');
   }
@@ -1953,11 +2099,14 @@ const postureScope = (function () {
     const back = document.getElementById('ps-back');
     const rail = panel.querySelector('.ps-rail');
     let index = 0;
-    let hideStudies;
+    let popovers = [];
+    function hidePopovers(except = null, restore = true) {
+      return popovers.filter(p => p.box !== except).some(p => p.hide(restore));
+    }
     document.addEventListener('pointerdown', e => {
-      if (!e.target.closest('.ps-studies')) hideStudies?.();
+      hidePopovers(e.target.closest('.ps-studies, .ps-mhr'), false);
     });
-    window.addEventListener('resize', () => hideStudies?.());
+    window.addEventListener('resize', () => hidePopovers());
     rail.innerHTML = steps.map((s, i) =>
       `<button type="button" aria-label="${i+1}. ${text(s.title)}">${i+1}</button>`).join('');
 
@@ -2000,8 +2149,9 @@ const postureScope = (function () {
       toggle.setAttribute('aria-expanded', 'true');
       diagram.dataset.posture = step.phase;
       showResults(step);
-      const box = diagram.querySelector('.ps-studies');
-      hideStudies = box && bindStudies(box);
+      popovers = Array.from(diagram.querySelectorAll('.ps-studies, .ps-mhr'), box => ({
+        box, hide: bindPopover(box, () => hidePopovers(box, false))
+      }));
       Array.from(rail.children).forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
       const views = step.fit ? `<div class="seg ps-ivc-views" role="group" aria-label="IVC measurements and model calibration">
         <button type="button" data-ivc-view="mri" aria-pressed="true">MRI measurements</button>
@@ -2045,7 +2195,7 @@ const postureScope = (function () {
     }
     function close() {
       if (panel.hidden) return;
-      hideStudies?.();
+      hidePopovers();
       panel.hidden = true;
       delete diagram.dataset.posture;
       toggle.setAttribute('aria-expanded', 'false');
@@ -2058,7 +2208,7 @@ const postureScope = (function () {
     document.getElementById('ps-close').addEventListener('click', dismiss);
     document.addEventListener('keydown', e => {
       if (panel.hidden || dialog.open || e.key !== 'Escape') return;
-      if (hideStudies?.()) {
+      if (hidePopovers()) {
         e.preventDefault();
         e.stopImmediatePropagation();
       } else if (!document.fullscreenElement) dismiss();

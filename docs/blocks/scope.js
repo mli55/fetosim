@@ -153,12 +153,119 @@ const postureScope = (function () {
       <div id="ps-evidence" role="region" aria-label="Maternal heart rate studies" hidden>${rows}</div>
     </div>`;
   }
-  function bindStudies(box) {
+  function mhrComparison(value) {
+    return `<div class="ps-mhr">
+      <button type="button" class="ps-trace-btn" aria-controls="ps-mhr-chart" aria-expanded="false">
+        <svg aria-hidden="true" viewBox="0 0 20 16"><path d="M1 13H4Q6 13 7 4T10 5Q11 9 15 9H19"/></svg>
+        ${value}<span class="ps-sr">Compare maternal heart rate curves</span>
+      </button>
+      <div id="ps-mhr-chart" role="region" aria-label="Maternal heart rate comparison" hidden>
+        <div class="ps-chart-head"><strong>Modeled MHR · bpm</strong>
+          <div class="seg" role="group" aria-label="Time range">
+            <button type="button" aria-pressed="true">30 min</button>
+            <button type="button" aria-pressed="false">First 2 min</button>
+          </div>
+        </div>
+        <svg class="ps-plot-mhr" role="slider" tabindex="0" aria-label="Inspect maternal heart rate by time" aria-valuemin="0"></svg>
+        <div class="ps-chart-values"></div>
+        <p>Turn at 10–20 s · No contractions · End avg = final 60 s</p>
+      </div>
+    </div>`;
+  }
+
+  function bindMhr(panel) {
+    const trace = heartRates.mhrTrace;
+    const svg = panel.querySelector('svg');
+    const ranges = panel.querySelectorAll('.seg button');
+    const series = [
+      ['lateral', 'Left lateral', 'var(--muted)'],
+      ['base', 'Supine · Base', 'var(--accent)'],
+      ['extra', 'Supine · Refit', 'var(--c3)']
+    ];
+    const sample = (key, i) => trace[key][Math.min(i, trace[key].length - 1)];
+    const last = trace.seconds / trace.interval;
+    const count = 60 / trace.interval;
+    const initial = trace.base.indexOf(Math.max(...trace.base));
+    const summary = panel.querySelector('.ps-chart-values');
+    summary.innerHTML = '<span>Position</span><b></b><span>Peak</span><span>End avg</span>' +
+      series.map(([key, label, color]) => {
+        let sum = 0;
+        for (let i = last - count + 1; i <= last; i++) sum += sample(key, i);
+        return `<span style="color:${color}">${label}</span><b style="color:${color}"></b>
+          <span>${Math.max(...trace[key]).toFixed(2)}</span><span>${(sum / count).toFixed(2)}</span>`;
+      }).join('');
+    const readings = summary.querySelectorAll('b');
+    let limit = last, left = 25, right;
+    const x = i => left + (right - left) * i / limit;
+    const y = v => 125 - 30 * (v - 80);
+    let index = initial;
+    function inspect(i) {
+      index = i;
+      const sec = i * trace.interval;
+      readings[0].textContent = Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0') + (sec % 1 ? '.5' : '');
+      svg.setAttribute('aria-valuenow', sec);
+      svg.setAttribute('aria-valuetext', readings[0].textContent + ', ' +
+        series.map(([key, label]) => label + ' ' + sample(key, i).toFixed(2) + ' bpm').join(', '));
+      svg.querySelector('g').setAttribute('transform', `translate(${x(i)},0)`);
+      const dots = svg.querySelectorAll('circle');
+      series.forEach(([key], j) => {
+        const v = sample(key, i);
+        dots[j].setAttribute('cy', y(v));
+        readings[j + 1].textContent = v.toFixed(2);
+      });
+    }
+    function draw() {
+      svg.setAttribute('aria-valuemax', limit * trace.interval);
+      right = svg.clientWidth - 16;
+      const zoom = limit !== last;
+      const [from, to] = trace.turn.map(t => x(t / trace.interval));
+      const ticks = zoom ? [0, 30, 60, 90, 120] : [0, 5, 10, 15, 20, 25, 30];
+      const axis = ticks.map(t => `<text x="${x(t * (zoom ? 1 : 60) / trace.interval)}" y="149" text-anchor="middle">${t}${zoom ? 's' : 'm'}</text>`).join('');
+      const grid = [80, 81, 82, 83].map(v =>
+        `<text x="0" y="${y(v)+4}">${v}</text><path stroke="var(--line)" d="M${left} ${y(v)}H${right}"/>`).join('');
+      const curves = series.map(([key,,color]) => {
+        const points = trace[key].slice(0, limit+1).map((v,i) => x(i).toFixed(2) + ',' + y(v).toFixed(2));
+        if (points.length <= limit) points.push(right + ',' + y(sample(key, limit)));
+        return `<polyline points="${points.join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" ${key === 'lateral' ? 'stroke-dasharray="4 3"' : ''}/>`;
+      }).join('');
+      const dots = series.map(([,,color]) => `<circle r="3" fill="${color}"/>`).join('');
+      svg.innerHTML = `<rect x="${from}" y="10" width="${to-from}" height="123" fill="var(--stage)"/>
+        ${grid}${axis}${curves}<g><path stroke="var(--muted)" opacity=".6" d="M0 10V133"/>${dots}</g>`;
+      inspect(initial);
+    }
+    ranges.forEach((button, i) => button.onclick = () => {
+      limit = i ? 120 / trace.interval : last;
+      ranges.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      draw();
+    });
+    svg.onkeydown = e => {
+      const actions = {ArrowLeft: index-1, ArrowRight: index+1, ArrowDown: index-1, ArrowUp: index+1,
+        PageUp: index+60, PageDown: index-60, Home: 0, End: limit};
+      if (Object.hasOwn(actions, e.key)) {
+        e.preventDefault();
+        e.stopPropagation();
+        inspect(Math.max(0, Math.min(limit, actions[e.key])));
+      }
+    };
+    svg.onpointermove = svg.onpointerdown = e => {
+      const f = (e.clientX - svg.getBoundingClientRect().left - left) / (right - left);
+      inspect(Math.round(limit * Math.max(0, Math.min(1, f))));
+    };
+    svg.onpointerleave = e => { if (e.pointerType === 'mouse') inspect(initial); };
+    return draw;
+  }
+
+  function bindPopover(box, hideOther) {
     const button = box.querySelector('button');
-    const panel = box.querySelector('#ps-evidence');
+    const panel = box.querySelector('[role="region"]');
+    const draw = panel.id === 'ps-mhr-chart' ? bindMhr(panel) : null;
     let pinned = false;
     function open() {
+      if (!panel.hidden) return;
+      hideOther();
       panel.hidden = false;
+      panel.style.maxHeight = '';
+      draw?.();
       button.setAttribute('aria-expanded', 'true');
       // Anchor to the result without moving the table, even on a narrow screen.
       const rect = button.getBoundingClientRect();
@@ -174,20 +281,29 @@ const postureScope = (function () {
       panel.hidden = true;
       button.setAttribute('aria-expanded', 'false');
     }
-    box.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') open(); });
-    box.addEventListener('pointerleave', e => {
+    const target = draw ? box.closest('td') : box;
+    const label = draw && target.previousElementSibling;
+    const enter = e => { if (e.pointerType !== 'touch') open(); };
+    target.addEventListener('pointerenter', enter);
+    if (label) {
+      label.addEventListener('pointerenter', enter);
+      label.addEventListener('pointerleave', e => {
+        if (!pinned && !target.contains(e.relatedTarget) && !box.matches(':focus-within')) hide();
+      });
+    }
+    target.addEventListener('pointerleave', e => {
       if (e.pointerType !== 'touch' && !pinned && !box.matches(':focus-within')) hide();
     });
-    box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) hide(); });
+    box.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) hide(); });
     button.addEventListener('focus', () => { if (button.matches(':focus-visible')) open(); });
     button.addEventListener('click', () => {
       if (pinned) return hide();
       pinned = true;
       open();
     });
-    return () => {
+    return (restoreFocus = true) => {
       if (panel.hidden) return false;
-      if (panel.contains(document.activeElement)) button.focus({preventScroll: true});
+      if (restoreFocus && panel.contains(document.activeElement)) button.focus({preventScroll: true});
       hide();
       return true;
     };
@@ -219,12 +335,14 @@ const postureScope = (function () {
       const label = `<th scope="row" aria-label="${name} heart rate (${abbr}) in bpm">
         <span>${icon}<span>${name} </span>${abbr} <small>bpm</small></span>
         ${run === 'lateral' ? '' : inlineSource(study)}</th>`;
+      const reading = run === 'lateral' ? value.toFixed(1) : `${change} <small>(${value.toFixed(1)} bpm)</small>`;
+      const model = `<td class="ps-model">${abbr === 'MHR' ? mhrComparison(reading) : reading}</td>`;
       if (run === 'lateral') {
-        return `<tr>${label}<td class="ps-model">${value.toFixed(1)}</td><td>Reference</td>
+        return `<tr>${label}${model}<td>Reference</td>
           <td class="ps-source">—</td></tr>`;
       }
       const observation = study.studies ? sourceDetails(study) : delta.split(' · ').map(s => `<span>${text(s)}</span>`).join(' ');
-      return `<tr>${label}<td class="ps-model">${change} <small>(${value.toFixed(1)} bpm)</small></td>
+      return `<tr>${label}${model}
         <td>${observation}</td>${sourceCell(study)}</tr>`;
     }).join('');
   }
@@ -255,11 +373,14 @@ const postureScope = (function () {
     const back = document.getElementById('ps-back');
     const rail = panel.querySelector('.ps-rail');
     let index = 0;
-    let hideStudies;
+    let popovers = [];
+    function hidePopovers(except = null, restore = true) {
+      return popovers.filter(p => p.box !== except).some(p => p.hide(restore));
+    }
     document.addEventListener('pointerdown', e => {
-      if (!e.target.closest('.ps-studies')) hideStudies?.();
+      hidePopovers(e.target.closest('.ps-studies, .ps-mhr'), false);
     });
-    window.addEventListener('resize', () => hideStudies?.());
+    window.addEventListener('resize', () => hidePopovers());
     rail.innerHTML = steps.map((s, i) =>
       `<button type="button" aria-label="${i+1}. ${text(s.title)}">${i+1}</button>`).join('');
 
@@ -302,8 +423,9 @@ const postureScope = (function () {
       toggle.setAttribute('aria-expanded', 'true');
       diagram.dataset.posture = step.phase;
       showResults(step);
-      const box = diagram.querySelector('.ps-studies');
-      hideStudies = box && bindStudies(box);
+      popovers = Array.from(diagram.querySelectorAll('.ps-studies, .ps-mhr'), box => ({
+        box, hide: bindPopover(box, () => hidePopovers(box, false))
+      }));
       Array.from(rail.children).forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
       const views = step.fit ? `<div class="seg ps-ivc-views" role="group" aria-label="IVC measurements and model calibration">
         <button type="button" data-ivc-view="mri" aria-pressed="true">MRI measurements</button>
@@ -347,7 +469,7 @@ const postureScope = (function () {
     }
     function close() {
       if (panel.hidden) return;
-      hideStudies?.();
+      hidePopovers();
       panel.hidden = true;
       delete diagram.dataset.posture;
       toggle.setAttribute('aria-expanded', 'false');
@@ -360,7 +482,7 @@ const postureScope = (function () {
     document.getElementById('ps-close').addEventListener('click', dismiss);
     document.addEventListener('keydown', e => {
       if (panel.hidden || dialog.open || e.key !== 'Escape') return;
-      if (hideStudies?.()) {
+      if (hidePopovers()) {
         e.preventDefault();
         e.stopImmediatePropagation();
       } else if (!document.fullscreenElement) dismiss();
