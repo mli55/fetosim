@@ -17,6 +17,7 @@
     "clark": ["Clark 2023 & supplement", "https://doi.org/10.3390/biology12091268", "Clark 2023"],
     "summers": ["Summers 2011", "https://doi.org/10.1111/j.1553-2712.2011.01166.x"],
     "carsonNetwork": ["Carson 2019 §2.1.1 · Fig. 1", "https://doi.org/10.1007/s10237-019-01135-3"],
+    "carsonResistance": ["Carson 2019 · Eq. 8", "https://doi.org/10.1007/s10237-019-01135-3"],
     "carson": ["Carson 2019 §2.1.5", "https://doi.org/10.1007/s10237-019-01135-3"],
     "volume": ["Costanzo, Physiology · ch. 4, long-term blood pressure control"],
     "auckland": ["VirtualPregnancy · placenta-simulations", "https://github.com/VirtualPregnancy/placenta-simulations"],

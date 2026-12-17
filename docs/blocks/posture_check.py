@@ -37,6 +37,24 @@ GRADIENT = 1.5  # mmHg, model design assumption. Not measured by this study.
 HR_ONLY = dict(X_BR_ON=1., X_CP_ON=0., X_BR_GR=0., X_BR_GV=0.)
 
 
+def apply_leg_response(solver, reference):
+    """Carson 2019 Eq. 8 on the leg/pelvic arterial branch of the private Pages build.
+
+    Use the upstream pressure (Carson thesis Fig. 3.1), zero external pressure
+    and the fitted lateral mean as reference in this non-pulsatile model.
+    """
+    src = solver.HERE / 'posture.c'
+    if src.resolve().is_relative_to(DOCS.parent) or reference <= 5:
+        raise ValueError('Expected a temporary solver and a reference pressure above 5 mmHg')
+    code = src.read_text()
+    anchor = '    double qtl_a = (p_dist - pt_l)/rtisa_l,'
+    assert code.count(anchor) == 1 and 'leg_reference' not in code
+    src.write_text(code.replace(anchor, f"""    const double leg_reference = {reference:.17g};
+    rtisa_l *= p_dist > 5.0 ? (leg_reference - 5.0)/(p_dist - 5.0) : INFINITY;
+""" + anchor))
+    solver._lib = None  # Recompile the private copy after fitting the original baseline.
+
+
 def integrate(p, turn=False):
     p = p.copy()
     state = L.steady_state(p)
@@ -116,11 +134,12 @@ def flow_checks(p, left, supine):
     def param(key):
         return float(p[L.IDX[key]])
 
-    # At rest, inflow and outflow balance in the lower bed. Its arterial and
-    # venous resistances are in series. The two postures use the same values.
+    # At equilibrium the arterial and venous resistances are in series.
+    # Only the arterial part varies with the upstream pressure.
     assert param('X_RLEG_SUP') == 1
-    r_low = ((param('M_RTISA') * param('X_RSYS') + param('M_RTISV'))
-             * param('X_TISSCALE') / param('X_FLOW_LOW'))
+    scale = param('X_TISSCALE') / param('X_FLOW_LOW')
+    arterial = param('M_RTISA') * param('X_RSYS') * scale
+    reference = left['p_dist'][-120:].mean()
     # The solver uses mL/s. The tour displays L/min and mmHg·min/L.
     to_l_min = 60 / 1000
     checks = []
@@ -135,6 +154,7 @@ def flow_checks(p, left, supine):
             multiplier = param(f'X_K{segment}') if run is supine else 1.
             np.testing.assert_allclose(drop / mean(flow), param(f'X_RIVC{segment}') * multiplier)
         pressure_drop = mean('map_m') - lower
+        r_low = arterial * (reference - 5) / (mean('p_dist') - 5) + param('M_RTISV') * scale
         legs = pressure_drop / r_low
         uterus = mean('q_ut')
         np.testing.assert_allclose((lower - central) / param('X_RAZ'), mean('q_az'))
@@ -142,18 +162,19 @@ def flow_checks(p, left, supine):
         np.testing.assert_allclose(pressure_drop / mean('r_ut'), uterus)
         np.testing.assert_allclose(legs + uterus, mean('q_bif'))
         checks.append(dict(lower=lower, renal=renal, central=central, arterial=mean('map_m'),
-                           legs=legs * to_l_min, uterus=uterus * to_l_min,
+                           legs=legs * to_l_min, uterus=uterus * to_l_min, legResistance=r_low / to_l_min,
                            uterineResistance=mean('r_ut') / to_l_min))
-    return dict(ivcStart=IVC_START, azygosResistance=param('X_RAZ') / to_l_min,
-                legResistance=r_low / to_l_min, positions=checks)
+    return dict(ivcStart=IVC_START, azygosResistance=param('X_RAZ') / to_l_min, positions=checks)
 
 
 def calculate():
     p, weights, initial = fit_left({k: MEANS[k][1] for k in LEFT})
+    apply_leg_response(L, simulate(p)['map_m'])
     frozen = fit_ivc(p, {k: MEANS[k][2] for k in SUPINE})
     assert set(np.flatnonzero(p != frozen)) == {L.IDX['X_K1'], L.IDX['X_K2']}
     rest, turn = integrate(p), integrate(frozen, turn=True)
     left, supine = summarize(rest), summarize(turn)
+    np.testing.assert_allclose([left[k] for k in LEFT], [MEANS[k][1] for k in LEFT], rtol=1e-5)
     for run in (rest, turn):
         np.testing.assert_allclose(run['m_br'], 1.)
         np.testing.assert_allclose(run['dvu'], 0.)

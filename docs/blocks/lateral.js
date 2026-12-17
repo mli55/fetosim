@@ -10,6 +10,7 @@ function lateralModel(D, pipeline) {
   const references = {
     [base]: 'jongen', [fetalBase]: 'jongen', [regulation]: 'jongen', 'A §2.4': 'jongen',
     [cordLaw]: 'jongenB', 'Jongen B · Eq. 3': 'jongenB', 'Derived · Jongen B': 'jongenB',
+    'Carson 2019 · Eq. 8': 'carsonResistance',
     [fit]: 'trial', 'Our fit · supine': 'trial', [lateralFlow]: 'trial'
   };
   const par = (key, unit, source = derived) => [key, +p[key].toPrecision(5) + (unit ? ' ' + unit : ''), source];
@@ -22,9 +23,12 @@ function lateralModel(D, pipeline) {
     add(key, name, description,
       [['map_m', 'arteries'], pressure], [inflow, outflow],
       [share(shareName, fraction, lateralFlow), par('M_RTISA', 'mmHg·s/mL', base), par('M_RTISV', 'mmHg·s/mL', base),
-        par('X_RSYS', '×', fit), par('X_TISSCALE', '×'), par('M_CTIS', 'mL/mmHg', base)],
+        par('X_RSYS', '×', fit), par('X_TISSCALE', '×'), par('M_CTIS', 'mL/mmHg', base),
+        ...(key === 'legs' ? [['P_ref', p.X_MAPSET.toFixed(2) + ' mmHg', rest], ['P_zf', '5 mmHg', 'Carson 2019 · Eq. 8']] : [])],
       ['blood volume', 'oxygen mass'],
-      `share = ${shareName}\nC = M_CTIS × share\nR_a = M_RTISA × X_RSYS × X_TISSCALE / share\nR_v = M_RTISV × X_TISSCALE / share\n${inflow} = (map_m − pt_${symbol}) / R_a\n${outflow} = (pt_${symbol} − ${pressure[0]}) / R_v\ndV/dt = ${inflow} − ${outflow}`);
+      `share = ${shareName}\nC = M_CTIS × share\nR_a = M_RTISA × X_RSYS × X_TISSCALE / share` +
+      (key === 'legs' ? ' × (P_ref − P_zf) / (map_m − P_zf)' : '') +
+      `\nR_v = M_RTISV × X_TISSCALE / share\n${inflow} = (map_m − pt_${symbol}) / R_a\n${outflow} = (pt_${symbol} − ${pressure[0]}) / R_v\ndV/dt = ${inflow} − ${outflow}`);
   const vein = (key, name, desc, ins, out, f, balance) => add(key, name, desc, ins, [out],
     [share(f, p[f] ?? 1 - p.X_FVEN_LOW - p.X_FVEN_REN, key === 'central' ? derived : assumed),
       par('M_CVEN', 'mL/mmHg', base), par('M_VVEN0', 'mL', base)],

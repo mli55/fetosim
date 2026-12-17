@@ -13,7 +13,7 @@ afferent signal and vagal tones; Ursino afferent, efferent and effector signals)
 the dynamics are those of model/core.c.
 Saved per run: 1-s samples (every 50th step); for the pulsatile maternal signals of cm2, the mean, max and min over one
 heart period centred on each sample (beat mean, systolic, diastolic). The first three also include 2-s bin means of
-FHR and MHR (of the 0.1-s samples). The left-lateral run uses the unmodified model/posture solver and its native
+FHR and MHR (of the 0.1-s samples). The left-lateral run uses the same leg pressure response as the tour and native
 units, including mL/s for blood flow and mL O2/s for placental oxygen transfer.
 Also reproduce the two-position comparison in posture_check.json and both plots in mhr.html (requires SciPy).
 Run from anywhere: python docs/blocks/run.py, then python docs/blocks/build.py"""
@@ -65,8 +65,10 @@ def instrumented_model(dst):
 def left_lateral(put):
     """Use the same fitted baseline and 30-minute settling period as mhr_response.py."""
     from fetosim.model.posture import posture as solver
+    from posture_check import apply_leg_response
 
     trial = json.loads((HERE / 'posture_check.json').read_text())
+    apply_leg_response(solver, trial['flowChecks']['positions'][0]['arterial'])
     p = solver.build(design={'g_vl': trial['gradient']}, S_WUM=1., S_GAIN=1., **trial['settings'])
     initial = solver.steady_state(p)
     _, settled, ok = solver.run(p, initial, 1800, post=0.)

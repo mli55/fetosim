@@ -40,7 +40,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
 <main>
 <nav><a href="index.html?posture=fit">← How we fit</a><a href="https://doi.org/10.1080/14767058.2018.1478958">Humphries et al. (2019) · Table 3 ↗</a></nav>
 <h1>Left lateral → Supine</h1>
-<p>We fit five left lateral flows, then lock the baseline. For the supine position, we adjust only the two inferior vena cava (IVC) resistances to match the two IVC flows.</p>
+<p>We fit five left lateral flows, then lock the baseline. For the supine position, we fit only the two inferior vena cava (IVC) resistance multipliers to the two IVC flows.</p>
 <article>
 <header><strong>One study, two positions</strong>
 <div class="switch" role="group" aria-label="Supine results">
@@ -57,6 +57,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
 <p id="finding"></p>
 <details><summary>Which parameters changed?</summary>
 <p id="fit"></p><p id="turn"></p>
+<p>Leg and pelvic arterial resistance varies with mean arterial pressure relative to the left lateral baseline (<a href="https://doi.org/10.1007/s10237-019-01135-3">Carson 2019 · Eq. 8</a>). Uterine resistance parameters stay fixed.</p>
 <p>The study did not measure venous pressure. The assumed pressure drop affects the fitted resistance multipliers. Other parameter choices can also match the baseline.</p>
 </details>
 <footer>Exploratory group comparison · 12 participants, with different numbers of readable scans at each site. The text reports eight readable supine IVC origins, while Table 3 lists nine. The model has no separate aortic flow output at the renal level. Stroke volume depends on cardiac output and heart rate.</footer>
@@ -91,7 +92,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
     "azygos": 0.04865522,
     "other": 0.03055212
   },
-  "uterineChange": -0.13226413,
+  "uterineChange": -0.12284651,
   "settings": {
     "X_RSYS": 1.8077314,
     "X_RIVC1": 0.0385996,
@@ -100,8 +101,8 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
     "X_ROV": 0.2113787,
     "X_FLOW_LOW": 0.1505105,
     "X_FLOW_REN": 0.2725189,
-    "X_K1": 8.0014099,
-    "X_K2": 10.1693326,
+    "X_K1": 7.6499398,
+    "X_K2": 9.9020808,
     "X_BR_GHR": 0.6,
     "X_BR_TAU": 3.0,
     "X_BR_ON": 1.0,
@@ -111,7 +112,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
   },
   "map": [
     101.16,
-    90.7
+    91.5
   ],
   "rows": [
     {
@@ -158,7 +159,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
       ],
       "model": [
         5.49,
-        4.857771
+        4.84768
       ],
       "used": [
         true,
@@ -175,7 +176,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
       ],
       "model": [
         0.31,
-        1.030727
+        1.00015
       ],
       "used": [
         true,
@@ -192,7 +193,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
       ],
       "model": [
         1.67,
-        1.449119
+        1.40763
       ],
       "used": [
         true,
@@ -209,7 +210,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
       ],
       "model": [
         68.625,
-        56.306032
+        56.502345
       ],
       "used": [
         false,
@@ -259,7 +260,7 @@ function show(change) {
       <td class="${role==='Check'?'check':''}">${role}</td>`;
   }
   el('caption').textContent = change ? 'Changes subtract the left lateral group mean. The paper reports paired percentages separately.' :
-    'Only the first five rows set the baseline. Checks compare the supine outputs with measurements held out of the supine fit.';
+    'The first five rows set the baseline. We used the three supine checks to compare model versions after fitting only the two IVC flows.';
 }
 buttons.forEach((b, i) => b.onclick = () => show(i === 1));
 const [origin,,co,az,ao] = data.rows;

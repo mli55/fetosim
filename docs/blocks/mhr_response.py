@@ -1,6 +1,6 @@
 """Rebuild the two simulated posture comparisons in docs/mhr.html.
 
-Run python3 -B docs/blocks/mhr_response.py (NumPy and a C compiler).
+Run python3 -B docs/blocks/mhr_response.py (NumPy, SciPy and a C compiler).
 """
 import json
 from pathlib import Path
@@ -15,8 +15,10 @@ SIGNALS = {'mhr': 'hr_m', 'fhr': 'fhr'}
 
 
 def simulate(baseline):
+    from posture_check import apply_leg_response
     solver = baseline.posture
     trial = json.loads((HERE / 'posture_check.json').read_text())
+    apply_leg_response(solver, trial['flowChecks']['positions'][0]['arterial'])
     p = solver.build(design={'g_vl': trial['gradient']}, S_WUM=1., S_GAIN=1.,
                      **trial['settings'])
     initial = solver.steady_state(p)

@@ -334,7 +334,7 @@ const postureScope = (function () {
     }
 
     function flowCalculation({calculation, parameters}) {
-      const {positions, azygosResistance, legResistance} = trial.flowChecks;
+      const {positions, azygosResistance} = trial.flowChecks;
       const pair = key => positions.map(p => p[key]);
       const fmt = (n, digits = 2) => n.toFixed(digits);
       const table = (title, body, heading = 'Model') => `<table class="ps-results ps-calc" aria-label="${title}">
@@ -391,8 +391,9 @@ const postureScope = (function () {
             row('Arteries', 'mmHg', pair('arterial')) +
             row('Lower veins', 'mmHg', pair('lower')) +
             row('Pressure drop', 'mmHg', drop) +
-            row('Legs & pelvis', 'mmHg·min/L', positions.map(() => legResistance)) +
-            equation(`${fmt(drop[1])} ÷ ${fmt(legResistance)}`, back.legs) +
+            row('Legs & pelvis', 'mmHg·min/L', pair('legResistance')) +
+            equation(`${fmt(drop[1])} ÷ ${fmt(back.legResistance)}`, back.legs,
+                     `Arterial resistance varies with pressure (${paper('carsonResistance')}).`) +
             row('Uterus', 'mmHg·min/L', pair('uterineResistance')) +
             equation(`${fmt(drop[1])} ÷ ${fmt(back.uterineResistance)}`, back.uterus))}
         </details>`;
