@@ -295,30 +295,28 @@ const postureScope = (function () {
     }
     const percent = n => (100 * n).toFixed(1) + '%';
     const output = flows.qco_m.study[0];
+    function parameterLabel(key, name, help) {
+      return `<div class="ps-param">
+        <button type="button" aria-controls="ps-help-${key}" aria-describedby="ps-help-${key}" aria-expanded="false">${text(name)}</button>
+        <div id="ps-help-${key}" role="tooltip" hidden>${help}</div>
+      </div>`;
+    }
     function parameterTable(detail, prose) {
-      const baseline = !!detail.settings;
-      const entries = Object.entries(detail.settings || detail.parameters);
-      const rows = entries.map(([key, param]) => {
+      const rows = Object.entries(detail.settings).map(([key, param]) => {
         const weight = Object.hasOwn(trial.weights, key);
         const fmt = n => weight ? percent(n) : '×' + n.toFixed(2);
-        const name = baseline ? (weight ? param.name + ' weight' : param.name) : param[0] + ' · ' + param[1];
+        const name = weight ? param.name + ' weight' : param.name;
         const fitted = weight ? trial.weights[key] : trial.settings[key];
-        const source = baseline ? '<td aria-label="Absent before the posture model">/</td>'
-          : `<td>${fmt(trial.reference[key])}</td>`;
-        const help = baseline ? prose(param.help) : text(param[2]);
+        const help = prose(param.help);
         const startFlow = param.flow ? flows[param.flow].study[0] : trial.initial[key] * output;
         const calculation = param.calculation ? `<strong>${prose(param.calculation)}</strong>` : '';
         const example = weight ? `<strong>Starting weight · flow ÷ cardiac output</strong>${startFlow.toFixed(2)} ÷ ${output.toFixed(2)} = ${percent(trial.initial[key])}
           <strong>Fitted weight · ${fmt(fitted)}</strong>We use this weight to calculate vessel resistance.` : '';
-        return `<tr><th scope="row"><div class="ps-param">
-          <button type="button" aria-controls="ps-help-${key}" aria-describedby="ps-help-${key}" aria-expanded="false">${text(name)}</button>
-          <div id="ps-help-${key}" role="tooltip" hidden>${help}${calculation}${example}</div>
-        </div></th>${source}<td>${fmt(fitted)}</td></tr>`;
+        return `<tr><th scope="row">${parameterLabel(key, name, help + calculation + example)}</th>
+          <td aria-label="Absent before the posture model">/</td><td>${fmt(fitted)}</td></tr>`;
       });
-      return `<table class="ps-results" aria-label="${baseline ? 'Left lateral' : 'Supine'} parameter changes">
-        <thead><tr><th scope="col">Parameter</th>
-          <th scope="col">${baseline ? 'Ours' : 'Left lateral'}</th>
-          <th scope="col">${baseline ? 'Fitted' : 'Supine'}</th></tr></thead>
+      return `<table class="ps-results" aria-label="Left lateral parameter changes">
+        <thead><tr><th scope="col">Parameter</th><th scope="col">Ours</th><th scope="col">Fitted</th></tr></thead>
         <tbody>${rows.join('')}</tbody></table>`;
     }
 
@@ -335,19 +333,34 @@ const postureScope = (function () {
       }).join('')}</figure>`;
     }
 
-    function flowCalculation(kind) {
+    function flowCalculation({calculation, parameters}) {
       const {positions, azygosResistance, legResistance} = trial.flowChecks;
       const pair = key => positions.map(p => p[key]);
       const fmt = (n, digits = 2) => n.toFixed(digits);
-      const table = (title, body) => `<table class="ps-results ps-calc" aria-label="${title}">
-        <thead><tr><th scope="col">Model</th><th scope="col">Left lateral</th><th scope="col">Supine</th></tr></thead>
+      const table = (title, body, heading = 'Model') => `<table class="ps-results ps-calc" aria-label="${title}">
+        <thead><tr><th scope="col">${heading}</th><th scope="col">Left lateral</th><th scope="col">Supine</th></tr></thead>
         <tbody>${body}</tbody></table>`;
       const row = (label, unit, values, digits = 2, result = false) =>
         `<tr${result ? ' class="ps-total"' : ''}><th scope="row">${label} <small>${unit}</small></th>
           ${values.map(v => `<td>${fmt(v, digits)}</td>`).join('')}</tr>`;
-      const equation = (expression, value, rule = '') =>
-        `<tr class="ps-equation"><td colspan="3">${rule ? `<div>${rule}</div>` : ''}${expression} ≈ <strong>${fmt(value)} L/min</strong></td></tr>`;
-      if (kind === 'azygos') {
+      const equation = (expression, value, rule = '', unit = ' L/min') =>
+        `<tr class="ps-equation"><td colspan="3">${rule ? `<div>${rule}</div>` : ''}${expression} ≈ <strong>${fmt(value)}${unit}</strong></td></tr>`;
+      if (parameters) {
+        return Object.entries(parameters).map(([key, segment]) => {
+          const {symbol, name, flow, from, to, help} = segment;
+          const drop = positions.map(p => p[from] - p[to]);
+          const {study, model} = flows[flow];
+          // Check the fitted multiplier from the solved pressure drops and flows.
+          const r = drop.map((dp, i) => dp / model[i]);
+          return table(`${name} resistance multiplier`,
+            row('Measured flow', 'L/min', study) +
+            row('Model ΔP', 'mmHg', drop, 5) +
+            row('R = ΔP ÷ flow', 'mmHg·min/L', r, 4, true) +
+            equation(`${symbol} = ${fmt(r[1], 4)} ÷ ${fmt(r[0], 4)}`, trial.settings[key], '', ''),
+            parameterLabel(key, `${symbol} · ${name}`, text(help)));
+        }).join('');
+      }
+      if (calculation === 'azygos') {
         const drop = positions.map(p => p.lower - p.central);
         const flow = flows.q_az.model;
         return table('Azygos flow from venous pressures and resistance',
@@ -388,6 +401,7 @@ const postureScope = (function () {
     function detailContent({detail, rates}) {
       const prose = s => cite(s.replace(/\{(\w+)(?:\.(\w+))?\}/g, (_, id, field) => {
         if (id === 'gradient') return trial.gradient;
+        if (id === 'ivcStart') return trial.flowChecks.ivcStart;
         if (id === 'baseR') return trial.baseResistance.toFixed(2);
         if (id === 'scale') return trial.settings.X_RSYS.toFixed(2);
         if (id === 'scaledR') return (trial.baseResistance * trial.settings.X_RSYS).toFixed(2);
@@ -400,15 +414,18 @@ const postureScope = (function () {
         return reading(field === 'model' ? row.model : row.measured, row.unit);
       }));
       let rows = '';
-      if (detail.settings || detail.parameters) {
+      if (detail.settings) {
         rows = parameterTable(detail, prose);
-      } else if (detail.calculation) {
-        rows = flowCalculation(detail.calculation);
+      } else if (detail.parameters || detail.calculation) {
+        rows = flowCalculation(detail);
       } else if (detail.inputs) {
         rows = `<div class="ps-numbers">${detail.inputs.map((row, i) => readout(row, i, true)).join('')}</div>`;
       }
-      const note = detail.note ? `<p>${prose(detail.note)}</p>` : '';
-      return `<p>${prose(detail.description)}</p>${rows}${note}`;
+      if (detail.method) {
+        rows += `<details class="ps-branches"><summary>Fit method and assumptions</summary>
+          ${detail.method.map(line => `<p>${prose(line)}</p>`).join('')}</details>`;
+      }
+      return `<p>${prose(detail.description)}</p>${rows}`;
     }
     function measurements(step) {
       const readouts = step.detail.calculation ? checkPlot(step.metrics) : step.trial ? '' : `<div class="ps-numbers">${step.highlights.map((row, i) =>
@@ -448,6 +465,7 @@ const postureScope = (function () {
       diagram.dataset.posture = step.phase;
       showResults(step);
       Array.from(rail.children).forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
+      tabs[1].textContent = step.detail.calculation ? 'How we calculate' : 'How we fit';
       views[0].innerHTML = measurements(step);
       views[1].innerHTML = detailContent(step);
       popovers = Array.from(diagram.querySelectorAll(popoverSelector), box => ({
@@ -477,7 +495,7 @@ const postureScope = (function () {
     }
     function fitLabels(parameters) {
       const resistance = (key, site, y) => {
-        const [symbol, name] = parameters[key];
+        const {symbol, name} = parameters[key];
         return `<g transform="translate(41 ${y})"><title>${text(name)}</title>
           <text class="ps-site" text-anchor="end" y="-13">${text(labels[site].name)}</text>
           <text text-anchor="end">${text(symbol)} <tspan>resistance</tspan></text></g>`;

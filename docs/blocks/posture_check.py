@@ -28,6 +28,7 @@ MEANS = {
 }
 LEFT = ('q_orig', 'q_ivc', 'qco_m', 'q_az', 'q_bif')
 SUPINE = ('q_orig', 'q_ivc')
+IVC_START = 2.  # Initial guess for each supine multiplier during the joint fit.
 GRADIENT = 1.5  # mmHg, model design assumption. Not measured by this study.
 
 # The Pages comparison keeps only arterial feedback on maternal heart rate.
@@ -89,7 +90,7 @@ def fit_ivc(p, target):
         got = simulate(with_k(logk), turn=True)
         return [got[k] / target[k] - 1 for k in SUPINE]
 
-    fit = least_squares(error, np.log([2., 2.]), diff_step=.002,
+    fit = least_squares(error, np.log([IVC_START, IVC_START]), diff_step=.002,
                         bounds=(np.zeros(2), np.log([5000., 500.])))
     assert fit.success and max(abs(fit.fun)) < 1e-5 and not fit.active_mask.any()
     return with_k(fit.x)
@@ -111,7 +112,7 @@ def original_rest():
 
 
 def flow_checks(p, left, supine):
-    """Inputs to the step 3–4 calculations, averaged over the same final minute as the table."""
+    """Inputs to the step 2–4 calculations, averaged over the same final minute as the table."""
     def param(key):
         return float(p[L.IDX[key]])
 
@@ -127,7 +128,12 @@ def flow_checks(p, left, supine):
         def mean(key):
             return float(run[key][-120:].mean())
 
-        lower, central = mean('p_vl'), mean('p_cv')
+        lower, renal, central = mean('p_vl'), mean('p_vr'), mean('p_cv')
+        # The fit solves both segments together. Verify the resistance ratios
+        # independently from the resulting pressures and flows at each endpoint.
+        for segment, drop, flow in ((1, lower - renal, 'q_orig'), (2, renal - central, 'q_ivc')):
+            multiplier = param(f'X_K{segment}') if run is supine else 1.
+            np.testing.assert_allclose(drop / mean(flow), param(f'X_RIVC{segment}') * multiplier)
         pressure_drop = mean('map_m') - lower
         legs = pressure_drop / r_low
         uterus = mean('q_ut')
@@ -135,10 +141,10 @@ def flow_checks(p, left, supine):
         np.testing.assert_allclose(mean('hr_m') * mean('sv_m') / 60, mean('qco_m'))
         np.testing.assert_allclose(pressure_drop / mean('r_ut'), uterus)
         np.testing.assert_allclose(legs + uterus, mean('q_bif'))
-        checks.append(dict(lower=lower, central=central, arterial=mean('map_m'),
+        checks.append(dict(lower=lower, renal=renal, central=central, arterial=mean('map_m'),
                            legs=legs * to_l_min, uterus=uterus * to_l_min,
                            uterineResistance=mean('r_ut') / to_l_min))
-    return dict(azygosResistance=param('X_RAZ') / to_l_min,
+    return dict(ivcStart=IVC_START, azygosResistance=param('X_RAZ') / to_l_min,
                 legResistance=r_low / to_l_min, positions=checks)
 
 

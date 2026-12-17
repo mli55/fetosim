@@ -406,12 +406,21 @@
       ],
       "finding": "Only these two supine measurements guide the fit. We keep the other three for comparison.",
       "detail": {
-        "description": "We lock the five baseline settings. Only the two IVC resistance multipliers change to match the two supine IVC flows.",
+        "description": "We keep Step 1 fixed and fit K₁ and K₂ together to the two supine flows. Each K is the supine resistance (R) divided by the left lateral resistance.",
         "parameters": {
-          "X_K2": ["K₂", "Upper IVC resistance", "This factor multiplies resistance above the renal veins when the mother lies on her back. We fit it to the upper IVC flow."],
-          "X_K1": ["K₁", "Lower IVC resistance", "This factor multiplies resistance between the IVC origin and the renal veins when the mother lies on her back. We fit it to flow at the IVC origin."]
+          "X_K2": {
+            "symbol": "K₂", "name": "Upper IVC", "flow": "q_ivc", "from": "renal", "to": "central",
+            "help": "Above the renal veins, ΔP is the pressure at the renal vein junction minus central venous pressure."
+          },
+          "X_K1": {
+            "symbol": "K₁", "name": "Lower IVC", "flow": "q_orig", "from": "lower", "to": "renal",
+            "help": "Below the renal veins, ΔP is the pressure at the IVC origin minus the pressure at the renal vein junction."
+          }
         },
-        "note": "We assume a {gradient} mmHg pressure drop on the left side, split equally across the two segments. This assumption affects both multipliers."
+        "method": [
+          "We start both multipliers at {ivcStart}. For each pair, we simulate 30 minutes supine and average the last minute of each flow. We choose the pair that minimizes the sum of the two squared relative flow errors.",
+          "To set the initial resistances, we split an assumed {gradient} mmHg pressure drop equally between the segments. The model then calculates the pressure drop (ΔP) across each segment for each posture."
+        ]
       }
     },
     {

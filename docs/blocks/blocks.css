@@ -159,6 +159,9 @@ body.fig .modelbar, body.fig #steps, body.fig .key { display: none !important; }
 .ps-branches { font-size: 14px; }
 .ps-branches summary { color: var(--accent); cursor: pointer; font-weight: 550; }
 .ps-branches[open] .ps-calc { margin: 6px 0; }
+.ps-branches p { margin-top: 6px; }
+.ps-calc thead .ps-param { color: var(--ink); font-size: 14px; }
+.ps-calc td + td { padding-left: 12px; }
 .ps-param > button {
   display: block; text-align: inherit; padding: 0; margin: 0; border: 0; font: inherit;
   background: none; color: inherit; text-decoration: none; cursor: default;
@@ -175,8 +178,8 @@ body.fig .modelbar, body.fig #steps, body.fig .key { display: none !important; }
 #diagram[data-posture="baseline"] .ps-results td:last-child { width: 18%; }
 @media screen and (max-height: 790px), screen and (max-width: 1320px) {
   .ps-results :is(th, td) { padding-block: 3px; }
-  #diagram[data-posture="baseline"] #ps-tour { padding-block: 8px; gap: 10px; }
-  #diagram[data-posture="baseline"] .ps-copy { gap: 7px; font-size: 15px; line-height: 1.38; }
+  #diagram:is([data-posture="baseline"], [data-posture="compression"]) #ps-tour { padding-block: 8px; gap: 10px; }
+  #diagram:is([data-posture="baseline"], [data-posture="compression"]) .ps-copy { gap: 7px; font-size: 15px; line-height: 1.38; }
 }
 #ps-labels .ps-baseline-fit .ps-resistance { --mark: var(--accent); }
 #ps-labels .ps-baseline-fit .ps-weight { --mark: var(--c4); }

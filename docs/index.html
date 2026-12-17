@@ -674,6 +674,9 @@ body.fig .modelbar, body.fig #steps, body.fig .key { display: none !important; }
 .ps-branches { font-size: 14px; }
 .ps-branches summary { color: var(--accent); cursor: pointer; font-weight: 550; }
 .ps-branches[open] .ps-calc { margin: 6px 0; }
+.ps-branches p { margin-top: 6px; }
+.ps-calc thead .ps-param { color: var(--ink); font-size: 14px; }
+.ps-calc td + td { padding-left: 12px; }
 .ps-param > button {
   display: block; text-align: inherit; padding: 0; margin: 0; border: 0; font: inherit;
   background: none; color: inherit; text-decoration: none; cursor: default;
@@ -690,8 +693,8 @@ body.fig .modelbar, body.fig #steps, body.fig .key { display: none !important; }
 #diagram[data-posture="baseline"] .ps-results td:last-child { width: 18%; }
 @media screen and (max-height: 790px), screen and (max-width: 1320px) {
   .ps-results :is(th, td) { padding-block: 3px; }
-  #diagram[data-posture="baseline"] #ps-tour { padding-block: 8px; gap: 10px; }
-  #diagram[data-posture="baseline"] .ps-copy { gap: 7px; font-size: 15px; line-height: 1.38; }
+  #diagram:is([data-posture="baseline"], [data-posture="compression"]) #ps-tour { padding-block: 8px; gap: 10px; }
+  #diagram:is([data-posture="baseline"], [data-posture="compression"]) .ps-copy { gap: 7px; font-size: 15px; line-height: 1.38; }
 }
 #ps-labels .ps-baseline-fit .ps-resistance { --mark: var(--accent); }
 #ps-labels .ps-baseline-fit .ps-weight { --mark: var(--c4); }
@@ -1391,7 +1394,7 @@ body.fig .bkflowbox { display: none !important; }
 </div>
 
 <!-- blocks:posture -->
-<script type="application/json" id="bk-posture_check">{"gradient":1.5,"reference":{"X_K1":1.0,"X_K2":1.0},"initial":{"renal":0.46994535519125685,"origin":0.209471766848816,"azygos":0.05646630236794171,"other":0.03825136612021858,"X_RSYS":1.0},"baseResistance":0.67,"before":{"q_orig":null,"q_ivc":null,"q_az":null,"q_bif":null,"qco_m":7.000724,"sv_m":87.509051,"hr_m":80.0,"fhr":135.742732},"weights":{"renal":0.43958121,"origin":0.16730925,"azygos":0.04865522,"other":0.03055212},"uterineChange":-0.13226413,"heartRates":{"lateral":[80.0,135.3946],"base":[86.2744,135.5858]},"flowChecks":{"azygosResistance":4.424374498389479,"legResistance":142.0791171535766,"positions":[{"lower":6.16573212826934,"central":4.794176033550633,"arterial":101.15861903410747,"legs":0.6685914778254016,"uterus":1.0014085223444031,"uterineResistance":94.85927549672708},{"lower":8.272496358379197,"central":3.71217276646007,"arterial":90.70123138447958,"legs":0.5801608053138539,"uterus":0.8689580918098573,"uterineResistance":94.85927549672583}]},"settings":{"X_RSYS":1.8077314,"X_RIVC1":0.0385996,"X_RIVC2":0.0146914,"X_RAZ":0.2654625,"X_ROV":0.2113787,"X_FLOW_LOW":0.1505105,"X_FLOW_REN":0.2725189,"X_K1":8.0014099,"X_K2":10.1693326,"X_BR_GHR":0.6,"X_BR_TAU":3.0,"X_BR_ON":1.0,"X_CP_ON":0.0,"X_BR_GR":0.0,"X_BR_GV":0.0},"map":[101.16,90.7],"rows":[{"signal":"q_orig","name":"IVC flow at origin","unit":"L/min","study":[1.15,0.17],"model":[1.15,0.17],"used":[true,true]},{"signal":"q_ivc","name":"IVC flow above renal veins","unit":"L/min","study":[2.58,1.48],"model":[2.58,1.48],"used":[true,true]},{"signal":"qco_m","name":"Cardiac output","unit":"L/min","study":[5.49,4.7],"model":[5.49,4.857771],"used":[true,false]},{"signal":"q_az","name":"Azygos vein flow","unit":"L/min","study":[0.31,0.8],"model":[0.31,1.030727],"used":[true,false]},{"signal":"q_bif","name":"Aortic flow at bifurcation","unit":"L/min","study":[1.67,1.09],"model":[1.67,1.449119],"used":[true,false]},{"signal":"sv_m","name":"Stroke volume","unit":"mL","study":[80.0,60.0],"model":[68.625,56.306032],"used":[false,false]},{"signal":"aorta_renal","name":"Aortic flow above renal veins","unit":"L/min","study":[3.67,3.17],"model":[null,null],"used":[false,false]}]}
+<script type="application/json" id="bk-posture_check">{"gradient":1.5,"reference":{"X_K1":1.0,"X_K2":1.0},"initial":{"renal":0.46994535519125685,"origin":0.209471766848816,"azygos":0.05646630236794171,"other":0.03825136612021858,"X_RSYS":1.0},"baseResistance":0.67,"before":{"q_orig":null,"q_ivc":null,"q_az":null,"q_bif":null,"qco_m":7.000724,"sv_m":87.509051,"hr_m":80.0,"fhr":135.742732},"weights":{"renal":0.43958121,"origin":0.16730925,"azygos":0.04865522,"other":0.03055212},"uterineChange":-0.13226413,"heartRates":{"lateral":[80.0,135.3946],"base":[86.2744,135.5858]},"flowChecks":{"ivcStart":2.0,"azygosResistance":4.424374498389479,"legResistance":142.0791171535766,"positions":[{"lower":6.16573212826934,"renal":5.425906687923446,"central":4.794176033550633,"arterial":101.15861903410747,"legs":0.6685914778254016,"uterus":1.0014085223444031,"uterineResistance":94.85927549672708},{"lower":8.272496358379197,"renal":7.397418163859957,"central":3.71217276646007,"arterial":90.70123138447958,"legs":0.5801608053138539,"uterus":0.8689580918098573,"uterineResistance":94.85927549672583}]},"settings":{"X_RSYS":1.8077314,"X_RIVC1":0.0385996,"X_RIVC2":0.0146914,"X_RAZ":0.2654625,"X_ROV":0.2113787,"X_FLOW_LOW":0.1505105,"X_FLOW_REN":0.2725189,"X_K1":8.0014099,"X_K2":10.1693326,"X_BR_GHR":0.6,"X_BR_TAU":3.0,"X_BR_ON":1.0,"X_CP_ON":0.0,"X_BR_GR":0.0,"X_BR_GV":0.0},"map":[101.16,90.7],"rows":[{"signal":"q_orig","name":"IVC flow at origin","unit":"L/min","study":[1.15,0.17],"model":[1.15,0.17],"used":[true,true]},{"signal":"q_ivc","name":"IVC flow above renal veins","unit":"L/min","study":[2.58,1.48],"model":[2.58,1.48],"used":[true,true]},{"signal":"qco_m","name":"Cardiac output","unit":"L/min","study":[5.49,4.7],"model":[5.49,4.857771],"used":[true,false]},{"signal":"q_az","name":"Azygos vein flow","unit":"L/min","study":[0.31,0.8],"model":[0.31,1.030727],"used":[true,false]},{"signal":"q_bif","name":"Aortic flow at bifurcation","unit":"L/min","study":[1.67,1.09],"model":[1.67,1.449119],"used":[true,false]},{"signal":"sv_m","name":"Stroke volume","unit":"mL","study":[80.0,60.0],"model":[68.625,56.306032],"used":[false,false]},{"signal":"aorta_renal","name":"Aortic flow above renal veins","unit":"L/min","study":[3.67,3.17],"model":[null,null],"used":[false,false]}]}
 </script>
 <script type="application/json" id="bk-scope">{
   "sources": {
@@ -1801,12 +1804,21 @@ body.fig .bkflowbox { display: none !important; }
       ],
       "finding": "Only these two supine measurements guide the fit. We keep the other three for comparison.",
       "detail": {
-        "description": "We lock the five baseline settings. Only the two IVC resistance multipliers change to match the two supine IVC flows.",
+        "description": "We keep Step 1 fixed and fit K₁ and K₂ together to the two supine flows. Each K is the supine resistance (R) divided by the left lateral resistance.",
         "parameters": {
-          "X_K2": ["K₂", "Upper IVC resistance", "This factor multiplies resistance above the renal veins when the mother lies on her back. We fit it to the upper IVC flow."],
-          "X_K1": ["K₁", "Lower IVC resistance", "This factor multiplies resistance between the IVC origin and the renal veins when the mother lies on her back. We fit it to flow at the IVC origin."]
+          "X_K2": {
+            "symbol": "K₂", "name": "Upper IVC", "flow": "q_ivc", "from": "renal", "to": "central",
+            "help": "Above the renal veins, ΔP is the pressure at the renal vein junction minus central venous pressure."
+          },
+          "X_K1": {
+            "symbol": "K₁", "name": "Lower IVC", "flow": "q_orig", "from": "lower", "to": "renal",
+            "help": "Below the renal veins, ΔP is the pressure at the IVC origin minus the pressure at the renal vein junction."
+          }
         },
-        "note": "We assume a {gradient} mmHg pressure drop on the left side, split equally across the two segments. This assumption affects both multipliers."
+        "method": [
+          "We start both multipliers at {ivcStart}. For each pair, we simulate 30 minutes supine and average the last minute of each flow. We choose the pair that minimizes the sum of the two squared relative flow errors.",
+          "To set the initial resistances, we split an assumed {gradient} mmHg pressure drop equally between the segments. The model then calculates the pressure drop (ΔP) across each segment for each posture."
+        ]
       }
     },
     {
@@ -2198,30 +2210,28 @@ const postureScope = (function () {
     }
     const percent = n => (100 * n).toFixed(1) + '%';
     const output = flows.qco_m.study[0];
+    function parameterLabel(key, name, help) {
+      return `<div class="ps-param">
+        <button type="button" aria-controls="ps-help-${key}" aria-describedby="ps-help-${key}" aria-expanded="false">${text(name)}</button>
+        <div id="ps-help-${key}" role="tooltip" hidden>${help}</div>
+      </div>`;
+    }
     function parameterTable(detail, prose) {
-      const baseline = !!detail.settings;
-      const entries = Object.entries(detail.settings || detail.parameters);
-      const rows = entries.map(([key, param]) => {
+      const rows = Object.entries(detail.settings).map(([key, param]) => {
         const weight = Object.hasOwn(trial.weights, key);
         const fmt = n => weight ? percent(n) : '×' + n.toFixed(2);
-        const name = baseline ? (weight ? param.name + ' weight' : param.name) : param[0] + ' · ' + param[1];
+        const name = weight ? param.name + ' weight' : param.name;
         const fitted = weight ? trial.weights[key] : trial.settings[key];
-        const source = baseline ? '<td aria-label="Absent before the posture model">/</td>'
-          : `<td>${fmt(trial.reference[key])}</td>`;
-        const help = baseline ? prose(param.help) : text(param[2]);
+        const help = prose(param.help);
         const startFlow = param.flow ? flows[param.flow].study[0] : trial.initial[key] * output;
         const calculation = param.calculation ? `<strong>${prose(param.calculation)}</strong>` : '';
         const example = weight ? `<strong>Starting weight · flow ÷ cardiac output</strong>${startFlow.toFixed(2)} ÷ ${output.toFixed(2)} = ${percent(trial.initial[key])}
           <strong>Fitted weight · ${fmt(fitted)}</strong>We use this weight to calculate vessel resistance.` : '';
-        return `<tr><th scope="row"><div class="ps-param">
-          <button type="button" aria-controls="ps-help-${key}" aria-describedby="ps-help-${key}" aria-expanded="false">${text(name)}</button>
-          <div id="ps-help-${key}" role="tooltip" hidden>${help}${calculation}${example}</div>
-        </div></th>${source}<td>${fmt(fitted)}</td></tr>`;
+        return `<tr><th scope="row">${parameterLabel(key, name, help + calculation + example)}</th>
+          <td aria-label="Absent before the posture model">/</td><td>${fmt(fitted)}</td></tr>`;
       });
-      return `<table class="ps-results" aria-label="${baseline ? 'Left lateral' : 'Supine'} parameter changes">
-        <thead><tr><th scope="col">Parameter</th>
-          <th scope="col">${baseline ? 'Ours' : 'Left lateral'}</th>
-          <th scope="col">${baseline ? 'Fitted' : 'Supine'}</th></tr></thead>
+      return `<table class="ps-results" aria-label="Left lateral parameter changes">
+        <thead><tr><th scope="col">Parameter</th><th scope="col">Ours</th><th scope="col">Fitted</th></tr></thead>
         <tbody>${rows.join('')}</tbody></table>`;
     }
 
@@ -2238,19 +2248,34 @@ const postureScope = (function () {
       }).join('')}</figure>`;
     }
 
-    function flowCalculation(kind) {
+    function flowCalculation({calculation, parameters}) {
       const {positions, azygosResistance, legResistance} = trial.flowChecks;
       const pair = key => positions.map(p => p[key]);
       const fmt = (n, digits = 2) => n.toFixed(digits);
-      const table = (title, body) => `<table class="ps-results ps-calc" aria-label="${title}">
-        <thead><tr><th scope="col">Model</th><th scope="col">Left lateral</th><th scope="col">Supine</th></tr></thead>
+      const table = (title, body, heading = 'Model') => `<table class="ps-results ps-calc" aria-label="${title}">
+        <thead><tr><th scope="col">${heading}</th><th scope="col">Left lateral</th><th scope="col">Supine</th></tr></thead>
         <tbody>${body}</tbody></table>`;
       const row = (label, unit, values, digits = 2, result = false) =>
         `<tr${result ? ' class="ps-total"' : ''}><th scope="row">${label} <small>${unit}</small></th>
           ${values.map(v => `<td>${fmt(v, digits)}</td>`).join('')}</tr>`;
-      const equation = (expression, value, rule = '') =>
-        `<tr class="ps-equation"><td colspan="3">${rule ? `<div>${rule}</div>` : ''}${expression} ≈ <strong>${fmt(value)} L/min</strong></td></tr>`;
-      if (kind === 'azygos') {
+      const equation = (expression, value, rule = '', unit = ' L/min') =>
+        `<tr class="ps-equation"><td colspan="3">${rule ? `<div>${rule}</div>` : ''}${expression} ≈ <strong>${fmt(value)}${unit}</strong></td></tr>`;
+      if (parameters) {
+        return Object.entries(parameters).map(([key, segment]) => {
+          const {symbol, name, flow, from, to, help} = segment;
+          const drop = positions.map(p => p[from] - p[to]);
+          const {study, model} = flows[flow];
+          // Check the fitted multiplier from the solved pressure drops and flows.
+          const r = drop.map((dp, i) => dp / model[i]);
+          return table(`${name} resistance multiplier`,
+            row('Measured flow', 'L/min', study) +
+            row('Model ΔP', 'mmHg', drop, 5) +
+            row('R = ΔP ÷ flow', 'mmHg·min/L', r, 4, true) +
+            equation(`${symbol} = ${fmt(r[1], 4)} ÷ ${fmt(r[0], 4)}`, trial.settings[key], '', ''),
+            parameterLabel(key, `${symbol} · ${name}`, text(help)));
+        }).join('');
+      }
+      if (calculation === 'azygos') {
         const drop = positions.map(p => p.lower - p.central);
         const flow = flows.q_az.model;
         return table('Azygos flow from venous pressures and resistance',
@@ -2291,6 +2316,7 @@ const postureScope = (function () {
     function detailContent({detail, rates}) {
       const prose = s => cite(s.replace(/\{(\w+)(?:\.(\w+))?\}/g, (_, id, field) => {
         if (id === 'gradient') return trial.gradient;
+        if (id === 'ivcStart') return trial.flowChecks.ivcStart;
         if (id === 'baseR') return trial.baseResistance.toFixed(2);
         if (id === 'scale') return trial.settings.X_RSYS.toFixed(2);
         if (id === 'scaledR') return (trial.baseResistance * trial.settings.X_RSYS).toFixed(2);
@@ -2303,15 +2329,18 @@ const postureScope = (function () {
         return reading(field === 'model' ? row.model : row.measured, row.unit);
       }));
       let rows = '';
-      if (detail.settings || detail.parameters) {
+      if (detail.settings) {
         rows = parameterTable(detail, prose);
-      } else if (detail.calculation) {
-        rows = flowCalculation(detail.calculation);
+      } else if (detail.parameters || detail.calculation) {
+        rows = flowCalculation(detail);
       } else if (detail.inputs) {
         rows = `<div class="ps-numbers">${detail.inputs.map((row, i) => readout(row, i, true)).join('')}</div>`;
       }
-      const note = detail.note ? `<p>${prose(detail.note)}</p>` : '';
-      return `<p>${prose(detail.description)}</p>${rows}${note}`;
+      if (detail.method) {
+        rows += `<details class="ps-branches"><summary>Fit method and assumptions</summary>
+          ${detail.method.map(line => `<p>${prose(line)}</p>`).join('')}</details>`;
+      }
+      return `<p>${prose(detail.description)}</p>${rows}`;
     }
     function measurements(step) {
       const readouts = step.detail.calculation ? checkPlot(step.metrics) : step.trial ? '' : `<div class="ps-numbers">${step.highlights.map((row, i) =>
@@ -2351,6 +2380,7 @@ const postureScope = (function () {
       diagram.dataset.posture = step.phase;
       showResults(step);
       Array.from(rail.children).forEach((b, i) => b.setAttribute('aria-current', i === n ? 'step' : 'false'));
+      tabs[1].textContent = step.detail.calculation ? 'How we calculate' : 'How we fit';
       views[0].innerHTML = measurements(step);
       views[1].innerHTML = detailContent(step);
       popovers = Array.from(diagram.querySelectorAll(popoverSelector), box => ({
@@ -2380,7 +2410,7 @@ const postureScope = (function () {
     }
     function fitLabels(parameters) {
       const resistance = (key, site, y) => {
-        const [symbol, name] = parameters[key];
+        const {symbol, name} = parameters[key];
         return `<g transform="translate(41 ${y})"><title>${text(name)}</title>
           <text class="ps-site" text-anchor="end" y="-13">${text(labels[site].name)}</text>
           <text text-anchor="end">${text(symbol)} <tspan>resistance</tspan></text></g>`;
