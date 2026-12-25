@@ -405,7 +405,7 @@
         ["renal", "checked", "q_ivc"],
         ["origin", "checked", "q_orig"]
       ],
-      "finding": "Only these two supine measurements guide the fit. We keep the other three for comparison.",
+      "finding": "These two supine flows set the IVC narrowing. We keep the other three for comparison. Uterine artery resistance and the heart rate gain follow Jeffreys 2006.",
       "detail": {
         "description": "We keep Step 1 fixed and fit K₁ and K₂ together to the two supine flows. Each K is the supine resistance (R) divided by the left lateral resistance.",
         "parameters": {
@@ -420,7 +420,8 @@
         },
         "method": [
           "We start both multipliers at {ivcStart}. For each pair, we simulate 30 minutes supine and average the last minute of each flow. We choose the pair that minimizes the sum of the two squared relative flow errors.",
-          "To set the initial resistances, we split an assumed {gradient} mmHg pressure drop equally between the segments. The model then calculates the pressure drop (ΔP) across each segment for each posture."
+          "To set the initial resistances, we split an assumed {gradient} mmHg pressure drop equally between the segments. The model then calculates the pressure drop (ΔP) across each segment for each posture.",
+          "The same fit solves two more supine settings from Jeffreys 2006, who studied 14 women at rest. A uterine artery resistance of ×{uterineK} reproduces the 34% fall in uterine branch flow after five minutes. A heart rate gain of {gain} bpm/mmHg reproduces the 2 bpm rise in maternal heart rate at 3–5 minutes. We do not fit fetal heart rate."
         ]
       }
     },

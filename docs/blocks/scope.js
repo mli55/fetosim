@@ -403,6 +403,8 @@ const postureScope = (function () {
       const prose = s => cite(s.replace(/\{(\w+)(?:\.(\w+))?\}/g, (_, id, field) => {
         if (id === 'gradient') return trial.gradient;
         if (id === 'ivcStart') return trial.flowChecks.ivcStart;
+        if (id === 'uterineK') return trial.settings.X_RUT_SUP.toFixed(2);
+        if (id === 'gain') return trial.settings.X_BR_GHR.toFixed(2);
         if (id === 'baseR') return trial.baseResistance.toFixed(2);
         if (id === 'scale') return trial.settings.X_RSYS.toFixed(2);
         if (id === 'scaledR') return (trial.baseResistance * trial.settings.X_RSYS).toFixed(2);

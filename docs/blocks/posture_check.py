@@ -1,4 +1,8 @@
-"""Fit and check only the group means in Humphries 2019, Table 3.
+"""Fit and check the group means in Humphries 2019, Table 3.
+
+The supine fit also takes two group means from Jeffreys 2006: the fall in
+uterine branch flow and the rise in maternal heart rate. Fetal heart rate
+is left as a prediction.
 
 python3 -B docs/blocks/posture_check.py (NumPy, SciPy and a C compiler)
 The published paired percentage changes are a separate statistic. Do not use
@@ -29,6 +33,14 @@ MEANS = {
 LEFT = ('q_orig', 'q_ivc', 'qco_m', 'q_az', 'q_bif')
 SUPINE = ('q_orig', 'q_ivc')
 IVC_START = 2.  # Initial guess for each supine multiplier during the joint fit.
+# https://doi.org/10.1111/j.1471-0528.2006.01056.x, 14 women at rest, left
+# lateral then supine. Mean change in right ascending uterine branch flow at
+# five minutes (Results) and in maternal heart rate at 3–5 minutes (Table 1, 76 to 78 bpm).
+JEFFREYS = dict(uterine=-.34, mhr=2.)
+# 0.5 s samples. The 10 s turn ends at 20 s.
+MHR_WINDOW = slice((180 + 20) * 2, (300 + 20) * 2 + 1)
+FHR_SAMPLE = (300 + 20) * 2
+SUPINE_FIT = ('X_K1', 'X_K2', 'X_RUT_SUP', 'X_BR_GHR')
 GRADIENT = 1.5  # mmHg, model design assumption. Not measured by this study.
 
 # The Pages comparison keeps only arterial feedback on maternal heart rate.
@@ -98,20 +110,40 @@ def fit_left(target):
     return build(fit.x), dict(zip(keys[:-1], fit.x[:-1])), dict(zip(keys, initial))
 
 
-def fit_ivc(p, target):
-    def with_k(logk):
+def jeffreys_changes(out, left):
+    """Supine minus left lateral at the times Jeffreys 2006 reports."""
+    return dict(mhr=float(out['hr_m'][MHR_WINDOW].mean()) - left['hr_m'],
+                fhr=float(out['fhr'][FHR_SAMPLE]) - left['fhr'])
+
+
+def fit_supine(p, target):
+    """Solve four supine settings from four group means.
+
+    The two IVC multipliers follow the Humphries flows. The uterine artery
+    multiplier follows the Jeffreys fall in uterine flow and the maternal
+    heart rate gain follows the Jeffreys rise in heart rate. Neither the
+    multiplier nor the gain acts at rest on the left side.
+    """
+    left = simulate(p)
+
+    def with_x(x):
         v = p.copy()
-        v[L.IDX['X_K1']], v[L.IDX['X_K2']] = np.exp(logk)
+        v[[L.IDX[k] for k in SUPINE_FIT]] = [*np.exp(x[:3]), x[3]]
         return v
 
-    def error(logk):
-        got = simulate(with_k(logk), turn=True)
-        return [got[k] / target[k] - 1 for k in SUPINE]
+    def error(x):
+        out = integrate(with_x(x), turn=True)
+        got = summarize(out)
+        flows = [got[k] / target[k] - 1 for k in SUPINE]
+        uterine = got['q_ut'] / left['q_ut'] / (1 + JEFFREYS['uterine']) - 1
+        rate = jeffreys_changes(out, left)['mhr'] / JEFFREYS['mhr'] - 1
+        return [*flows, uterine, rate]
 
-    fit = least_squares(error, np.log([IVC_START, IVC_START]), diff_step=.002,
-                        bounds=(np.zeros(2), np.log([5000., 500.])))
+    start = [*np.log([IVC_START, IVC_START, 1.5]), p[L.IDX['X_BR_GHR']]]
+    fit = least_squares(error, start, diff_step=.002,
+                        bounds=([0., 0., 0., .01], [*np.log([5000., 500., 20.]), 3.]))
     assert fit.success and max(abs(fit.fun)) < 1e-5 and not fit.active_mask.any()
-    return with_k(fit.x)
+    return with_x(fit.x)
 
 
 def original_rest():
@@ -170,8 +202,8 @@ def flow_checks(p, left, supine):
 def calculate():
     p, weights, initial = fit_left({k: MEANS[k][1] for k in LEFT})
     apply_leg_response(L, simulate(p)['map_m'])
-    frozen = fit_ivc(p, {k: MEANS[k][2] for k in SUPINE})
-    assert set(np.flatnonzero(p != frozen)) == {L.IDX['X_K1'], L.IDX['X_K2']}
+    frozen = fit_supine(p, {k: MEANS[k][2] for k in SUPINE})
+    assert set(np.flatnonzero(p != frozen)) == {L.IDX[k] for k in SUPINE_FIT}
     rest, turn = integrate(p), integrate(frozen, turn=True)
     left, supine = summarize(rest), summarize(turn)
     np.testing.assert_allclose([left[k] for k in LEFT], [MEANS[k][1] for k in LEFT], rtol=1e-5)
@@ -183,7 +215,9 @@ def calculate():
     rates = [[round(d[k], 4) for k in ('hr_m', 'fhr')] for d in (left, supine)]
     np.testing.assert_allclose(list(left.values()), list(simulate(frozen).values()), atol=1e-9, rtol=0)
     settings = ('X_RSYS', 'X_RIVC1', 'X_RIVC2', 'X_RAZ', 'X_ROV', 'X_FLOW_LOW', 'X_FLOW_REN',
-                'X_K1', 'X_K2', 'X_BR_GHR', 'X_BR_TAU', *HR_ONLY)
+                'X_K1', 'X_K2', 'X_RUT_SUP', 'X_BR_GHR', 'X_BR_TAU', *HR_ONLY)
+    changes = jeffreys_changes(turn, left)
+    np.testing.assert_allclose(changes['mhr'], JEFFREYS['mhr'], rtol=1e-4)
     return {
         'gradient': GRADIENT,
         'reference': {k: float(p[L.IDX[k]]) for k in ('X_K1', 'X_K2')},
@@ -193,6 +227,7 @@ def calculate():
         'weights': {k: round(float(v), 8) for k, v in weights.items()},
         'uterineChange': round(supine['q_ut'] / left['q_ut'] - 1, 8),
         'heartRates': dict(lateral=rates[0], base=rates[1]),
+        'jeffreys': dict(JEFFREYS, model={k: round(v, 4) for k, v in changes.items()}),
         'flowChecks': flow_checks(frozen, rest, turn),
         'settings': {k: round(float(frozen[L.IDX[k]]), 7) for k in settings},
         'map': [round(d['map_m'], 2) for d in (left, supine)],
@@ -212,11 +247,12 @@ if __name__ == '__main__':
         result = calculate()
     target = Path(__file__).with_suffix('.json')
     target.write_text(json.dumps(result, allow_nan=False, separators=(',', ':')) + '\n')
-    print(target.name, '· five baseline flows, two IVC targets, three supine checks')
+    print(target.name, '· five baseline flows, four supine targets, three supine checks')
 
     # The standalone comparison needs the same rows but no animation data.
     result.pop('heartRates')
     result.pop('flowChecks')
+    result.pop('jeffreys')
     page = DOCS / 'posture_check.html'
     marker = '<script type="application/json" id="results">'
     before, tail = page.read_text().split(marker)

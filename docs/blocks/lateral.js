@@ -73,13 +73,13 @@ function lateralModel(D, pipeline) {
       [['qtu_v', 'upper'], ['q_ivc', 'upperIVC'], ['q_az', 'azygos'], ['qin_m', 'pump']], 'p_cv',
       '1 − X_FVEN_LOW − X_FVEN_REN',
       'dV/dt = qtu_v + q_ivc + q_az − qin_m'),
-    add('arterialReflex', 'Arterial baroreflex', `When filtered arterial pressure falls below its resting value, the maternal heart speeds up. We assume a gain of ${p.X_BR_GHR} bpm/mmHg and a ${p.X_BR_TAU} s response time.`,
-      [['map_m', 'arteries', 1]], ['hr_m'], [par('X_MAPSET', 'mmHg', rest), par('X_HRM0', 'bpm', base), par('X_BR_GHR', 'bpm/mmHg', assumed),
+    add('arterialReflex', 'Arterial baroreflex', `When filtered arterial pressure falls below its resting value, the maternal heart speeds up. We fit a gain of ${p.X_BR_GHR.toFixed(2)} bpm/mmHg to the supine heart rate rise in Jeffreys 2006 and assume a ${p.X_BR_TAU} s response time.`,
+      [['map_m', 'arteries', 1]], ['hr_m'], [par('X_MAPSET', 'mmHg', rest), par('X_HRM0', 'bpm', base), par('X_BR_GHR', 'bpm/mmHg', 'Our fit · supine'),
         par('X_BR_TAU', 's', assumed), par('X_HRMIN','bpm',assumed), par('X_HRMAX','bpm',assumed)],
       ['filtered arterial pressure'], 'X_BR_TAU × d(filtered MAP)/dt = map_m − filtered MAP\nerr = X_MAPSET − filtered MAP\nhr_m = clamp(X_HRM0 + X_BR_GHR × err, X_HRMIN, X_HRMAX)'),
   ];
   const radial = add('radial', 'Uterine arteries', 'The uterine, arcuate and radial arteries feed a common node. Flow splits between the spiral arteries and the uterine muscle.',
-    [['map_m', 'arteries'], ['q_ivs','ivs'], ['q_ma','myo']], ['q_ut', 'p_rad'], [res('X_RUA'), res('X_RRAD'), par('X_CRAD', 'mL/mmHg', assumed), par('X_VRAD0', 'mL', assumed), par('X_KRAD', '', 'Fixed')], ['radial blood volume'],
+    [['map_m', 'arteries'], ['q_ivs','ivs'], ['q_ma','myo']], ['q_ut', 'p_rad'], [res('X_RUA'), res('X_RRAD'), par('X_RUT_SUP', '×', 'Our fit · supine'), par('X_CRAD', 'mL/mmHg', assumed), par('X_VRAD0', 'mL', assumed), par('X_KRAD', '', 'Fixed')], ['radial blood volume'],
     'q_ut = (map_m − p_rad) / (X_RUA + X_RRAD)\ndV_rad/dt = q_ut − q_ivs − q_ma');
   const myo = add('myo', 'Myometrium', 'The uterine muscle has its own blood volume and oxygen use. This branch returns blood to the lower veins without passing through the placenta.',
     [['p_rad', 'radial'], ['p_ut', 'f2'], low], ['q_ma', 'q_mv'], [res('X_RMA'), res('X_RMV'), par('X_CMYO','mL/mmHg',assumed), par('X_VMYO0','mL',assumed), par('X_KMYO','',assumed), par('X_QO2MYO', 'mL O₂/s', assumed)],

@@ -40,7 +40,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
 <main>
 <nav><a href="index.html?posture=fit">← How we fit</a><a href="https://doi.org/10.1080/14767058.2018.1478958">Humphries et al. (2019) · Table 3 ↗</a></nav>
 <h1>Left lateral → Supine</h1>
-<p>We fit five left lateral flows, then lock the baseline. For the supine position, we fit only the two inferior vena cava (IVC) resistance multipliers to the two IVC flows.</p>
+<p>We fit five left lateral flows, then lock the baseline. For the supine position, we fit the two inferior vena cava (IVC) resistance multipliers to the two IVC flows. The same fit sets uterine artery resistance and the maternal heart rate gain from Jeffreys 2006.</p>
 <article>
 <header><strong>One study, two positions</strong>
 <div class="switch" role="group" aria-label="Supine results">
@@ -92,7 +92,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
     "azygos": 0.04865522,
     "other": 0.03055212
   },
-  "uterineChange": -0.12284651,
+  "uterineChange": -0.34,
   "settings": {
     "X_RSYS": 1.8077314,
     "X_RIVC1": 0.0385996,
@@ -101,9 +101,10 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
     "X_ROV": 0.2113787,
     "X_FLOW_LOW": 0.1505105,
     "X_FLOW_REN": 0.2725189,
-    "X_K1": 7.6499398,
-    "X_K2": 9.9020808,
-    "X_BR_GHR": 0.6,
+    "X_K1": 6.2768216,
+    "X_K2": 8.6889035,
+    "X_RUT_SUP": 1.7520338,
+    "X_BR_GHR": 0.3060102,
     "X_BR_TAU": 3.0,
     "X_BR_ON": 1.0,
     "X_CP_ON": 0.0,
@@ -112,7 +113,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
   },
   "map": [
     101.16,
-    91.5
+    94.62
   ],
   "rows": [
     {
@@ -159,7 +160,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
       ],
       "model": [
         5.49,
-        4.84768
+        4.792756
       ],
       "used": [
         true,
@@ -176,7 +177,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
       ],
       "model": [
         0.31,
-        1.00015
+        0.86684
       ],
       "used": [
         true,
@@ -193,7 +194,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
       ],
       "model": [
         1.67,
-        1.40763
+        1.231694
       ],
       "used": [
         true,
@@ -210,7 +211,7 @@ caption{padding:10px}button{font-size:13px}small{font-size:11px}
       ],
       "model": [
         68.625,
-        56.502345
+        58.448244
       ],
       "used": [
         false,
@@ -260,13 +261,13 @@ function show(change) {
       <td class="${role==='Check'?'check':''}">${role}</td>`;
   }
   el('caption').textContent = change ? 'Changes subtract the left lateral group mean. The paper reports paired percentages separately.' :
-    'The first five rows set the baseline. We used the three supine checks to compare model versions after fitting only the two IVC flows.';
+    'The first five rows set the baseline. We used the three supine checks to compare model versions after fitting the two IVC flows and the two Jeffreys 2006 values.';
 }
 buttons.forEach((b, i) => b.onclick = () => show(i === 1));
 const [origin,,co,az,ao] = data.rows;
 el('finding').textContent = `Cardiac output falls by ${fmt(-delta(co.model))} L/min in the model and ${fmt(-delta(co.study))} in the study. Azygos flow rises too much (+${fmt(delta(az.model))} vs +${fmt(delta(az.study))} L/min). The drop at the aortic bifurcation is too small (${signed(delta(ao.model))} vs ${signed(delta(ao.study))} L/min).`;
 el('fit').textContent = `Left lateral · We fit four flow weights and one resistance multiplier to five 2019 flows. The upper IVC includes flow from both the lower IVC and the ovarian/lumbar bypass. We estimated ovarian/lumbar flow from the aortic bifurcation, IVC origin and azygos flows (${fmt(ao.study[0])} − ${fmt(origin.study[0])} − ${fmt(az.study[0])} = ${fmt(data.initial.other * co.study[0])} L/min). Its starting weight was ${(100 * data.initial.other).toFixed(1)}% and its fitted weight was ${(100 * data.weights.other).toFixed(1)}%. We held base resistance at ${fmt(data.baseResistance)} mmHg·s/mL and fitted a multiplier of ×${fmt(settings.X_RSYS)}. We assumed a ${data.gradient} mmHg venous pressure drop split equally across the IVC segments. The simulated mean arterial pressure is ${fmt(data.map[0])} mmHg.`;
-el('turn').textContent = `Supine · Lower IVC resistance rises ×${fmt(settings.X_K1)} and upper IVC resistance ×${fmt(settings.X_K2)}. We compare the final minute of a 30-minute simulation. Both fits minimize squared relative errors in the group means.`;
+el('turn').textContent = `Supine · Lower IVC resistance rises ×${fmt(settings.X_K1)} and upper IVC resistance ×${fmt(settings.X_K2)}. Uterine artery resistance rises ×${fmt(settings.X_RUT_SUP)} and the maternal heart rate gain is ${fmt(settings.X_BR_GHR)} bpm/mmHg, both fitted to Jeffreys 2006. We compare the final minute of a 30-minute simulation. Both fits minimize squared relative errors in the group means.`;
 show(false);
 </script>
 </body>
